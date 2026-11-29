@@ -409,10 +409,71 @@
     }
 
     .batch-box { display: none; margin-top: 8px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(13, 22, 46, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .ver-choice-btn {
+      width: 100%;
+      justify-content: space-between;
+      padding: 11px 13px;
+      font-size: 0.86rem;
+      margin-bottom: 8px;
+      border-radius: 11px;
+    }
+
+    .kids-pill {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
   </style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
+  <div id="ver-modal" class="modal-backdrop" onclick="if(event.target===this) closeVerModal()">
+    <div class="modal-box">
+      <div class="top-bar" style="margin-bottom:8px;">
+        <div>
+          <div id="ver-modal-title" style="font-size:0.98rem; font-weight:800; color:#fff;">Select Version</div>
+          <div id="ver-modal-sub" class="sub">Choose 4K or 1080p so versions stay separate</div>
+        </div>
+        <button type="button" class="btn" style="padding:4px 9px;" onclick="closeVerModal()">✕</button>
+      </div>
+      <div id="ver-modal-season-row" class="field" style="margin-bottom:10px;">
+        <label>Season to Load / Edit</label>
+        <select id="ver-modal-season"></select>
+      </div>
+      <div id="ver-modal-buttons"></div>
+    </div>
+  </div>
 
   <div class="wrap">
     <div class="glass">
@@ -499,6 +560,17 @@
               <input type="text" id="s-res" placeholder="1080p / 2160p" oninput="makePreview()">
             </div>
             <div class="field">
+              <label>Version (4K / 1080p)</label>
+              <div style="display:flex; gap:6px; align-items:stretch;">
+                <select id="s-ver-preset" onchange="onVersionPresetChange()" style="max-width:105px;">
+                  <option value="">Custom</option>
+                  <option value="4K">4K</option>
+                  <option value="1080p">1080p</option>
+                </select>
+                <input type="text" id="s-version" class="mono" placeholder="4K or 1080p" oninput="onVersionTextChange()" style="min-width:0; flex:1;">
+              </div>
+            </div>
+            <div class="field">
               <label>Platform / Format</label>
               <input type="text" id="s-plat" placeholder="Netflix / WEB-DL" oninput="makePreview()">
             </div>
@@ -509,6 +581,13 @@
             <div class="field">
               <label>Audio / Languages</label>
               <input type="text" id="s-audio" placeholder="e.g. Hindi + English 5.1" oninput="makePreview()">
+            </div>
+            <div class="field">
+              <label>Category / Kids Tag (Addon)</label>
+              <select id="s-cat" onchange="onCategoryChanged()">
+                <option value="SERIES">📺 Web Series (SERIES)</option>
+                <option value="KIDS">🧸 Kids Series (KIDS)</option>
+              </select>
             </div>
           </div>
 
@@ -521,7 +600,7 @@
 
       <div class="glass">
         <div class="sec-hdr" style="cursor:default;">
-          <span>2. TV Episodes — TG Msg ID ya GDrive ID Zaroori (Season <span id="active-season-lbl">S01</span>)</span>
+          <span>2. TV Episodes — TG/GD Zaroori (<span id="active-season-lbl">S01</span> • <span id="active-ver-lbl">ALL</span>)</span>
           <span id="linked-label" style="color:var(--green);">0 / 8 Linked</span>
         </div>
 
@@ -565,8 +644,18 @@
         <span>Existing TV Series (<span id="series-count">0</span>)</span>
         <button type="button" class="btn btn-gold" style="padding:5px 9px; font-size:0.72rem;" onclick="triggerFillAllMissingArt()">⚡ Fill All Missing Art</button>
       </div>
-      <div class="field">
-        <input type="text" id="search-box" placeholder="Search TV series..." oninput="renderLibrary()">
+      <div class="grid2">
+        <div class="field">
+          <input type="text" id="search-box" placeholder="Search TV series..." oninput="renderLibrary()">
+        </div>
+        <div class="field">
+          <select id="filter-ver-box" onchange="renderLibrary()">
+            <option value="">All (4K / 1080p / Kids)</option>
+            <option value="4K">4K Only</option>
+            <option value="1080p">1080p Only</option>
+            <option value="KIDS">🧸 Kids Only</option>
+          </select>
+        </div>
       </div>
       <div id="lib-grid" class="lib-grid"></div>
     </div>
@@ -634,13 +723,168 @@
       document.getElementById("tmdb-popup").style.display = "none";
     }
 
+    function normalizeVersionTag(val) {
+      const s = String(val || "").trim();
+      if (!s) return "";
+      if (/2160p|\b4k\b|uhd|ds4k/i.test(s)) return "4K";
+      if (/1080p/i.test(s)) return "1080p";
+      return s;
+    }
+
+    function getEpisodeVersionNorm(ep) {
+      if (!ep) return "";
+      if (ep.version) return normalizeVersionTag(ep.version).toUpperCase();
+      const nm = String(ep.new_name || "");
+      if (/2160p|\b4k\b|uhd|ds4k/i.test(nm)) return "4K";
+      if (/1080p/i.test(nm)) return "1080P";
+      if (/720p/i.test(nm)) return "720P";
+      return "";
+    }
+
+    function getActiveVersionNorm() {
+      return normalizeVersionTag(getSelectedVersion()).toUpperCase();
+    }
+
+    function getSelectedVersion() {
+      const direct = String(document.getElementById("s-version")?.value || "").trim();
+      if (direct) return direct;
+      const preset = String(document.getElementById("s-ver-preset")?.value || "").trim();
+      if (preset) return preset;
+      return normalizeVersionTag(document.getElementById("s-res")?.value || "");
+    }
+
+    function syncVersionPresetFromValue(verVal) {
+      const sel = document.getElementById("s-ver-preset");
+      if (!sel) return;
+      const norm = normalizeVersionTag(verVal);
+      if (norm === "4K" || norm === "1080p") sel.value = norm;
+      else sel.value = "";
+    }
+
+    let activeFormVersion = "";
+
+    function onVersionPresetChange() {
+      const sel = document.getElementById("s-ver-preset");
+      const vInp = document.getElementById("s-version");
+      const rInp = document.getElementById("s-res");
+      const chosen = String(sel?.value || "").trim();
+      if (chosen) {
+        if (vInp) vInp.value = chosen;
+        if (rInp) {
+          rInp.value = chosen === "4K" ? "2160p 4K" : "1080p";
+        }
+      }
+      const sn = getSeasonNumber();
+      renderSlots({ forceSavedForSeason: sn });
+      makePreview();
+    }
+
+    function onVersionTextChange() {
+      const vInp = document.getElementById("s-version");
+      const rInp = document.getElementById("s-res");
+      const val = String(vInp?.value || "").trim();
+      syncVersionPresetFromValue(val);
+      if (val && rInp) {
+        const norm = normalizeVersionTag(val);
+        if (norm === "4K") rInp.value = "2160p 4K";
+        else if (norm === "1080p") rInp.value = "1080p";
+      }
+      const sn = getSeasonNumber();
+      renderSlots({ forceSavedForSeason: sn });
+      makePreview();
+    }
+
+    let userTouchedCat = false;
+
+    function isKidsGenres(genres) {
+      if (!Array.isArray(genres)) return false;
+      return genres.some(g => /\b(kids|animation|family|children)\b/i.test(String(g || "")));
+    }
+
+    function isSeriesKids(item) {
+      if (!item) return false;
+      if (item.is_kids === true) return true;
+      if (String(item.cat || item.category || "").toUpperCase() === "KIDS") return true;
+      return isKidsGenres(item.genres);
+    }
+
+    function getSelectedCategory() {
+      const val = String(document.getElementById("s-cat")?.value || "SERIES").toUpperCase();
+      return val === "KIDS" ? "KIDS" : "SERIES";
+    }
+
+    function onCategoryChanged() {
+      userTouchedCat = true;
+      makePreview();
+    }
+
+    let modalTargetSeriesIdx = -1;
+
+    function closeVerModal() {
+      const m = document.getElementById("ver-modal");
+      if (m) m.style.display = "none";
+      modalTargetSeriesIdx = -1;
+    }
+
+    function openVersionPickerModal(idx) {
+      const it = seriesData[idx];
+      if (!it) return;
+      modalTargetSeriesIdx = idx;
+
+      const eps = Array.isArray(it.episodes) ? it.episodes : [];
+      const seasons = [...new Set(eps.map(e => Math.max(1, Number(e.season) || 1)))].sort((a, b) => a - b);
+      if (!seasons.length) seasons.push(1);
+
+      const sSel = document.getElementById("ver-modal-season");
+      sSel.innerHTML = "";
+      seasons.forEach(sn => {
+        const opt = document.createElement("option");
+        opt.value = String(sn);
+        opt.textContent = `Season ${sn} (S${String(sn).padStart(2, "0")})`;
+        sSel.appendChild(opt);
+      });
+
+      const countForVer = (verName) => eps.filter(e => getEpisodeVersionNorm(e) === verName).length;
+      const c4k = countForVer("4K");
+      const c1080 = countForVer("1080P");
+
+      setTextSafe("ver-modal-title", formatShowName(it));
+      setTextSafe("ver-modal-sub", `4K: ${c4k} eps • 1080p: ${c1080} eps — Select version to open`);
+
+      const btnBox = document.getElementById("ver-modal-buttons");
+      btnBox.innerHTML = "";
+
+      const choices = [
+        { ver: "4K", label: `🎬 Open / Add 4K Version`, badge: `${c4k} saved` },
+        { ver: "1080p", label: `📺 Open / Add 1080p Version`, badge: `${c1080} saved` }
+      ];
+
+      choices.forEach(ch => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn ver-choice-btn";
+        b.innerHTML = `<span>${ch.label}</span><span style="color:var(--gold); font-family:var(--mono); font-size:0.75rem;">${ch.badge}</span>`;
+        b.onclick = () => {
+          const chosenSeason = Math.max(1, parseInt(sSel.value, 10) || 1);
+          const targetIdx = modalTargetSeriesIdx;
+          closeVerModal();
+          loadSeriesWithVersionAndSeason(targetIdx, ch.ver, chosenSeason);
+        };
+        btnBox.appendChild(b);
+      });
+
+      document.getElementById("ver-modal").style.display = "flex";
+    }
+
     function getSeasonNumber() {
       return Math.max(1, parseInt(document.getElementById("s-season").value, 10) || 1);
     }
 
     function updateSeasonHeaderBadge() {
       const sn = getSeasonNumber();
+      const vNorm = getActiveVersionNorm();
       setTextSafe("active-season-lbl", `S${String(sn).padStart(2, "0")}`);
+      setTextSafe("active-ver-lbl", vNorm || "DEFAULT");
     }
 
     // Parse and validate strictly TG numeric ID or GDrive ID/URL
@@ -669,14 +913,18 @@
       return { invalid: true, raw: clean };
     }
 
-    function getSavedSeasonEpisodeMap(tmdbId, sNum) {
+    function getSavedSeasonEpisodeMap(tmdbId, sNum, verOverride = null) {
       const cleanId = String(tmdbId || "").trim();
       const map = new Map();
       if (!cleanId) return map;
       const show = seriesData.find(s => String(s.tmdb_id || "") === cleanId);
       if (!show || !Array.isArray(show.episodes)) return map;
+      const targetVer = (verOverride !== null ? normalizeVersionTag(verOverride).toUpperCase() : getActiveVersionNorm());
       show.episodes.forEach(e => {
         if (Number(e.season || 1) === Number(sNum)) {
+          const epVer = getEpisodeVersionNorm(e);
+          if (targetVer && epVer && epVer !== targetVer) return;
+          if (targetVer && !epVer) return;
           const epNo = Number(e.episode);
           const fid = String(e.file_id || e.id || "").trim();
           const parsed = parseMediaSourceId(fid);
@@ -734,11 +982,30 @@
       return true;
     }
 
+    function extractTmdbIdFromRaw(rawText) {
+      const s = String(rawText || "").trim();
+      if (!s) return "";
+      const tagged = s.match(/tmdb[\s._:-]*(\d{2,8})/i);
+      if (tagged && tagged[1]) return tagged[1];
+      const bracketed = s.match(/\[tmdb[\s._:-]*(\d{2,8})\]/i);
+      if (bracketed && bracketed[1]) return bracketed[1];
+      return "";
+    }
+
     function onRawInput() {
       const raw = document.getElementById("raw-name").value.trim();
       if (!raw) {
         makePreview();
         return;
+      }
+
+      const detectedTmdb = extractTmdbIdFromRaw(raw);
+      if (detectedTmdb) {
+        const tmdbInp = document.getElementById("s-tmdb");
+        if (tmdbInp && tmdbInp.value.trim() !== detectedTmdb) {
+          tmdbInp.value = detectedTmdb;
+          loadTmdbById(detectedTmdb, true);
+        }
       }
 
       const norm = raw.replace(/^(@[\w.-]+|\[[^\]]+\])\s*[-–:]\s*/g, "").replace(/\.(mkv|mp4|avi|ts)$/i, "").replace(/[._-]+/g, " ");
@@ -765,9 +1032,19 @@
         onSeasonChanged();
       }
 
-      if (/2160p|\b4k\b|uhd|ds4k/i.test(raw)) document.getElementById("s-res").value = "2160p";
-      else if (/1080p/i.test(raw)) document.getElementById("s-res").value = "1080p";
-      else if (/720p/i.test(raw)) document.getElementById("s-res").value = "720p";
+      if (/2160p|\b4k\b|uhd|ds4k/i.test(raw)) {
+        document.getElementById("s-res").value = "2160p 4K";
+        document.getElementById("s-version").value = "4K";
+        syncVersionPresetFromValue("4K");
+      } else if (/1080p/i.test(raw)) {
+        document.getElementById("s-res").value = "1080p";
+        document.getElementById("s-version").value = "1080p";
+        syncVersionPresetFromValue("1080p");
+      } else if (/720p/i.test(raw)) {
+        document.getElementById("s-res").value = "720p";
+        document.getElementById("s-version").value = "720p";
+        syncVersionPresetFromValue("720p");
+      }
 
       if (/\bnf\b|netflix/i.test(raw)) document.getElementById("s-plat").value = "Netflix";
       else if (/amzn|prime/i.test(raw)) document.getElementById("s-plat").value = "Prime Video";
@@ -945,12 +1222,18 @@
         const showChanged = Boolean(lastLoadedTmdbId && lastLoadedTmdbId !== id);
         lastLoadedTmdbId = id;
 
+        const autoKids = isKidsGenres(bundle.genres);
+        if (!userTouchedCat && document.getElementById("s-cat")) {
+          document.getElementById("s-cat").value = autoKids ? "KIDS" : "SERIES";
+        }
+
         tmdbMeta = {
           media_type: "tv",
           tmdb_id: bundle.tmdb_id,
           title: bundle.title,
           year: bundle.year,
           orig_lang: bundle.orig_lang,
+          is_kids: autoKids,
           imdb_id: bundle.imdb_id,
           genres: bundle.genres,
           plot: bundle.plot,
@@ -1074,8 +1357,11 @@
       }
 
       const head = yr ? `${t || "Title"} (${yr}) S${sNum}E01` : `${t || "Title"} S${sNum}E01`;
+      const ver = getSelectedVersion();
+      const verTag = ver && (!res || !res.toLowerCase().includes(ver.toLowerCase())) ? `[${ver}]` : "";
       const parts = [
         head,
+        verTag,
         res ? `[${res}]` : "",
         plat ? `[${plat}]` : "",
         codec ? `[${codec}]` : "",
@@ -1087,13 +1373,14 @@
 
     function renderSlots(opts = {}) {
       const sn = getSeasonNumber();
+      const vNorm = getActiveVersionNorm();
       updateSeasonHeaderBadge();
-      const sameSeason = activeFormSeason === sn && !opts.forceSavedForSeason;
+      const sameSeasonAndVer = (activeFormSeason === sn && activeFormVersion === vNorm && !opts.forceSavedForSeason);
       const tmdbId = document.getElementById("s-tmdb").value.trim();
-      const savedMap = getSavedSeasonEpisodeMap(tmdbId, sn);
+      const savedMap = getSavedSeasonEpisodeMap(tmdbId, sn, vNorm);
 
       const prev = {};
-      if (sameSeason) {
+      if (sameSeasonAndVer) {
         document.querySelectorAll(".ep-id-inp").forEach(i => { prev[Number(i.dataset.ep)] = i.value; });
       }
 
@@ -1102,7 +1389,7 @@
       grid.innerHTML = "";
 
       for (let ep = 1; ep <= total; ep++) {
-        const val = sameSeason ? (prev[ep] ?? "") : (savedMap.get(ep) || "");
+        const val = sameSeasonAndVer ? (prev[ep] ?? "") : (savedMap.get(ep) || "");
         const card = document.createElement("div");
         card.className = "ep-card";
         card.id = `ep-card-${ep}`;
@@ -1117,6 +1404,7 @@
         syncEpCard(ep);
       }
       activeFormSeason = sn;
+      activeFormVersion = vNorm;
       updateLinkedCount();
     }
 
@@ -1237,17 +1525,39 @@
     }
 
     function renderLibrary() {
-      const q = document.getElementById("search-box").value.trim().toLowerCase();
+      const q = (document.getElementById("search-box")?.value || "").trim().toLowerCase();
+      const verFilter = String(document.getElementById("filter-ver-box")?.value || "").trim().toUpperCase();
       const box = document.getElementById("lib-grid");
       box.innerHTML = "";
 
-      const list = seriesData.map((it, originalIndex) => ({it, originalIndex})).filter(x => !q || formatShowName(x.it).toLowerCase().includes(q));
+      const getItemVersions = (item) => {
+        const set = new Set();
+        if (item?.version) set.add(normalizeVersionTag(item.version).toUpperCase());
+        (Array.isArray(item?.episodes) ? item.episodes : []).forEach(e => {
+          if (e?.version) set.add(normalizeVersionTag(e.version).toUpperCase());
+          else if (e?.new_name) {
+            if (/2160p|\b4k\b|uhd/i.test(e.new_name)) set.add("4K");
+            if (/1080p/i.test(e.new_name)) set.add("1080p");
+          }
+        });
+        return [...set].filter(Boolean);
+      };
+
+      const list = seriesData
+        .map((it, originalIndex) => ({it, originalIndex, versions: getItemVersions(it), kids: isSeriesKids(it)}))
+        .filter(x => {
+          const matchQ = !q || formatShowName(x.it).toLowerCase().includes(q);
+          const matchV = !verFilter
+            ? true
+            : (verFilter === "KIDS" ? x.kids : x.versions.includes(verFilter));
+          return matchQ && matchV;
+        });
       if (!list.length) {
         box.innerHTML = `<div style="color:var(--muted); font-size:0.82rem; padding:8px;">No TV series found.</div>`;
         return;
       }
 
-      list.forEach(({it, originalIndex}) => {
+      list.forEach(({it, originalIndex, versions, kids}) => {
         const name = formatShowName(it);
         const eps = Array.isArray(it.episodes) ? it.episodes : [];
         const faCnt = eps.filter(e => Boolean(e && e.fanart)).length;
@@ -1265,12 +1575,21 @@
           </div>
           <div class="lib-body">
             <div>
-              <div class="lib-title">${esc(name)}</div>
+              <div class="lib-title">${esc(name)}${kids ? `<span class="kids-pill">🧸 KIDS</span>` : ""}</div>
               <div class="lib-meta ${needsArt ? "warn" : ""}">${eps.length} Eps • Fanart ${faCnt}/${eps.length}${lang ? ` • ${lang}` : ""}</div>
               ${seasonInfo ? `<div class="lib-seasons">${esc(seasonInfo)}</div>` : ""}
+              ${(() => {
+                const vCounts = new Map();
+                eps.forEach(e => {
+                  const v = getEpisodeVersionNorm(e) || "STD";
+                  vCounts.set(v, (vCounts.get(v) || 0) + 1);
+                });
+                const summary = [...vCounts.entries()].map(([v, c]) => `${v}:${c}`).join(" • ");
+                return summary ? `<div class="lib-seasons" style="color:var(--gold);">Ver: ${esc(summary)}</div>` : "";
+              })()}
             </div>
             <div class="lib-actions">
-              <button type="button" class="btn" onclick="editFromLibrary(${originalIndex})">✏️ Edit</button>
+              <button type="button" class="btn" onclick="openVersionPickerModal(${originalIndex})">✏️ Edit / Ver</button>
               <button type="button" class="btn btn-danger" onclick="deleteSeriesFromRepo(${originalIndex})">🔒 Delete</button>
               ${needsArt ? `<button type="button" class="btn btn-gold btn-full" onclick="triggerFillSingleSeriesArt(${originalIndex})">⚡ Fill Art (TMDb #${esc(it.tmdb_id || "")})</button>` : ""}
             </div>
@@ -1280,27 +1599,47 @@
       });
     }
 
-    async function editFromLibrary(idx) {
+    async function loadSeriesWithVersionAndSeason(idx, chosenVer, chosenSeason) {
       const it = seriesData[idx];
       if (!it) return;
       window.scrollTo({ top: 0, behavior: "smooth" });
       const eps = Array.isArray(it.episodes) ? it.episodes : [];
-      const seasons = [...new Set(eps.map(e => Math.max(1, Number(e.season) || 1)))].sort((a,b) => a-b);
-      const seasonNo = seasons[0] || 1;
+      const seasonNo = Math.max(1, Number(chosenSeason) || 1);
+      const verStr = String(chosenVer || "").trim();
+
       document.getElementById("s-title").value = cleanTitle(it.clean_name || it.title || "", it.year || "");
       document.getElementById("s-tmdb").value = it.tmdb_id || "";
       lastLoadedTmdbId = it.tmdb_id ? String(it.tmdb_id) : "";
       document.getElementById("s-year").value = it.year || "";
       document.getElementById("s-lang").value = it.orig_lang || "";
+
+      if (document.getElementById("s-cat")) {
+        document.getElementById("s-cat").value = isSeriesKids(it) ? "KIDS" : "SERIES";
+        userTouchedCat = true;
+      }
+
+      if (document.getElementById("s-version")) document.getElementById("s-version").value = verStr;
+      syncVersionPresetFromValue(verStr);
+      if (document.getElementById("s-res")) {
+        document.getElementById("s-res").value = normalizeVersionTag(verStr) === "4K" ? "2160p 4K" : "1080p";
+      }
+
       document.getElementById("s-season").value = String(seasonNo);
-      const seasonEps = eps.filter(e => Math.max(1, Number(e.season) || 1) === seasonNo);
-      const maxEp = seasonEps.reduce((m,e) => Math.max(m, Number(e.episode) || 0), 0);
-      document.getElementById("s-total").value = String(Math.max(1, maxEp || seasonEps.length));
+
+      const verNorm = normalizeVersionTag(verStr).toUpperCase();
+      const matchingSeasonVerEps = eps.filter(e =>
+        Math.max(1, Number(e.season) || 1) === seasonNo &&
+        (!verNorm || getEpisodeVersionNorm(e) === verNorm)
+      );
+      const maxEp = matchingSeasonVerEps.reduce((m, e) => Math.max(m, Number(e.episode) || 0), 0);
+      document.getElementById("s-total").value = String(Math.max(1, maxEp || matchingSeasonVerEps.length || 8));
+
       activeFormSeason = seasonNo;
+      activeFormVersion = verNorm;
       renderSlots({ forceSavedForSeason: seasonNo });
       if (it.tmdb_id) await loadTmdbById(it.tmdb_id, false);
       makePreview();
-      toast(`Loaded ${formatShowName(it)} — Season ${seasonNo}`);
+      toast(`Loaded ${formatShowName(it)} — S${String(seasonNo).padStart(2, "0")} (${verStr})`);
     }
 
     async function enrichSeriesRecordWithTmdb(item) {
@@ -1325,6 +1664,10 @@
       if (bundle.title) {
         item.clean_name = bundle.title;
         item.title = bundle.title;
+      }
+      if (isKidsGenres(bundle.genres) && !item.cat) {
+        item.cat = "KIDS";
+        item.is_kids = true;
       }
       if (bundle.year) item.year = bundle.year;
       if (bundle.orig_lang) item.orig_lang = bundle.orig_lang;
@@ -1540,12 +1883,18 @@
         const idx = cur.findIndex(s => (tmdbId && Number(s.tmdb_id) === tmdbId) || cleanTitle(s.clean_name || s.title || "", s.year).toLowerCase() === title.toLowerCase());
         if (idx < 0) return toast("Yeh show series.json mein nahi mila", true);
 
+        const targetVerNorm = getActiveVersionNorm();
         const allEps = Array.isArray(cur[idx].episodes) ? cur[idx].episodes : [];
-        const removedSeasonEps = allEps.filter(e => Math.max(1, Number(e.season) || 1) === sNum);
-        if (!removedSeasonEps.length) return toast(`Season ${sNum} mein koi saved episode nahi hai`, true);
+        const matchTargetEp = (e) => {
+          if (Math.max(1, Number(e.season) || 1) !== sNum) return false;
+          if (!targetVerNorm) return true;
+          return getEpisodeVersionNorm(e) === targetVerNorm;
+        };
+        const removedSeasonEps = allEps.filter(matchTargetEp);
+        if (!removedSeasonEps.length) return toast(`Season ${sNum}${targetVerNorm ? ` (${targetVerNorm})` : ""} mein koi saved episode nahi hai`, true);
 
         const removedFileIds = new Set(removedSeasonEps.map(e => String(e.file_id || e.id || "").trim()).filter(Boolean));
-        const remainingEps = allEps.filter(e => Math.max(1, Number(e.season) || 1) !== sNum);
+        const remainingEps = allEps.filter(e => !matchTargetEp(e));
         const showLabel = formatShowName(cur[idx]);
 
         if (remainingEps.length) {
@@ -1611,6 +1960,9 @@
       const title = cleanTitle(document.getElementById("s-title").value.trim(), year);
       const origLang = document.getElementById("s-lang").value.trim().toLowerCase();
       const sNum = getSeasonNumber();
+      const ver = getSelectedVersion();
+      const selectedCat = getSelectedCategory();
+      const isKidsFlag = selectedCat === "KIDS";
       const res = document.getElementById("s-res").value.trim();
       const plat = document.getElementById("s-plat").value.trim();
       const codec = document.getElementById("s-codec").value.trim();
@@ -1655,8 +2007,10 @@
         eps.push({
           file_id: fid,
           source: src,
+          tmdb_id: tmdbId,
           season: sNum,
           episode: ep,
+          version: ver || "",
           title: tEp?.name || `Episode ${ep}`,
           new_name: newName,
           plot: tEp?.overview || tmdbMeta?.plot || "",
@@ -1668,7 +2022,7 @@
           source: src,
           file_id: fid,
           tmdb_id: tmdbId,
-          cat: "SERIES",
+          cat: selectedCat,
           orig_lang: origLang,
           old_name: rawName || newName,
           new_name: newName,
@@ -1694,17 +2048,39 @@
 
         const idx = cur.findIndex(s => Number(s.tmdb_id) === tmdbId);
         if (idx >= 0) {
-          const existing = Array.isArray(cur[idx].episodes) ? cur[idx].episodes : [];
+          const rawExisting = Array.isArray(cur[idx].episodes) ? cur[idx].episodes : [];
+          const dedupMap = new Map();
+          rawExisting.forEach(item => {
+            const snItem = Math.max(1, Number(item.season) || 1);
+            const epItem = Number(item.episode) || 0;
+            const verItem = getEpisodeVersionNorm(item);
+            const fidItem = String(item.file_id || item.id || "").trim();
+            const key = epItem > 0 ? `${snItem}:${epItem}:${verItem}` : `fid:${fidItem}:${verItem}`;
+            dedupMap.set(key, { ...item, season: snItem, tmdb_id: Number(item.tmdb_id) || tmdbId });
+          });
+          const existing = [...dedupMap.values()];
           const fbArt = seriesFanart || cur[idx].fanart || cur[idx].poster || "";
+          const targetVerNorm = normalizeVersionTag(ver).toUpperCase();
           eps.forEach(ne => {
-            const itemEp = { ...ne, season: sNum, fanart: ne.fanart || fbArt, thumb: ne.thumb || cur[idx].poster || fbArt };
-            const ei = existing.findIndex(e => Math.max(1, Number(e.season) || 1) === sNum && Number(e.episode) === itemEp.episode);
+            const itemEp = { ...ne, season: sNum, version: ver || "", fanart: ne.fanart || fbArt, thumb: ne.thumb || cur[idx].poster || fbArt };
+            const ei = existing.findIndex(e => {
+              const sameS = Math.max(1, Number(e.season) || 1) === sNum;
+              const sameE = Number(e.episode) === itemEp.episode;
+              const eVer = getEpisodeVersionNorm(e);
+              return sameS && sameE && eVer === targetVerNorm;
+            });
             if (ei >= 0) existing[ei] = itemEp;
             else existing.push(itemEp);
           });
-          existing.sort((a, b) => (Math.max(1, Number(a.season) || 1) - Math.max(1, Number(b.season) || 1)) || (Number(a.episode) - Number(b.episode)));
+          existing.sort((a, b) =>
+            (Math.max(1, Number(a.season) || 1) - Math.max(1, Number(b.season) || 1)) ||
+            (Number(a.episode) - Number(b.episode)) ||
+            getEpisodeVersionNorm(a).localeCompare(getEpisodeVersionNorm(b))
+          );
           cur[idx].clean_name = title;
           cur[idx].title = title;
+          cur[idx].cat = selectedCat;
+          cur[idx].is_kids = isKidsFlag;
           if (year) cur[idx].year = year;
           if (origLang) cur[idx].orig_lang = origLang;
           if (poster) cur[idx].poster = poster;
@@ -1719,6 +2095,8 @@
           cur.unshift({
             id: tmdbId ? `tmdb_${tmdbId}` : `tv_${Date.now()}`,
             tmdb_id: tmdbId,
+            cat: selectedCat,
+            is_kids: isKidsFlag,
             clean_name: title,
             title,
             year,
