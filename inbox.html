@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MoinuFlix — Missing &amp; Corruption Trigger Studio</title>
+  <title>MoinuFlix — Movies &amp; Kids Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -191,6 +191,25 @@
       color: #cbd5e1;
     }
 
+    .tmdb-match-strip {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: rgba(4, 9, 22, 0.88);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 12px;
+      padding: 0.65rem 0.85rem;
+      margin-top: 0.45rem;
+    }
+    .tmdb-match-poster {
+      width: 46px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 7px;
+      background: #020611;
+      flex-shrink: 0;
+    }
+
     .stage-panel {
       background: rgba(4, 9, 22, 0.78);
       border: 1px solid rgba(16, 185, 129, 0.35);
@@ -222,6 +241,15 @@
       background: rgba(56, 189, 248, 0.15);
       color: var(--cyan);
       border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+    .ver-badge {
+      background: rgba(168, 85, 247, 0.18);
+      color: #e9d5ff;
+      border: 1px solid rgba(192, 132, 252, 0.45);
       padding: 2px 7px;
       border-radius: 6px;
       font-size: 0.7rem;
@@ -270,6 +298,16 @@
     }
     input:focus, select:focus { border-color: var(--cyan); }
 
+    .inline-input-group {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .inline-input-group input {
+      min-width: 0;
+      flex: 1;
+    }
+
     .preview-box {
       background: #030712;
       border: 1px dashed var(--cyan);
@@ -287,7 +325,7 @@
       background: rgba(56, 189, 248, 0.14);
       border: 1px solid rgba(56, 189, 248, 0.35);
       color: #fff;
-      padding: 4px 10px;
+      padding: 5px 10px;
       border-radius: 8px;
       font-size: 0.74rem;
       font-weight: 700;
@@ -370,6 +408,46 @@
     .toast-ok { background: rgba(16, 185, 129, 0.15); border: 1px solid var(--green); color: var(--green); }
     .toast-err { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--red); color: var(--red); }
 
+    .glass-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 18, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 9999;
+    }
+    .glass-modal-box {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(13, 22, 46, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 16px;
+      padding: 1.2rem 1.35rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .glass-modal-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-bottom: 0.55rem;
+    }
+    .glass-modal-msg {
+      font-size: 0.83rem;
+      color: var(--text);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      margin-bottom: 1rem;
+    }
+    .glass-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.65rem;
+    }
+
     @media (max-width: 860px) {
       .c6, .c4, .c3, .c2 { grid-column: span 12; }
     }
@@ -378,18 +456,25 @@
 <body>
 
 <div id="dynamic-bg"></div>
-<input type="file" id="old-json-input" accept=".json,application/json" style="display:none;" onchange="onOldJsonUploaded(event)">
+
+<!-- Non-blocking Glass Modal -->
+<div class="glass-modal-backdrop" id="glass-modal">
+  <div class="glass-modal-box">
+    <div class="glass-modal-title" id="glass-modal-title">Notice</div>
+    <div class="glass-modal-msg" id="glass-modal-msg"></div>
+    <div class="glass-modal-actions" id="glass-modal-actions"></div>
+  </div>
+</div>
 
 <div class="app-shell">
   <div class="studio-header">
     <div>
-      <div class="studio-title">MOINUFLIX MISSING &amp; CORRUPTION STUDIO</div>
-      <div class="studio-sub">Pending Auto-Fill • 1 Trigger Scan &amp; Repair • Timer-Paced Approval → Safe Target Sync</div>
+      <div class="studio-title">MOINUFLIX MOVIES &amp; KIDS STUDIO</div>
+      <div class="studio-sub">Movies Only TMDb Auto-Fetch • 4K / 1080p Version Tag • Pending Auto-Fill • Atomic Sync</div>
     </div>
 
     <div class="chain-nav">
-      <button type="button" class="pill-trigger" onclick="runSingleMissingCorruptionTrigger()">⚡ Scan Missing &amp; Fix Corruption</button>
-      <button type="button" class="pill-btn" onclick="document.getElementById('old-json-input').click()">📂 Upload Old JSON</button>
+      <button type="button" class="pill-trigger" onclick="runSingleMissingCorruptionTrigger()">⚡ Audit &amp; Fix Stage</button>
       <button type="button" class="pill-btn" onclick="toggleGitHubViewer()">📚 GitHub Data</button>
       <a href="series.html" class="pill-btn">📺 Series</a>
       <a href="songs.html" class="pill-btn">🎵 Songs</a>
@@ -423,18 +508,18 @@
 
     <div class="live-status-box" id="live-status-box">
       <div class="live-status-top">
-        <span id="live-status-text">Status: Idle — Ready for Pending Auto-Fill, JSON Scan, or Timer Upload</span>
+        <span id="live-status-text">Status: Idle — TMDb Movies Ready (Auto-Fetch Enabled)</span>
         <span id="live-progress-label">0 / 0</span>
       </div>
       <div class="progress-track">
         <div class="progress-fill" id="live-progress-fill"></div>
       </div>
-      <div class="status-log" id="status-log">[Ready] Waiting for action...</div>
+      <div class="status-log" id="status-log">[Ready] TMDb Movies API ready. Type movie title, TMDb ID, or paste raw filename...</div>
     </div>
 
     <div class="drawer-card" id="audit-drawer">
       <div class="drawer-head">
-        <span style="font-size:0.84rem; font-weight:800; color:var(--cyan);" id="audit-drawer-title">Missing &amp; Corruption Audit Report</span>
+        <span style="font-size:0.84rem; font-weight:800; color:var(--cyan);" id="audit-drawer-title">Audit Report</span>
         <button type="button" class="pill-btn" onclick="document.getElementById('audit-drawer').style.display='none'">✕ Close</button>
       </div>
       <div class="drawer-list" id="audit-drawer-body"></div>
@@ -443,7 +528,7 @@
     <form id="ingest-form" onsubmit="onStageSingleSubmit(event)">
       <input type="hidden" id="tmdb-id" value="">
 
-      <div class="section-hdr">1. Source, Target Bucket, ID &amp; Raw Filename</div>
+      <div class="section-hdr">1. Source, Target Bucket (Movies / Kids), ID &amp; TMDb Movie Lookup</div>
 
       <div class="grid-12">
         <div class="field c2">
@@ -455,13 +540,11 @@
         </div>
 
         <div class="field c3">
-          <label>Target Bucket (Auto)</label>
+          <label>Target Bucket (Movies / Kids)</label>
           <select id="bucket-select" onchange="onBucketChange()">
-            <option value="auto">✨ Auto (Movie/Kids/Series/Song)</option>
+            <option value="auto">✨ Auto (Movie / Kids Movie)</option>
             <option value="movies.json">🎬 movies.json</option>
             <option value="kids_movies.json">🧸 kids_movies.json</option>
-            <option value="series.json">📺 series.json</option>
-            <option value="songs.json">🎵 songs.json</option>
           </select>
         </div>
 
@@ -471,35 +554,62 @@
         </div>
 
         <div class="field c4">
-          <label>TMDb ID (Safe Match)</label>
-          <input type="text" id="tmdb-visible" placeholder="TMDb ID..." oninput="onTmdbInput(this.value)">
+          <label>TMDb Movie ID (Auto-Fetch)</label>
+          <div class="inline-input-group">
+            <input type="text" id="tmdb-visible" placeholder="TMDb Movie ID..." oninput="onTmdbInput(this.value)">
+            <button type="button" class="pill-btn" onclick="manualTriggerTmdbFetch()" style="white-space:nowrap;">🎬 Fetch Movie</button>
+          </div>
         </div>
 
         <div class="field c12">
-          <label>Raw Release File Name (Kept Untouched in name_registry.json) <span class="req">*</span></label>
-          <input type="text" id="raw-name-input" placeholder="Paste raw filename..." required oninput="autoDetectSrc(); parseRawInput(this.value)">
+          <label>Raw Release File Name (Optional if Movie Title is filled below)</label>
+          <input type="text" id="raw-name-input" placeholder="Paste raw movie filename (auto-parses title, year, 4K/1080p, audio, OTT)..." oninput="autoDetectSrc(); parseRawInput(this.value)">
         </div>
 
-        <div class="section-hdr c12">2. Metadata, 22 OTT Platforms, Resolution (1080p / DS4K) &amp; Audio</div>
+        <div class="section-hdr c12">2. Movie Details, Version (4K / 1080p), 22 OTT Platforms &amp; Audio</div>
 
-        <div class="field c6">
-          <label>Clean Name (clean_name)</label>
-          <input type="text" id="clean-name-input" placeholder="Title" required oninput="onMetaFieldEdit()">
+        <div class="field c4">
+          <label>Movie Title (clean_name) <span class="req">*</span></label>
+          <div class="inline-input-group">
+            <input type="text" id="clean-name-input" placeholder="Type movie name..." required oninput="onTitleInputChange()">
+            <button type="button" class="pill-btn" onclick="triggerMovieTitleSearch()" style="white-space:nowrap;">🔎 Search</button>
+          </div>
         </div>
 
         <div class="field c2">
           <label>Year</label>
-          <input type="text" id="year-input" placeholder="YYYY" oninput="onMetaFieldEdit()">
+          <input type="text" id="year-input" placeholder="YYYY" oninput="onTitleInputChange()">
+        </div>
+
+        <div class="field c2">
+          <label style="color:#e9d5ff;">Version (4K / 1080p)</label>
+          <select id="version-select" onchange="onVersionSelectChange()">
+            <option value="">Auto</option>
+            <option value="4K">4K</option>
+            <option value="1080p">1080p</option>
+          </select>
         </div>
 
         <div class="field c2">
           <label>Resolution</label>
-          <input type="text" id="res-input" placeholder="1080p / DS4K / 2160p" oninput="onMetaFieldEdit()">
+          <input type="text" id="res-input" placeholder="1080p / DS4K / 2160p" oninput="onResolutionInputChange()">
         </div>
 
         <div class="field c2">
           <label>Size</label>
           <input type="text" id="size-input" placeholder="e.g. 10GB" oninput="onMetaFieldEdit()">
+        </div>
+
+        <div class="field c12 cand-wrap" id="cand-wrap"></div>
+
+        <div class="field c12">
+          <div class="tmdb-match-strip" id="tmdb-match-strip">
+            <img id="tmdb-match-poster" class="tmdb-match-poster" src="" alt="" onerror="this.style.display='none'">
+            <div style="min-width:0;">
+              <div id="tmdb-match-title" style="font-size:0.88rem; font-weight:800; color:#fff;"></div>
+              <div id="tmdb-match-sub" style="font-size:0.75rem; color:var(--cyan); margin-top:2px;"></div>
+            </div>
+          </div>
         </div>
 
         <div class="field c4">
@@ -552,7 +662,7 @@
         </div>
 
         <div class="field c6">
-          <label style="color:var(--gold);">Languages (Only Real Detected — No Fake Default)</label>
+          <label style="color:var(--gold);">Languages (Auto from TMDb Movie or Raw)</label>
           <input type="text" id="langs-input" placeholder="e.g. Tamil + Telugu + Hindi" oninput="onMetaFieldEdit()">
         </div>
 
@@ -565,8 +675,6 @@
           <label style="color:var(--cyan);">Rename / Custom Final Name Box (Optional Override)</label>
           <input type="text" id="rename-input" placeholder="Optional custom final name..." oninput="onRenameEdit()">
         </div>
-
-        <div class="field c12 cand-wrap" id="cand-wrap"></div>
 
         <div class="field c12">
           <label>Final Standard Name (new_name)</label>
@@ -607,10 +715,18 @@
 </div>
 
 <script>
-  const TMDB_KEY = "051ccf72e026820cb53b8b8531b6a2ba";
+  // TMDb Movies API key pre-configured for instant movie search & metadata fetch
+  const TMDB_API_KEY = "051ccf72e026820cb53b8b8531b6a2ba";
+
+  function getTmdbKey() {
+    return (sessionStorage.getItem("moinuflix_tmdb_key") || TMDB_API_KEY).trim();
+  }
+
+  let tmdbSearchSeq = 0;
+  let tmdbFetchSeq = 0;
   const GH_REPO = "Moinuflix/My-Movies";
   const GH_BRANCH = "main";
-  const STAGE_KEY = "moinuflix_staged_v2";
+  const STAGE_KEY = "moinuflix_movies_kids_staged_v3";
 
   const LANG_MAP = {
     en: "English", hi: "Hindi", ta: "Tamil", te: "Telugu",
@@ -623,15 +739,68 @@
   let bucketLocked = false;
   let renameLocked = false;
   let searchTimer = null;
+  let tmdbIdTimer = null;
 
   let isUploading = false;
   let isPaused = false;
+
+  function showGlassNotice(title, msg) {
+    return new Promise(resolve => {
+      const wrap = document.getElementById("glass-modal");
+      document.getElementById("glass-modal-title").textContent = title;
+      document.getElementById("glass-modal-msg").textContent = msg;
+      const act = document.getElementById("glass-modal-actions");
+      act.innerHTML = "";
+      const okBtn = document.createElement("button");
+      okBtn.type = "button";
+      okBtn.className = "btn-stage";
+      okBtn.textContent = "OK";
+      okBtn.onclick = () => {
+        wrap.style.display = "none";
+        resolve(true);
+      };
+      act.appendChild(okBtn);
+      wrap.style.display = "flex";
+    });
+  }
+
+  function showGlassConfirm(title, msg) {
+    return new Promise(resolve => {
+      const wrap = document.getElementById("glass-modal");
+      document.getElementById("glass-modal-title").textContent = title;
+      document.getElementById("glass-modal-msg").textContent = msg;
+      const act = document.getElementById("glass-modal-actions");
+      act.innerHTML = "";
+
+      const cancelBtn = document.createElement("button");
+      cancelBtn.type = "button";
+      cancelBtn.className = "btn-ghost";
+      cancelBtn.textContent = "Cancel";
+      cancelBtn.onclick = () => {
+        wrap.style.display = "none";
+        resolve(false);
+      };
+
+      const okBtn = document.createElement("button");
+      okBtn.type = "button";
+      okBtn.className = "btn-upload-once";
+      okBtn.textContent = "Confirm";
+      okBtn.onclick = () => {
+        wrap.style.display = "none";
+        resolve(true);
+      };
+
+      act.appendChild(cancelBtn);
+      act.appendChild(okBtn);
+      wrap.style.display = "flex";
+    });
+  }
 
   function pushStatusLog(msg, statusText = "", current = null, total = null) {
     const timeStr = new Date().toLocaleTimeString();
     const logEl = document.getElementById("status-log");
     if (logEl) {
-      const prev = logEl.textContent === "[Ready] Waiting for action..." ? "" : logEl.textContent + "\n";
+      const prev = logEl.textContent.startsWith("[Ready]") ? "" : logEl.textContent + "\n";
       logEl.textContent = prev + `[${timeStr}] ${msg}`;
       logEl.scrollTop = logEl.scrollHeight;
     }
@@ -691,7 +860,14 @@
   }
 
   function getToken() {
-    return (localStorage.getItem("moinuflix_gh_token") || localStorage.getItem("mf_tg_gh") || "").trim();
+    let token = (sessionStorage.getItem("moinuflix_gh_token") || "").trim();
+    if (!token) {
+      token = (localStorage.getItem("moinuflix_gh_token") || localStorage.getItem("mf_tg_gh") || "").trim();
+      if (token) {
+        sessionStorage.setItem("moinuflix_gh_token", token);
+      }
+    }
+    return token;
   }
 
   function refreshBadge() {
@@ -705,7 +881,13 @@
   function setTokenPrompt() {
     const v = prompt("Enter GitHub PAT:", getToken());
     if (v !== null) {
-      localStorage.setItem("moinuflix_gh_token", v.trim());
+      if (v.trim()) {
+        sessionStorage.setItem("moinuflix_gh_token", v.trim());
+        localStorage.setItem("moinuflix_gh_token", v.trim());
+      } else {
+        sessionStorage.removeItem("moinuflix_gh_token");
+        localStorage.removeItem("moinuflix_gh_token");
+      }
       refreshBadge();
       notifyEachUpload("GitHub PAT updated!");
     }
@@ -720,7 +902,40 @@
     setTimeout(() => { el.style.display = "none"; }, 5000);
   }
 
-  // Auto-fill from pending.html (query param, hash, or localStorage keys)
+  function normalizeVersionTag(val) {
+    const s = String(val || "").trim();
+    if (!s) return "";
+    if (/2160p|\b4k\b|uhd|ds4k/i.test(s)) return "4K";
+    if (/1080p/i.test(s)) return "1080p";
+    return "";
+  }
+
+  function getSelectedVersion() {
+    const sel = String(document.getElementById("version-select")?.value || "").trim();
+    if (sel) return sel;
+    return normalizeVersionTag(document.getElementById("res-input")?.value || "");
+  }
+
+  function onVersionSelectChange() {
+    const ver = String(document.getElementById("version-select")?.value || "").trim();
+    const resEl = document.getElementById("res-input");
+    if (ver === "4K" && (!resEl.value.trim() || /1080p/i.test(resEl.value))) {
+      resEl.value = "2160p 4K";
+    } else if (ver === "1080p" && (!resEl.value.trim() || /2160p|\b4k\b|ds4k/i.test(resEl.value))) {
+      resEl.value = "1080p";
+    }
+    onMetaFieldEdit();
+  }
+
+  function onResolutionInputChange() {
+    const resVal = document.getElementById("res-input").value.trim();
+    const norm = normalizeVersionTag(resVal);
+    if (norm && document.getElementById("version-select")) {
+      document.getElementById("version-select").value = norm;
+    }
+    onMetaFieldEdit();
+  }
+
   function checkAndAutoFillFromPending() {
     const keysToCheck = [
       "moinuflix_edit_item",
@@ -785,7 +1000,7 @@
     setSrc(srcVal, true);
 
     const bucketVal = item.targetBucket || item.bucket || "auto";
-    if (["auto", "movies.json", "kids_movies.json", "series.json", "songs.json"].includes(bucketVal)) {
+    if (["auto", "movies.json", "kids_movies.json"].includes(bucketVal)) {
       document.getElementById("bucket-select").value = bucketVal;
       bucketLocked = bucketVal !== "auto";
     }
@@ -816,6 +1031,11 @@
     const resVal = firstVer.resolution || item.resolution || "";
     if (resVal) document.getElementById("res-input").value = String(resVal);
 
+    const verVal = normalizeVersionTag(firstVer.version || item.version || resVal || rawName);
+    if (verVal && document.getElementById("version-select")) {
+      document.getElementById("version-select").value = verVal;
+    }
+
     const szVal = firstVer.size || item.size || "";
     if (szVal) document.getElementById("size-input").value = String(szVal);
 
@@ -839,14 +1059,14 @@
         fanart: item.fanart || "",
         clearlogo: item.clearlogo || ""
       };
-      if (tmdbCache.fanart) {
-        document.getElementById("dynamic-bg").style.backgroundImage = `url('${tmdbCache.fanart}')`;
-      }
+      updateMatchBanner(tmdbCache.clean_name, tmdbCache.year, tmdb, tmdbCache.lang, tmdbCache.poster, tmdbCache.fanart);
     }
 
     updateNamePreview();
     if (/^\d+$/.test(String(tmdb).trim())) {
-      fetchTmdb(String(tmdb).trim());
+      fetchTmdb(String(tmdb).trim(), false);
+    } else if (document.getElementById("clean-name-input").value.trim().length >= 2) {
+      searchTmdbSafe(document.getElementById("clean-name-input").value.trim(), document.getElementById("year-input").value.trim(), true);
     }
     notifyEachUpload(`Auto-filled from ${sourceLabel}: ${document.getElementById("clean-name-input").value || rawName || "Item"}`);
   }
@@ -854,16 +1074,16 @@
   function detectAutoBucket(rawText, titleText, genres = []) {
     const comb = `${rawText || ""} ${titleText || ""}`.trim();
     const gStr = Array.isArray(genres) ? genres.join(" ") : String(genres || "");
-    if (/\.(mp3|flac|wav|m4a|ogg|aac)\b|\b(song|audio\s*track|lyric\s*video|album)\b/i.test(comb)) return "songs.json";
-    if (/\bS\d{1,2}\s*E\d{1,3}\b|\bSeason\s*\d+\b|\bEpisode\s*\d+\b|\bWeb\s*Series\b/i.test(comb)) return "series.json";
-    if (/\b(kids|children|cartoon|toon|chhota bheem|motu patlu|doraemon|shinchan|oggy|peppa)\b/i.test(comb) ||
-        (/\b(animation|family)\b/i.test(gStr) && /\b(kids|cartoon|children|junior)\b/i.test(comb))) return "kids_movies.json";
+    if (/\b(kids|children|cartoon|toon|chhota bheem|motu patlu|doraemon|shinchan|oggy|peppa|animated)\b/i.test(comb) ||
+        /\b(animation|family|kids)\b/i.test(gStr)) {
+      return "kids_movies.json";
+    }
     return "movies.json";
   }
 
   function resolveBucket() {
     const sel = document.getElementById("bucket-select").value;
-    if (sel !== "auto") return sel;
+    if (sel === "movies.json" || sel === "kids_movies.json") return sel;
     return detectAutoBucket(document.getElementById("raw-name-input").value, document.getElementById("clean-name-input").value, tmdbCache?.genres || []);
   }
 
@@ -889,8 +1109,10 @@
     if (srcLocked) return;
     const idStr = document.getElementById("file-id-input").value.trim();
     const rawStr = document.getElementById("raw-name-input").value.trim();
-    if (/drive\.google\.com|docs\.google\.com/i.test(idStr) || /[-\w]{25,}/.test(idStr)) return setSrc("gd", true);
-    if (/^\d+$/.test(idStr) || /\bt\.me\b|\btelegram\b|u-t-s-/i.test(idStr + " " + rawStr)) return setSrc("tg", true);
+    if (/\bt\.me\b|\btelegram\b|u-t-s-/i.test(idStr + " " + rawStr)) return setSrc("tg", true);
+    if (/drive\.google\.com|docs\.google\.com/i.test(idStr)) return setSrc("gd", true);
+    if (/^\d+$/.test(idStr)) return setSrc("tg", true);
+    if (/^[-\w]{10,}$/.test(idStr)) return setSrc("gd", true);
     setSrc("gd", true);
   }
 
@@ -922,6 +1144,7 @@
     stagedItems.forEach((st, idx) => {
       const row = document.createElement("div");
       row.className = "stage-row";
+      const verBadge = st.version ? `<span class="ver-badge">${esc(st.version)}</span>` : "";
       const missingNotes = Array.isArray(st._issues) && st._issues.length
         ? `<span class="warn-badge">Missing: ${esc(st._issues.join(", "))}</span>`
         : "";
@@ -930,6 +1153,7 @@
           <span class="tag-badge">#${String(idx + 1).padStart(3, "0")}</span>
           <span class="tag-badge">${esc(st.source.toUpperCase())}</span>
           <span class="tag-badge" style="color:var(--gold); border-color:rgba(245,158,11,0.4);">${esc(st.targetBucket)}</span>
+          ${verBadge}
           ${missingNotes}
           <strong style="margin-left:6px;">${esc(st.new_name)}</strong>
         </div>
@@ -948,8 +1172,10 @@
     saveStage(false);
   }
 
-  function clearStage() {
-    if (!stagedItems.length || !confirm("Clear stage?")) return;
+  async function clearStage() {
+    if (!stagedItems.length) return;
+    const ok = await showGlassConfirm("Clear Stage", `Clear all ${stagedItems.length} staged items?`);
+    if (!ok) return;
     stagedItems = [];
     saveStage(false);
     pushStatusLog("Stage cleared.");
@@ -986,28 +1212,10 @@
 
   async function runSingleMissingCorruptionTrigger() {
     if (!stagedItems.length) {
-      document.getElementById("old-json-input").click();
+      await showGlassNotice("Stage Empty", "Pehle form bhar kar 'Save to Local Stage' se items add karein, phir Audit & Fix chalayein.");
       return;
     }
     await scanAndConfirmBatch(stagedItems, "Current Stage");
-  }
-
-  function onOldJsonUploaded(ev) {
-    const f = ev.target.files?.[0];
-    if (!f) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      try {
-        const parsed = JSON.parse(String(reader.result || "[]"));
-        const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
-        if (!arr.length) return showToast("Old JSON mein koi item nahi mila.", true);
-        await scanAndConfirmBatch(arr, f.name);
-      } catch (err) {
-        showToast("JSON Parse Error: " + err.message, true);
-      }
-      ev.target.value = "";
-    };
-    reader.readAsText(f);
   }
 
   function sanitizeCorruptedText(val) {
@@ -1020,6 +1228,20 @@
       .trim();
   }
 
+  function normalizeSourceId(source, value) {
+    const raw = sanitizeCorruptedText(value).replace(/\s+/g, "");
+    if (!raw) return "";
+    if (source === "tg") {
+      return /^\d+$/.test(raw) ? raw : "";
+    }
+    const fromUrl = raw.match(/(?:\/(?:file\/d|open|uc)\/|[?&]id=)([-\w]{10,})/i);
+    if (fromUrl) return fromUrl[1];
+    if (/^[-\w]{10,}$/.test(raw) && !/^(http|https|www\.|t\.me|telegram)/i.test(raw)) {
+      return raw;
+    }
+    return "";
+  }
+
   function repairAndAuditItem(rawObj, index) {
     const it = (rawObj && typeof rawObj === "object") ? rawObj : {};
     const firstVer = Array.isArray(it.versions) && it.versions[0] ? it.versions[0] : {};
@@ -1028,11 +1250,8 @@
     const rawSrc = String(it.source || firstVer.source || (it.tg_msg_id ? "tg" : "gd")).toLowerCase();
     const src = rawSrc === "tg" ? "tg" : "gd";
 
-    let rawId = sanitizeCorruptedText(firstVer.id || it.file_id || it.gdrive_id || it.tg_msg_id || it.id || "");
-    if (src === "gd") {
-      const m = rawId.match(/[-\w]{25,}/);
-      if (m) rawId = m[0];
-    }
+    const rawIdValue = it.file_id || it.gdrive_id || it.tg_msg_id || firstVer.id || firstVer.file_id || it.id || "";
+    const rawId = normalizeSourceId(src, rawIdValue);
 
     const ym = rawName.match(/\b(19\d\d|20\d\d)\b/);
     let yr = parseInt(it.year || (ym ? ym[1] : 0), 10) || 0;
@@ -1041,7 +1260,7 @@
     let title = sanitizeCorruptedText(it.clean_name || it.title || "");
     if (!title && rawName) {
       const base = ym ? rawName.slice(0, ym.index) : rawName.split("[")[0].split("(")[0].split(" - ")[0];
-      title = sanitizeCorruptedText(base.replace(/^\[[^\]]+\]\s*/g, "").replace(/\.(mkv|mp4|avi|ts|m4v|webm|mp3|flac)$/i, "").replace(/[-_]+/g, " "));
+      title = sanitizeCorruptedText(base.replace(/^\[[^\]]+\]\s*/g, "").replace(/\.(mkv|mp4|avi|ts|m4v|webm)$/i, "").replace(/[-_]+/g, " "));
     }
 
     let res = sanitizeCorruptedText(firstVer.resolution || it.resolution || "");
@@ -1052,41 +1271,48 @@
       else if (/720p/i.test(rawName)) res = "720p";
     }
 
+    const ver = normalizeVersionTag(firstVer.version || it.version || res || rawName);
     const ott = detectOtt22(rawName);
     const fmt = detectFormat(rawName);
     const langs = extractLangs(rawName).join(" + ") || sanitizeCorruptedText(it.lang || "");
     const audio = sanitizeCorruptedText(firstVer.audio || it.audio || extractAudio(rawName));
     const sz = sanitizeCorruptedText(firstVer.size || it.size || (rawName.match(/(\d+(?:\.\d+)?)\s*(gb|mb)\b/i)?.[0] || ""));
 
-    const targetBucket = detectAutoBucket(rawName, title, it.genres || []);
-    const ext = targetBucket === "songs.json" ? ".mp3" : ".mkv";
+    const targetBucket = (it.targetBucket === "kids_movies.json" || it.targetBucket === "movies.json")
+      ? it.targetBucket
+      : detectAutoBucket(rawName, title, it.genres || []);
+
     const srcCombo = [ott, fmt].filter(Boolean).join(" ");
     const audioCombo = [langs, audio].filter(Boolean).join(" ").trim();
+    const verTag = ver && (!res || !res.toLowerCase().includes(ver.toLowerCase())) ? `[${ver}]` : "";
 
     let newName = sanitizeCorruptedText(it.new_name || firstVer.new_name || "");
-    if (!newName || /\[\s*\]/.test(newName)) {
+    if ((!newName || /\[\s*\]/.test(newName)) && title) {
       newName = [
         yr ? `${title} (${yr})` : title,
+        verTag,
         res ? `[${res}]` : "",
         srcCombo ? `[${srcCombo}]` : "",
         audioCombo ? `[${audioCombo}]` : "",
         sz ? `[${sz}]` : ""
-      ].filter(Boolean).join(" ") + ext;
+      ].filter(Boolean).join(" ") + ".mkv";
     }
 
     const issues = [];
-    if (!rawId) issues.push("file_id");
-    if (!parseInt(it.tmdb_id || 0, 10)) issues.push("tmdb_id");
-    if (!yr) issues.push("year");
-    if (!res) issues.push("resolution");
-    if (!sz) issues.push("size");
+    if (!rawId) issues.push("valid TG/GDrive ID (required)");
+    if (!title) issues.push("title (required)");
+    if (!newName || !/\.[a-z0-9]{2,5}$/i.test(newName)) issues.push("new_name (required/extension)");
+    if (!yr) issues.push("year (metadata)");
+    if (!res) issues.push("resolution (metadata)");
+    if (!ver) issues.push("version 4K/1080p (metadata)");
+    if (!sz) issues.push("size (metadata)");
 
     return {
       source: src,
-      id: rawId || `missing_${index + 1}`,
+      id: rawId,
       targetBucket,
       tmdb_id: parseInt(it.tmdb_id || 0, 10) || 0,
-      clean_name: title || `Item_${index + 1}`,
+      clean_name: title,
       year: yr,
       lang: langs,
       genres: Array.isArray(it.genres) ? it.genres : [],
@@ -1094,8 +1320,9 @@
       poster: it.poster || "",
       fanart: it.fanart || "",
       clearlogo: it.clearlogo || "",
-      old_name: rawName,
+      old_name: rawName || newName,
       new_name: newName,
+      version: ver,
       resolution: res,
       audio,
       size: sz,
@@ -1111,28 +1338,27 @@
     stagedItems = cleaned;
     saveStage(true);
     document.getElementById("kpi-audit").textContent = `${missingCount} / ${repairedCount}`;
-    pushStatusLog(`Scanned ${cleaned.length} items from ${sourceLabel} (${missingCount} with missing fields).`, "Scan Ready");
+    pushStatusLog(`Audited ${cleaned.length} items in ${sourceLabel} (${missingCount} with missing fields).`, "Audit Ready");
 
     const drawer = document.getElementById("audit-drawer");
-    document.getElementById("audit-drawer-title").textContent = `Audit (${sourceLabel}) — ${cleaned.length} scanned, ${missingCount} with missing fields`;
+    document.getElementById("audit-drawer-title").textContent = `Audit (${sourceLabel}) — ${cleaned.length} checked, ${missingCount} with missing fields`;
     document.getElementById("audit-drawer-body").textContent = cleaned
       .slice(0, 50)
-      .map((x, i) => `#${String(i + 1).padStart(3, "0")} [${x.targetBucket}] ${x.new_name}` + (x._issues.length ? `  <-- MISSING: ${x._issues.join(", ")}` : "  [OK]"))
+      .map((x, i) => `#${String(i + 1).padStart(3, "0")} [${x.targetBucket}${x.version ? ` • ${x.version}` : ""}] ${x.new_name || x.clean_name || "(Missing Title)"}` + (x._issues.length ? `  <-- MISSING: ${x._issues.join(", ")}` : "  [OK]"))
       .join("\n");
     drawer.style.display = "block";
 
     const delaySec = (getApprovalDelayMs() / 1000).toFixed(1);
-    const ok = confirm(
-      `Scan Complete (${sourceLabel}):\n` +
-      `• Total Scanned & Repaired: ${cleaned.length}\n` +
+    const ok = await showGlassConfirm(
+      `Audit Complete (${sourceLabel})`,
+      `• Total Checked: ${cleaned.length}\n` +
       `• Items With Missing Fields: ${missingCount}\n` +
-      `• Approval Timer Delay: ${delaySec}s (Rate-Limit Guard)\n` +
-      `• Local JSON saved automatically.\n\n` +
-      `Confirm karein: Kya sabhi ${cleaned.length} items ko timer ke saath GitHub targets par upload kar dein?`
+      `• Approval Timer Delay: ${delaySec}s (Rate-Limit Guard)\n\n` +
+      `Confirm karein: Kya sabhi valid items ko timer ke saath GitHub targets par upload kar dein?`
     );
 
     if (!ok) {
-      notifyEachUpload(`Local mein ${cleaned.length} repaired items save hain. Jab chahein Finish & Upload All Once dabayein.`);
+      notifyEachUpload(`Local stage mein ${cleaned.length} items save hain. Jab chahein Finish & Upload All Once dabayein.`);
       return;
     }
 
@@ -1164,10 +1390,8 @@
       ["Stage", /\bstage\b/i],
       ["DocuBay", /\bdocubay\b/i]
     ];
-    for (const [name, rx] of map) {
-      if (rx.test(s)) return name;
-    }
-    return "";
+    const matches = map.filter(([, rx]) => rx.test(String(s || ""))).map(([name]) => name);
+    return [...new Set(matches)].join(" + ");
   }
 
   function detectFormat(s) {
@@ -1206,108 +1430,208 @@
     return [...new Set(m.map(x => x.replace(/\s+/g, " ").trim()))].join(" + ");
   }
 
+  // Smooth manual Movie Title / Year typing: updates preview AND auto-searches TMDb Movies
+  function onTitleInputChange() {
+    onMetaFieldEdit();
+    const title = document.getElementById("clean-name-input").value.trim();
+    const yr = document.getElementById("year-input").value.trim();
+    clearTimeout(searchTimer);
+    if (title.length >= 2) {
+      searchTimer = setTimeout(() => searchTmdbSafe(title, yr, true), 350);
+    } else {
+      document.getElementById("cand-wrap").style.display = "none";
+    }
+  }
+
+  function triggerMovieTitleSearch() {
+    const title = document.getElementById("clean-name-input").value.trim();
+    const yr = document.getElementById("year-input").value.trim();
+    if (title.length < 2) {
+      showToast("Pehle Movie Title likhein (min 2 letters)", true);
+      return;
+    }
+    searchTmdbSafe(title, yr, true);
+  }
+
   function parseRawInput(raw, skipSearch = false) {
     const s = sanitizeCorruptedText(raw);
     if (!s) return;
 
     const ym = s.match(/\b(19\d\d|20\d\d)\b/);
     const yr = ym ? ym[1] : "";
-    document.getElementById("year-input").value = yr;
+    if (yr) document.getElementById("year-input").value = yr;
 
     let title = ym ? s.slice(0, ym.index) : s.split("[")[0].split("(")[0].split(" - ")[0];
-    title = sanitizeCorruptedText(title.replace(/^\[[^\]]+\]\s*/g, "").replace(/\.(mkv|mp4|avi|ts|m4v|webm|mp3|flac)$/i, "").replace(/[-_]+/g, " "));
+    title = sanitizeCorruptedText(title.replace(/^\[[^\]]+\]\s*/g, "").replace(/\.(mkv|mp4|avi|ts|m4v|webm)$/i, "").replace(/[-_]+/g, " "));
     if (title) document.getElementById("clean-name-input").value = title;
 
     let res = "";
-    if (/\bds4k\b/i.test(s)) res = "DS4K";
-    else if (/2160p|\b4k\b|uhd/i.test(s)) res = "2160p";
-    else if (/1080p/i.test(s)) res = "1080p";
-    else if (/720p/i.test(s)) res = "720p";
-    document.getElementById("res-input").value = res;
+    let ver = "";
+    if (/\bds4k\b/i.test(s)) { res = "DS4K"; ver = "4K"; }
+    else if (/2160p|\b4k\b|uhd/i.test(s)) { res = "2160p"; ver = "4K"; }
+    else if (/1080p/i.test(s)) { res = "1080p"; ver = "1080p"; }
+    else if (/720p/i.test(s)) { res = "720p"; }
+    if (res) document.getElementById("res-input").value = res;
+    if (ver && document.getElementById("version-select")) {
+      document.getElementById("version-select").value = ver;
+    }
 
-    document.getElementById("ott-select").value = detectOtt22(s);
-    document.getElementById("format-select").value = detectFormat(s);
+    const ott = detectOtt22(s).split(" + ")[0] || "";
+    if (ott) document.getElementById("ott-select").value = ott;
+    const fmt = detectFormat(s);
+    if (fmt) document.getElementById("format-select").value = fmt;
 
     const has10 = /\b10bit\b/i.test(s);
     let codec = "";
     if (/x265|hevc|h\.?265/i.test(s)) codec = has10 ? "10bit x265" : "x265";
     else if (/x264/i.test(s)) codec = has10 ? "10bit x264" : "x264";
     else if (/\bavc\b|h\.?264/i.test(s)) codec = "AVC";
-    document.getElementById("codec-input").value = codec;
+    if (codec) document.getElementById("codec-input").value = codec;
 
     const sz = s.match(/(\d+(?:\.\d+)?)\s*(gb|mb)\b/i);
     if (sz) document.getElementById("size-input").value = `${sz[1]}${sz[2].toUpperCase()}`;
 
-    document.getElementById("langs-input").value = extractLangs(s).join(" + ");
-    document.getElementById("audio-input").value = extractAudio(s);
+    const langs = extractLangs(s).join(" + ");
+    if (langs) document.getElementById("langs-input").value = langs;
+    const aud = extractAudio(s);
+    if (aud) document.getElementById("audio-input").value = aud;
 
     updateTargetKpi();
     updateNamePreview();
 
     if (!skipSearch && title.length > 1) {
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => searchTmdbSafe(title, yr), 400);
+      searchTimer = setTimeout(() => searchTmdbSafe(title, yr, true), 350);
     }
   }
 
   function onTmdbInput(val) {
     const clean = String(val || "").trim();
+    clearTimeout(tmdbIdTimer);
     if (/^\d+$/.test(clean)) {
       document.getElementById("tmdb-id").value = clean;
-      fetchTmdb(clean);
+      tmdbIdTimer = setTimeout(() => fetchTmdb(clean, true), 350);
     } else {
       document.getElementById("tmdb-id").value = "";
     }
   }
 
-  async function searchTmdbSafe(title, yr) {
+  function manualTriggerTmdbFetch() {
+    const clean = String(document.getElementById("tmdb-visible").value || "").trim();
+    if (!/^\d+$/.test(clean)) {
+      showToast("Pehle valid numeric TMDb Movie ID likhein", true);
+      return;
+    }
+    document.getElementById("tmdb-id").value = clean;
+    fetchTmdb(clean, true);
+  }
+
+  function updateMatchBanner(title, yr, id, lang, poster, fanart) {
+    const strip = document.getElementById("tmdb-match-strip");
+    const pImg = document.getElementById("tmdb-match-poster");
+    if (!strip) return;
+    const art = poster || fanart || "";
+    if (art) {
+      pImg.style.display = "block";
+      pImg.src = art;
+    } else {
+      pImg.style.display = "none";
+    }
+    document.getElementById("tmdb-match-title").textContent = `${title || "Movie"}${yr ? ` (${yr})` : ""}`;
+    document.getElementById("tmdb-match-sub").textContent = `TMDb Movie #${id || "-"} • Language: ${lang || "N/A"}`;
+    strip.style.display = "flex";
+    if (fanart) {
+      document.getElementById("dynamic-bg").style.backgroundImage = `url('${fanart}')`;
+    }
+  }
+
+  // TMDb Movies Search (/3/search/movie) ONLY
+  async function searchTmdbSafe(title, yr, autoSelectFirstIfNoId = false) {
+    const requestId = ++tmdbSearchSeq;
+    const key = getTmdbKey();
+    if (!key) return;
     const q = String(title || "").replace(/\b(1080p|720p|2160p|4k|ds4k|bluray|web-?dl|dvd9|x264|x265|hevc|avc)\b/gi, "").trim();
     if (q.length < 2) return;
     const qYr = yr ? `&year=${encodeURIComponent(yr)}` : "";
     try {
-      const r = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_KEY}&query=${encodeURIComponent(q)}${qYr}&include_adult=false`);
-      if (!r.ok) return;
-      const d = await r.json();
-      const list = (d.results || []).slice(0, 4);
+      let r = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(key)}&query=${encodeURIComponent(q)}${qYr}&include_adult=false`);
+      if (!r.ok) throw new Error(`TMDb movie search failed (${r.status})`);
+      let d = await r.json();
+      if (requestId !== tmdbSearchSeq) return;
+
+      if ((!d.results || !d.results.length) && yr) {
+        r = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(key)}&query=${encodeURIComponent(q)}&include_adult=false`);
+        if (r.ok) d = await r.json();
+        if (requestId !== tmdbSearchSeq) return;
+      }
+
+      const list = (d.results || []).slice(0, 5);
       const wrap = document.getElementById("cand-wrap");
       wrap.innerHTML = "";
       if (!list.length) { wrap.style.display = "none"; return; }
+
       list.forEach(item => {
         const y = (item.release_date || "").slice(0, 4);
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "cand-chip";
-        btn.textContent = `Pick: ${item.title}${y ? ` (${y})` : ""} [#${item.id}]`;
+        btn.textContent = `🎬 ${item.title}${y ? ` (${y})` : ""} [#${item.id}]`;
         btn.onclick = () => {
           document.getElementById("tmdb-id").value = item.id;
           document.getElementById("tmdb-visible").value = String(item.id);
-          fetchTmdb(item.id);
+          fetchTmdb(item.id, true);
         };
         wrap.appendChild(btn);
       });
       wrap.style.display = "flex";
+
+      // Auto-select top movie match when no TMDb ID is filled yet
+      const curId = document.getElementById("tmdb-id").value.trim();
+      if (autoSelectFirstIfNoId && !curId && list[0]) {
+        document.getElementById("tmdb-id").value = String(list[0].id);
+        document.getElementById("tmdb-visible").value = String(list[0].id);
+        fetchTmdb(list[0].id, false);
+      }
     } catch (_) {}
   }
 
-  async function fetchTmdb(id) {
+  // TMDb Movie Details (/3/movie/{id}) ONLY
+  async function fetchTmdb(id, overwriteTitleAndYear = true) {
+    const requestId = ++tmdbFetchSeq;
+    const key = getTmdbKey();
+    if (!key) return;
     try {
-      const r = await fetch(`https://api.themoviedb.org/3/movie/${id}?api_key=${TMDB_KEY}&append_to_response=images`);
-      if (!r.ok) return;
+      const r = await fetch(`https://api.themoviedb.org/3/movie/${encodeURIComponent(id)}?api_key=${encodeURIComponent(key)}&append_to_response=images`);
+      if (!r.ok) throw new Error(`TMDb movie details failed (${r.status})`);
       const d = await r.json();
+      if (requestId !== tmdbFetchSeq || String(document.getElementById("tmdb-id").value) !== String(id)) return;
+
       const title = d.title || "";
       const yr = (d.release_date || "").slice(0, 4);
       const code = (d.original_language || "").toLowerCase();
       const langFull = LANG_MAP[code] || (code ? code.toUpperCase() : "");
       const genres = (d.genres || []).map(g => g.name);
 
-      if (title) document.getElementById("clean-name-input").value = title;
-      if (yr) document.getElementById("year-input").value = yr;
+      if (overwriteTitleAndYear) {
+        if (title) document.getElementById("clean-name-input").value = title;
+        if (yr) document.getElementById("year-input").value = yr;
+      } else {
+        if (!document.getElementById("clean-name-input").value.trim() && title) {
+          document.getElementById("clean-name-input").value = title;
+        }
+        if (!document.getElementById("year-input").value.trim() && yr) {
+          document.getElementById("year-input").value = yr;
+        }
+      }
+
       if (!document.getElementById("langs-input").value.trim() && langFull) {
         document.getElementById("langs-input").value = langFull;
       }
 
       const logos = d.images?.logos || [];
       const logo = logos.find(l => l.file_path && l.file_path.endsWith(".png")) || logos[0];
+      const posterUrl = d.poster_path ? `https://image.tmdb.org/t/p/original${d.poster_path}` : "";
+      const fanartUrl = d.backdrop_path ? `https://image.tmdb.org/t/p/original${d.backdrop_path}` : "";
 
       tmdbCache = {
         clean_name: title || document.getElementById("clean-name-input").value.trim(),
@@ -1315,16 +1639,18 @@
         lang: langFull,
         genres,
         plot: d.overview || "",
-        poster: d.poster_path ? `https://image.tmdb.org/t/p/original${d.poster_path}` : "",
-        fanart: d.backdrop_path ? `https://image.tmdb.org/t/p/original${d.backdrop_path}` : "",
+        poster: posterUrl,
+        fanart: fanartUrl,
         clearlogo: logo?.file_path ? `https://image.tmdb.org/t/p/original${logo.file_path}` : ""
       };
-      if (tmdbCache.fanart) {
-        document.getElementById("dynamic-bg").style.backgroundImage = `url('${tmdbCache.fanart}')`;
-      }
+
+      updateMatchBanner(tmdbCache.clean_name, tmdbCache.year, id, langFull, posterUrl, fanartUrl);
       updateTargetKpi();
       updateNamePreview();
-    } catch (_) {}
+      pushStatusLog(`TMDb Movie #${id} fetched: ${tmdbCache.clean_name}${tmdbCache.year ? ` (${tmdbCache.year})` : ""} [${langFull || "N/A"}]`);
+    } catch (err) {
+      pushStatusLog(`TMDb Movie #${id} fetch error: ${err.message}`);
+    }
   }
 
   function onRenameEdit() {
@@ -1346,6 +1672,7 @@
 
     const title = document.getElementById("clean-name-input").value.trim() || "Title";
     const yr = document.getElementById("year-input").value.trim();
+    const ver = getSelectedVersion();
     const res = document.getElementById("res-input").value.trim().replace(/^\[|\]$/g, "");
     const ott = document.getElementById("ott-select").value.trim();
     const fmt = document.getElementById("format-select").value.trim();
@@ -1356,10 +1683,11 @@
 
     const srcCombo = [ott, fmt].filter(Boolean).join(" ");
     const audioCombo = [langs, audio].filter(Boolean).join(" ").trim();
-    const ext = resolveBucket() === "songs.json" ? ".mp3" : ".mkv";
+    const verTag = ver && (!res || !res.toLowerCase().includes(ver.toLowerCase())) ? `[${ver}]` : "";
 
     const parts = [
       yr ? `${title} (${yr})` : title,
+      verTag,
       res ? `[${res}]` : "",
       srcCombo ? `[${srcCombo}]` : "",
       codec ? `[${codec}]` : "",
@@ -1367,42 +1695,72 @@
       sz ? `[${sz}]` : ""
     ];
 
-    document.getElementById("name-preview").textContent = parts.filter(Boolean).join(" ") + ext;
+    document.getElementById("name-preview").textContent = parts.filter(Boolean).join(" ") + ".mkv";
   }
 
   function resetForm() {
+    tmdbSearchSeq++;
+    tmdbFetchSeq++;
     srcLocked = false;
     bucketLocked = false;
     renameLocked = false;
     tmdbCache = null;
+    document.getElementById("ingest-form").reset();
     document.getElementById("tmdb-id").value = "";
     document.getElementById("tmdb-visible").value = "";
+    document.getElementById("file-id-input").value = "";
+    document.getElementById("raw-name-input").value = "";
+    document.getElementById("clean-name-input").value = "";
+    document.getElementById("year-input").value = "";
+    if (document.getElementById("version-select")) document.getElementById("version-select").value = "";
+    document.getElementById("res-input").value = "";
+    document.getElementById("size-input").value = "";
+    document.getElementById("audio-input").value = "";
+    document.getElementById("langs-input").value = "";
+    document.getElementById("codec-input").value = "";
+    document.getElementById("ott-select").value = "";
+    document.getElementById("format-select").value = "";
     document.getElementById("rename-input").value = "";
     document.getElementById("bucket-select").value = "auto";
     document.getElementById("cand-wrap").style.display = "none";
+    document.getElementById("tmdb-match-strip").style.display = "none";
+    document.getElementById("dynamic-bg").style.backgroundImage = "none";
     setSrc("gd", true);
     updateTargetKpi();
     document.getElementById("name-preview").textContent = "Awaiting input...";
     pushStatusLog("Form cleared.");
   }
 
-  function onStageSingleSubmit(e) {
+  async function onStageSingleSubmit(e) {
     e.preventDefault();
     const src = document.getElementById("src-select").value === "tg" ? "tg" : "gd";
-    const rawId = document.getElementById("file-id-input").value.trim().replace(/\s+/g, "");
-    const itemId = src === "tg" ? rawId : (rawId.match(/[-\w]{25,}/) || [rawId])[0];
-    if (!itemId) return alert("File ID required!");
+    const rawId = document.getElementById("file-id-input").value.trim();
+    const itemId = normalizeSourceId(src, rawId);
+    if (!itemId) {
+      await showGlassNotice("Missing File ID", "Valid Google Drive ID/Link ya Telegram numeric Msg ID zaroori hai!");
+      return;
+    }
 
-    const rawName = document.getElementById("raw-name-input").value.trim();
+    const title = document.getElementById("clean-name-input").value.trim() || tmdbCache?.clean_name || "";
     const finalName = document.getElementById("name-preview").textContent.trim();
-    const title = tmdbCache?.clean_name || document.getElementById("clean-name-input").value.trim();
+    const rawName = document.getElementById("raw-name-input").value.trim() || finalName;
     const yr = parseInt(document.getElementById("year-input").value, 10) || tmdbCache?.year || 0;
     const tmdbId = parseInt(document.getElementById("tmdb-id").value.trim(), 10) || 0;
+    const ver = getSelectedVersion();
     const res = document.getElementById("res-input").value.trim().replace(/^\[|\]$/g, "");
     const audio = document.getElementById("audio-input").value.trim().replace(/^\[|\]$/g, "");
     const sz = document.getElementById("size-input").value.trim().replace(/^\[|\]$/g, "");
-    const lang = tmdbCache?.lang || document.getElementById("langs-input").value.trim();
+    const lang = document.getElementById("langs-input").value.trim() || tmdbCache?.lang || "";
     const targetBucket = resolveBucket();
+
+    if (!title) {
+      await showGlassNotice("Missing Movie Title", "Movie Title zaroori hai! TMDb result chunein ya title likhein.");
+      return;
+    }
+    if (!finalName || finalName === "Awaiting input...") {
+      await showGlassNotice("Invalid Output Name", "Valid output filename (.mkv) zaroori hai!");
+      return;
+    }
 
     const entry = repairAndAuditItem({
       source: src,
@@ -1418,6 +1776,7 @@
       clearlogo: tmdbCache?.clearlogo || "",
       old_name: rawName,
       new_name: finalName,
+      version: ver,
       resolution: res,
       audio,
       size: sz
@@ -1426,7 +1785,7 @@
 
     stagedItems.push(entry);
     saveStage(true);
-    notifyEachUpload(`Staged #${String(stagedItems.length).padStart(3, "0")} → ${targetBucket}: ${finalName}`);
+    notifyEachUpload(`Staged #${String(stagedItems.length).padStart(3, "0")} → ${targetBucket}${ver ? ` [${ver}]` : ""}: ${finalName}`);
   }
 
   function nextPadId(arr, usedSet = null) {
@@ -1434,7 +1793,7 @@
     while (true) {
       const padded = String(n).padStart(3, "0");
       const existsInArr = Array.isArray(arr) && arr.some(r => String(r?.id || "").trim() === padded || String(r?.id || "").trim() === String(n));
-      const existsInSet = usedSet && usedSet.has(padded);
+      const existsInSet = usedSet && (usedSet.has(padded) || usedSet.has(String(n)));
       if (!existsInArr && !existsInSet) {
         if (usedSet) usedSet.add(padded);
         return padded;
@@ -1443,7 +1802,6 @@
     }
   }
 
-  // Safe fetch that never silently turns a valid existing file into [] on network/CDN error
   async function safeFetchExistingArray(path, token = "") {
     const rawUrl = `https://raw.githubusercontent.com/${GH_REPO}/${GH_BRANCH}/${path}?t=${Date.now()}`;
     try {
@@ -1478,10 +1836,41 @@
   }
 
   async function finishAndUploadAllOnce() {
-    if (!stagedItems.length) return alert("Stage is empty!");
+    if (!stagedItems.length) {
+      await showGlassNotice("Stage Empty", "Stage khali hai! Pehle kam az kam 1 movie add karein.");
+      return;
+    }
     if (isUploading) return;
     const token = getToken();
-    if (!token) return alert("GitHub PAT missing! Click PAT first.");
+    if (!token) {
+      await showGlassNotice("GitHub PAT Missing", "Pehle upar 🔑 PAT par click karke GitHub token save karein.");
+      return;
+    }
+
+    const allowedBuckets = new Set(["movies.json", "kids_movies.json"]);
+    const invalid = stagedItems.filter(x =>
+      !x ||
+      !allowedBuckets.has(x.targetBucket) ||
+      !String(x.id || "").trim() ||
+      /^missing_/i.test(String(x.id)) ||
+      !String(x.clean_name || "").trim() ||
+      !String(x.new_name || "").trim() ||
+      !/\.[a-z0-9]{2,5}$/i.test(String(x.new_name))
+    );
+    if (invalid.length) {
+      await showGlassNotice("Upload Blocked", `${invalid.length} item(s) mein required fields (Title, valid TG/GDrive ID, ya output filename) missing hain. Pehle unhein fix ya remove karein.`);
+      return;
+    }
+
+    const duplicateKeys = new Set();
+    for (const x of stagedItems) {
+      const k = `${x.source}:${x.id}`;
+      if (duplicateKeys.has(k)) {
+        await showGlassNotice("Duplicate File ID", `Stage mein duplicate source/file ID mila: ${x.id}`);
+        return;
+      }
+      duplicateKeys.add(k);
+    }
 
     const btn = document.getElementById("upload-once-btn");
     const pauseBtn = document.getElementById("pause-timer-btn");
@@ -1527,49 +1916,72 @@
         const usedSet = assignedIdsPerBucket[st.targetBucket];
         let assignedId = "";
 
-        if (st.targetBucket === "songs.json") {
-          const sIdx = arr.findIndex(x => String(x.id) === st.id || String(x.title || "").toLowerCase() === st.clean_name.toLowerCase());
-          assignedId = sIdx >= 0 && String(arr[sIdx].id || "").trim() ? String(arr[sIdx].id).trim() : nextPadId(arr, usedSet);
-          const songObj = { id: assignedId, title: st.clean_name, year: st.year, lang: st.lang, new_name: st.new_name, source: st.source, file_id: st.id, size: st.size };
-          if (sIdx >= 0) arr[sIdx] = { ...arr[sIdx], ...songObj };
-          else arr.push(songObj);
-        } else if (st.targetBucket === "series.json") {
-          const se = st.old_name.match(/S(\d{1,2})\s*E(\d{1,3})/i);
-          const sNum = se ? parseInt(se[1], 10) : 1;
-          const eNum = se ? parseInt(se[2], 10) : 1;
-          const epObj = { source: st.source, id: st.id, file_id: st.id, season: sNum, episode: eNum, new_name: st.new_name, resolution: st.resolution, audio: st.audio, size: st.size };
-          let serIdx = arr.findIndex(x => (st.tmdb_id && Number(x.tmdb_id) === st.tmdb_id) || String(x.clean_name || x.title || "").toLowerCase() === st.clean_name.toLowerCase());
-          if (serIdx >= 0) {
-            if (!String(arr[serIdx].id || "").trim()) arr[serIdx].id = nextPadId(arr, usedSet);
-            assignedId = String(arr[serIdx].id);
-            arr[serIdx].episodes = Array.isArray(arr[serIdx].episodes) ? arr[serIdx].episodes : [];
-            const eIdx = arr[serIdx].episodes.findIndex(ep => Number(ep.season) === sNum && Number(ep.episode) === eNum);
-            if (eIdx >= 0) arr[serIdx].episodes[eIdx] = epObj;
-            else arr[serIdx].episodes.push(epObj);
-          } else {
-            assignedId = nextPadId(arr, usedSet);
-            arr.push({ id: assignedId, tmdb_id: st.tmdb_id, clean_name: st.clean_name, year: st.year, lang: st.lang, genres: st.genres, plot: st.plot, new_name: st.new_name, poster: st.poster, fanart: st.fanart, clearlogo: st.clearlogo, episodes: [epObj] });
-          }
+        const aud = st.targetBucket === "kids_movies.json" ? "kids" : "general";
+        const verTag = normalizeVersionTag(st.version || st.resolution || st.new_name);
+        const verObj = {
+          source: st.source,
+          id: st.id,
+          file_id: st.id,
+          version: verTag,
+          new_name: st.new_name,
+          resolution: st.resolution,
+          audio: st.audio,
+          size: st.size
+        };
+
+        const mIdx = arr.findIndex(m =>
+          (st.tmdb_id && Number(m.tmdb_id) === st.tmdb_id) ||
+          (Array.isArray(m.versions) && m.versions.some(v => String(v.id || v.file_id) === st.id))
+        );
+
+        if (mIdx >= 0) {
+          if (!String(arr[mIdx].id || "").trim()) arr[mIdx].id = nextPadId(arr, usedSet);
+          assignedId = String(arr[mIdx].id);
+          arr[mIdx].versions = Array.isArray(arr[mIdx].versions) ? arr[mIdx].versions : [];
+
+          const vIdx = arr[mIdx].versions.findIndex(v => {
+            if (String(v.id || v.file_id) === st.id) return true;
+            const existingVer = normalizeVersionTag(v.version || v.resolution || v.new_name);
+            return verTag && existingVer && existingVer === verTag;
+          });
+
+          if (vIdx >= 0) arr[mIdx].versions[vIdx] = verObj;
+          else arr[mIdx].versions.push(verObj);
+
+          arr[mIdx].new_name = st.new_name;
+          if (st.poster) arr[mIdx].poster = st.poster;
+          if (st.fanart) arr[mIdx].fanart = st.fanart;
+          if (st.clearlogo) arr[mIdx].clearlogo = st.clearlogo;
         } else {
-          const aud = st.targetBucket === "kids_movies.json" ? "kids" : "general";
-          const verObj = { source: st.source, id: st.id, file_id: st.id, new_name: st.new_name, resolution: st.resolution, audio: st.audio, size: st.size };
-          const mIdx = arr.findIndex(m => (st.tmdb_id && Number(m.tmdb_id) === st.tmdb_id) || (Array.isArray(m.versions) && m.versions.some(v => String(v.id || v.file_id) === st.id)));
-          if (mIdx >= 0) {
-            if (!String(arr[mIdx].id || "").trim()) arr[mIdx].id = nextPadId(arr, usedSet);
-            assignedId = String(arr[mIdx].id);
-            arr[mIdx].versions = Array.isArray(arr[mIdx].versions) ? arr[mIdx].versions : [];
-            const vIdx = arr[mIdx].versions.findIndex(v => String(v.id || v.file_id) === st.id);
-            if (vIdx >= 0) arr[mIdx].versions[vIdx] = verObj;
-            else arr[mIdx].versions.push(verObj);
-            arr[mIdx].new_name = st.new_name;
-          } else {
-            assignedId = nextPadId(arr, usedSet);
-            arr.push({ id: assignedId, tmdb_id: st.tmdb_id, audience: aud, clean_name: st.clean_name, year: st.year, lang: st.lang, genres: st.genres, plot: st.plot, new_name: st.new_name, poster: st.poster, fanart: st.fanart, clearlogo: st.clearlogo, versions: [verObj] });
-          }
+          assignedId = nextPadId(arr, usedSet);
+          arr.push({
+            id: assignedId,
+            tmdb_id: st.tmdb_id,
+            audience: aud,
+            clean_name: st.clean_name,
+            year: st.year,
+            lang: st.lang,
+            genres: st.genres,
+            plot: st.plot,
+            new_name: st.new_name,
+            poster: st.poster,
+            fanart: st.fanart,
+            clearlogo: st.clearlogo,
+            versions: [verObj]
+          });
         }
 
-        const catCode = st.targetBucket === "kids_movies.json" ? "KIDS_MOVIE" : (st.targetBucket === "series.json" ? "SERIES" : (st.targetBucket === "songs.json" ? "SONG" : "MOVIE"));
-        const regRow = { source: st.source, file_id: st.id, tmdb_id: st.tmdb_id, cat: catCode, old_name: st.old_name, new_name: st.new_name, approved_at: new Date().toISOString() };
+        const catCode = st.targetBucket === "kids_movies.json" ? "KIDS_MOVIE" : "MOVIE";
+        const regRow = {
+          source: st.source,
+          file_id: st.id,
+          tmdb_id: st.tmdb_id,
+          cat: catCode,
+          version: verTag,
+          old_name: st.old_name,
+          new_name: st.new_name,
+          approved_at: new Date().toISOString()
+        };
         const rIdx = regArr.findIndex(r => String(r.file_id) === st.id);
         if (rIdx >= 0) regArr[rIdx] = regRow;
         else regArr.unshift(regRow);
@@ -1577,36 +1989,28 @@
         const doneCount = idx + 1;
         document.getElementById("live-progress-label").textContent = `${doneCount} / ${total} (${Math.round((doneCount / total) * 100)}%)`;
         document.getElementById("live-progress-fill").style.width = `${Math.round((doneCount / total) * 100)}%`;
-        notifyEachUpload(`Item ${doneCount}/${total} queued [ID #${assignedId} → ${st.targetBucket}]: ${st.clean_name}`);
+        notifyEachUpload(`Item ${doneCount}/${total} queued [ID #${assignedId} → ${st.targetBucket}${verTag ? ` • ${verTag}` : ""}]: ${st.clean_name}`);
 
         if (delayMs > 0 && idx < total - 1) {
           await waitWithTimerAndPause(delayMs, `Timer ${doneCount}/${total} (${(delayMs / 1000).toFixed(1)}s)...`);
         }
       }
 
-      for (let bIdx = 0; bIdx < buckets.length; bIdx++) {
-        const b = buckets[bIdx];
-        if (!Array.isArray(loaded[b]) || loaded[b].length === 0) {
-          throw new Error(`Safety guard blocked empty write to ${b}.`);
-        }
-        document.getElementById("kpi-timer-status").textContent = `Uploading ${b}...`;
-        pushStatusLog(`Uploading ${b} (${loaded[b].length} records) to GitHub...`, `Uploading ${b}`);
-        await putGitHubJson(b, loaded[b], `Batch Sync (${total} items) → ${b}`, token);
-        notifyEachUpload(`Uploaded ${b} to GitHub (${loaded[b].length} total items)`);
-        if (delayMs > 0) {
-          await waitWithTimerAndPause(delayMs, `Cooldown after ${b}...`);
+      const batchFiles = { ...loaded, "name_registry.json": regArr };
+      for (const [path, data] of Object.entries(batchFiles)) {
+        if (!Array.isArray(data) || (path !== "name_registry.json" && data.length === 0)) {
+          throw new Error(`Safety guard blocked invalid/empty write to ${path}.`);
         }
       }
-
-      document.getElementById("kpi-timer-status").textContent = "Uploading Registry...";
-      pushStatusLog(`Uploading name_registry.json (${regArr.length} records) to GitHub...`, "Uploading name_registry.json");
-      await putGitHubJson("name_registry.json", regArr, `Registry Sync (${total} items)`, token);
-      notifyEachUpload(`Uploaded name_registry.json to GitHub (${regArr.length} total entries)`);
+      document.getElementById("kpi-timer-status").textContent = "Publishing one atomic commit...";
+      pushStatusLog(`Publishing ${Object.keys(batchFiles).join(", ")} in one GitHub commit...`, "Atomic GitHub sync");
+      const commitSha = await putGitHubJsonBatchAtomic(batchFiles, `MoinuFlix Movies/Kids batch sync (${total} items)`, token);
+      notifyEachUpload(`Atomic GitHub commit published: ${commitSha.slice(0, 7)} (${Object.keys(batchFiles).length} JSON files)`);
 
       stagedItems = [];
       saveStage(false);
       await loadStats();
-      notifyEachUpload(`All ${total} items synced safely to ${buckets.join(", ")} + name_registry.json!`);
+      notifyEachUpload(`All ${total} items synced in one atomic commit to ${buckets.join(", ")} + name_registry.json!`);
     } catch (err) {
       notifyEachUpload("Upload Error: " + err.message, true);
     } finally {
@@ -1619,40 +2023,32 @@
     }
   }
 
-  async function putGitHubJson(path, data, msg, token) {
-    if (!Array.isArray(data)) {
-      throw new Error(`Refusing to write non-array data to ${path}`);
+  async function githubApi(path, token, options = {}) {
+    const res = await fetch(`https://api.github.com/repos/${GH_REPO}/${path}`, {
+      ...options,
+      headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...(options.headers || {}) }
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.message || `GitHub API ${res.status} at ${path}`);
+    return body;
+  }
+
+  async function putGitHubJsonBatchAtomic(fileMap, message, token) {
+    const ref = await githubApi(`git/ref/heads/${encodeURIComponent(GH_BRANCH)}`, token);
+    const parentSha = ref.object?.sha;
+    if (!parentSha) throw new Error("Could not resolve current GitHub branch commit.");
+    const parent = await githubApi(`git/commits/${parentSha}`, token);
+    const entries = [];
+    for (const [path, data] of Object.entries(fileMap)) {
+      if (!Array.isArray(data)) throw new Error(`Refusing to write non-array data to ${path}`);
+      const content = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
+      const blob = await githubApi("git/blobs", token, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content, encoding: "base64" }) });
+      entries.push({ path, mode: "100644", type: "blob", sha: blob.sha });
     }
-    const apiUrl = `https://api.github.com/repos/${GH_REPO}/contents/${path}`;
-    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
-
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      let sha = undefined;
-      try {
-        const cur = await fetch(`${apiUrl}?ref=${GH_BRANCH}&t=${Date.now()}`, {
-          headers: { "Authorization": `token ${token}`, "Accept": "application/vnd.github.v3+json" }
-        });
-        if (cur.ok) sha = (await cur.json()).sha;
-      } catch (_) {}
-
-      const res = await fetch(apiUrl, {
-        method: "PUT",
-        headers: {
-          "Authorization": `token ${token}`,
-          "Accept": "application/vnd.github.v3+json",
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ message: msg, content: encoded, branch: GH_BRANCH, sha })
-      });
-
-      if (res.ok) return;
-      const err = await res.json().catch(() => ({}));
-      if (attempt < 3 && [409, 429, 500, 502, 503].includes(res.status)) {
-        await new Promise(r => setTimeout(r, 900 * attempt));
-        continue;
-      }
-      throw new Error(err.message || `GitHub PUT failed (${res.status})`);
-    }
+    const tree = await githubApi("git/trees", token, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ base_tree: parent.tree.sha, tree: entries }) });
+    const commit = await githubApi("git/commits", token, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message, tree: tree.sha, parents: [parentSha] }) });
+    await githubApi(`git/refs/heads/${encodeURIComponent(GH_BRANCH)}`, token, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sha: commit.sha, force: false }) });
+    return commit.sha;
   }
 
   async function toggleGitHubViewer() {
