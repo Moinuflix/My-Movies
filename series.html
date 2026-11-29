@@ -97,6 +97,33 @@
       background: rgba(56, 189, 248, 0.16);
     }
 
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(217, 119, 6, 0.35));
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+    }
+
+    .btn-gold:hover {
+      border-color: var(--gold);
+      background: rgba(245, 158, 11, 0.38);
+    }
+
+    .btn-danger {
+      background: rgba(127, 29, 29, 0.45);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+    }
+
+    .btn-danger:hover {
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.32);
+    }
+
     .btn-purple {
       background: linear-gradient(135deg, rgba(168, 85, 247, 0.85), rgba(37, 99, 235, 0.85));
       color: #fff;
@@ -131,6 +158,8 @@
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .grid2 {
@@ -257,6 +286,11 @@
       background: rgba(16, 185, 129, 0.09);
     }
 
+    .ep-card.invalid {
+      border-color: rgba(239, 68, 68, 0.65);
+      background: rgba(239, 68, 68, 0.09);
+    }
+
     .ep-top {
       display: flex;
       justify-content: space-between;
@@ -276,6 +310,7 @@
 
     .ep-st { color: var(--muted); font-size: 0.68rem; }
     .ep-card.linked .ep-st { color: var(--green); }
+    .ep-card.invalid .ep-st { color: #fca5a5; }
 
     .lib-grid {
       display: grid;
@@ -336,7 +371,23 @@
 
     .lib-title { font-size: 0.82rem; font-weight: 800; line-height: 1.25; word-break: break-word; }
     .lib-meta { font-size: 0.7rem; color: var(--green); font-weight: 700; }
+    .lib-meta.warn { color: var(--gold); }
     .lib-seasons { font-size: 0.68rem; color: var(--cyan); font-weight: 700; margin-top: 2px; }
+
+    .lib-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .lib-actions .btn {
+      padding: 6px 6px;
+      font-size: 0.72rem;
+    }
+
+    .lib-actions .btn-full {
+      grid-column: span 2;
+    }
 
     .toast {
       position: fixed;
@@ -345,7 +396,7 @@
       right: 12px;
       max-width: 680px;
       margin: 0 auto;
-      background: rgba(11, 22, 46, 0.9);
+      background: rgba(11, 22, 46, 0.92);
       backdrop-filter: blur(16px);
       border: 1px solid var(--cyan);
       color: #fff;
@@ -368,7 +419,7 @@
       <div class="top-bar">
         <div>
           <div class="title">📺 MoinuFlix TV Series Studio</div>
-          <div class="sub">Glass UI • TMDb TV Series Only • Season-Isolated Episodes</div>
+          <div class="sub">Glass UI • TG/GDrive Only • Delete Password Protected • Missing Art Trigger</div>
         </div>
         <button type="button" class="btn" id="pat-btn" onclick="setPat()">🔑 PAT</button>
       </div>
@@ -378,6 +429,7 @@
         <a href="pending.html" class="btn">⏳ Pending</a>
         <a href="admin.html" class="btn">🗂️ Library (<span id="lib-count">0</span>)</a>
         <button type="button" class="btn" onclick="loadSeries()">🔄 Refresh</button>
+        <button type="button" class="btn btn-gold" id="btn-trigger-all-art" onclick="triggerFillAllMissingArt()">⚡ Fill Missing Art (<span id="missing-art-count">0</span>)</button>
       </div>
     </div>
 
@@ -469,13 +521,13 @@
 
       <div class="glass">
         <div class="sec-hdr" style="cursor:default;">
-          <span>2. TV Episodes &amp; IDs (Season <span id="active-season-lbl">S01</span>)</span>
+          <span>2. TV Episodes — TG Msg ID ya GDrive ID Zaroori (Season <span id="active-season-lbl">S01</span>)</span>
           <span id="linked-label" style="color:var(--green);">0 / 8 Linked</span>
         </div>
 
         <div class="grid2">
           <div class="field">
-            <label>Start ID (e.g. 134)</label>
+            <label>Start TG Msg ID (e.g. 134)</label>
             <input type="number" id="start-id" class="mono" placeholder="134">
           </div>
           <div class="field">
@@ -489,12 +541,13 @@
           <button type="button" class="btn" onclick="toggleBatch()">📋 Batch Paste</button>
           <button type="button" class="btn" onclick="addSlot()">➕ Slot</button>
           <button type="button" class="btn" onclick="clearSlots()">🗑️ Clear</button>
+          <button type="button" class="btn btn-danger" onclick="deleteCurrentSeasonFromRepo()">🔒 Del Season</button>
         </div>
 
         <div id="batch-box" class="batch-box">
           <div class="field">
-            <label>Paste 1 ID per line</label>
-            <textarea id="batch-lines" rows="4" class="mono" placeholder="134&#10;135&#10;136"></textarea>
+            <label>Paste 1 TG Msg ID or GDrive Link/ID per line</label>
+            <textarea id="batch-lines" rows="4" class="mono" placeholder="134&#10;135&#10;https://drive.google.com/file/d/..."></textarea>
           </div>
           <button type="button" class="btn-purple" onclick="applyBatch()">✅ Apply Lines</button>
         </div>
@@ -510,6 +563,7 @@
     <div class="glass" style="margin-top:14px;">
       <div class="sec-hdr" style="cursor:default;">
         <span>Existing TV Series (<span id="series-count">0</span>)</span>
+        <button type="button" class="btn btn-gold" style="padding:5px 9px; font-size:0.72rem;" onclick="triggerFillAllMissingArt()">⚡ Fill All Missing Art</button>
       </div>
       <div class="field">
         <input type="text" id="search-box" placeholder="Search TV series..." oninput="renderLibrary()">
@@ -524,6 +578,7 @@
     const TMDB_KEY = "051ccf72e026820cb53b8b8531b6a2ba";
     const FANART_KEY = "b207628faa5a1fc82f7dc07575c224f7";
     const OMDB_KEY = "119b8ea5";
+    const DELETE_CONFIRM_PIN = "2459";
 
     let seriesData = [];
     let tmdbMeta = null;
@@ -536,13 +591,18 @@
     let lastLoadedTmdbId = "";
     let activeFormSeason = 1;
 
+    function setTextSafe(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = String(val);
+    }
+
     function toast(msg, isErr = false) {
       const el = document.getElementById("toast");
       el.style.borderColor = isErr ? "#ef4444" : "#10b981";
       el.textContent = (isErr ? "❌ " : "✅ ") + msg;
       el.style.display = "block";
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => { el.style.display = "none"; }, 3500);
+      toast._t = setTimeout(() => { el.style.display = "none"; }, 3800);
     }
 
     function getPat() {
@@ -550,7 +610,7 @@
     }
 
     function refreshPatBtn() {
-      document.getElementById("pat-btn").textContent = getPat() ? "🔑 PAT OK" : "🔑 PAT";
+      setTextSafe("pat-btn", getPat() ? "🔑 PAT OK" : "🔑 PAT");
     }
 
     function setPat() {
@@ -580,7 +640,33 @@
 
     function updateSeasonHeaderBadge() {
       const sn = getSeasonNumber();
-      document.getElementById("active-season-lbl").textContent = `S${String(sn).padStart(2, "0")}`;
+      setTextSafe("active-season-lbl", `S${String(sn).padStart(2, "0")}`);
+    }
+
+    // Parse and validate strictly TG numeric ID or GDrive ID/URL
+    function parseMediaSourceId(rawVal) {
+      const clean = String(rawVal || "").trim();
+      if (!clean) return null;
+
+      if (/^\d+$/.test(clean)) {
+        return { source: "tg", file_id: clean };
+      }
+
+      const qMatch = clean.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+      if (qMatch && qMatch[1]) {
+        return { source: "gd", file_id: qMatch[1] };
+      }
+
+      const dMatch = clean.match(/\/(?:file\/d|open|uc)\/([a-zA-Z0-9_-]{10,})/);
+      if (dMatch && dMatch[1]) {
+        return { source: "gd", file_id: dMatch[1] };
+      }
+
+      if (/^[a-zA-Z0-9_-]{15,}$/.test(clean) && !/^(http|https|www\.|t\.me|telegram)/i.test(clean)) {
+        return { source: "gd", file_id: clean };
+      }
+
+      return { invalid: true, raw: clean };
     }
 
     function getSavedSeasonEpisodeMap(tmdbId, sNum) {
@@ -593,7 +679,10 @@
         if (Number(e.season || 1) === Number(sNum)) {
           const epNo = Number(e.episode);
           const fid = String(e.file_id || e.id || "").trim();
-          if (epNo > 0 && fid) map.set(epNo, fid);
+          const parsed = parseMediaSourceId(fid);
+          if (epNo > 0 && parsed && !parsed.invalid) {
+            map.set(epNo, parsed.file_id);
+          }
         }
       });
       return map;
@@ -624,6 +713,25 @@
       const yr = item.year || "";
       const t = cleanTitle(item.clean_name || item.title || "Series", yr);
       return yr ? `${t} (${yr})` : t;
+    }
+
+    function isItemMissingArt(it) {
+      const id = Number(it?.tmdb_id) || 0;
+      if (!id) return false;
+      const eps = Array.isArray(it?.episodes) ? it.episodes : [];
+      const faCnt = eps.filter(e => Boolean(e && e.fanart)).length;
+      return !it.poster || !it.fanart || !it.orig_lang || (eps.length > 0 && faCnt < eps.length);
+    }
+
+    // Delete confirmation PIN protection ("2459")
+    function verifyDeletePin(actionLabel) {
+      const entered = prompt(`Delete Protection (${actionLabel})\nConfirm karne ke liye password (PIN) daalein:`);
+      if (entered === null) return false;
+      if (String(entered).trim() !== DELETE_CONFIRM_PIN) {
+        toast("Galat delete password! Action cancel kiya gaya.", true);
+        return false;
+      }
+      return true;
     }
 
     function onRawInput() {
@@ -759,65 +867,99 @@
       }
     }
 
+    async function fetchCompleteTvArtBundle(tmdbId) {
+      const id = String(tmdbId || "").trim();
+      const res = await fetch(`https://api.themoviedb.org/3/tv/${id}?api_key=${TMDB_KEY}&append_to_response=external_ids`);
+      if (!res.ok) throw new Error(`TMDb TV ID ${id} not found (${res.status})`);
+      const d = await res.json();
+
+      const external = d.external_ids || {};
+      const imdbId = external.imdb_id || "";
+      let fanartPoster = "", fanartBackground = "", omdbData = null;
+
+      if (external.tvdb_id) {
+        try {
+          const fr = await fetch(`https://webservice.fanart.tv/v3/tv/${encodeURIComponent(external.tvdb_id)}?api_key=${encodeURIComponent(FANART_KEY)}`);
+          if (fr.ok) {
+            const fd = await fr.json();
+            const bestUrl = arr => Array.isArray(arr) && arr.length
+              ? ([...arr].sort((a,b) => (Number(b.likes)||0) - (Number(a.likes)||0))[0].url || "")
+              : "";
+            fanartPoster = bestUrl(fd.tvposter);
+            fanartBackground = bestUrl(fd.showbackground);
+          }
+        } catch (_) {}
+      }
+
+      if (imdbId) {
+        try {
+          const or = await fetch(`https://www.omdbapi.com/?i=${encodeURIComponent(imdbId)}&apikey=${encodeURIComponent(OMDB_KEY)}`);
+          if (or.ok) {
+            const od = await or.json();
+            if (od && od.Response === "True") omdbData = od;
+          }
+        } catch (_) {}
+      }
+
+      const yr = d.first_air_date ? parseInt(d.first_air_date.slice(0, 4), 10) : 0;
+      const title = cleanTitle(d.name || d.original_name || "", yr);
+      const lang = (d.original_language || "").toLowerCase();
+      const tmdbPoster = d.poster_path ? `https://image.tmdb.org/t/p/original${d.poster_path}` : "";
+      const tmdbFanart = d.backdrop_path ? `https://image.tmdb.org/t/p/original${d.backdrop_path}` : "";
+      const omdbPoster = omdbData?.Poster && omdbData.Poster !== "N/A" ? omdbData.Poster : "";
+
+      return {
+        raw: d,
+        tmdb_id: Number(id),
+        title,
+        year: yr,
+        orig_lang: lang,
+        imdb_id: imdbId,
+        genres: (d.genres || []).length ? d.genres.map(g => g.name) :
+          (omdbData?.Genre && omdbData.Genre !== "N/A" ? omdbData.Genre.split(",").map(x => x.trim()) : []),
+        plot: d.overview || (omdbData?.Plot && omdbData.Plot !== "N/A" ? omdbData.Plot : ""),
+        poster: tmdbPoster || fanartPoster || omdbPoster,
+        fanart: tmdbFanart || fanartBackground || tmdbPoster || fanartPoster || omdbPoster,
+        poster_source: tmdbPoster ? "TMDb TV" : fanartPoster ? "Fanart.tv TV" : omdbPoster ? "OMDb" : "",
+        fanart_source: tmdbFanart ? "TMDb TV" : fanartBackground ? "Fanart.tv TV" : ""
+      };
+    }
+
     async function loadTmdbById(tmdbId, overwriteTitleAndLang = true) {
       const id = String(tmdbId || "").trim();
       if (!/^\d+$/.test(id)) { tmdbMeta = null; return; }
       const seq = ++tmdbLoadSeq;
       try {
-        const res = await fetch(`https://api.themoviedb.org/3/tv/${id}?api_key=${TMDB_KEY}&append_to_response=external_ids`);
-        if (!res.ok) throw new Error(`TMDb TV ID not found (${res.status})`);
-        const d = await res.json();
+        const bundle = await fetchCompleteTvArtBundle(id);
         if (seq !== tmdbLoadSeq || document.getElementById("s-tmdb").value.trim() !== id) return;
 
-        const external = d.external_ids || {};
-        const imdbId = external.imdb_id || "";
-        let fanartPoster = "", fanartBackground = "", omdbData = null;
-        if (external.tvdb_id) {
-          try {
-            const fr = await fetch(`https://webservice.fanart.tv/v3/tv/${encodeURIComponent(external.tvdb_id)}?api_key=${encodeURIComponent(FANART_KEY)}`);
-            if (fr.ok) {
-              const fd = await fr.json();
-              const bestUrl = arr => Array.isArray(arr) && arr.length
-                ? ([...arr].sort((a,b) => (Number(b.likes)||0) - (Number(a.likes)||0))[0].url || "")
-                : "";
-              fanartPoster = bestUrl(fd.tvposter);
-              fanartBackground = bestUrl(fd.showbackground);
-            }
-          } catch (e) { console.warn("Fanart.tv TV lookup unavailable:", e); }
+        const { raw: d, title, year: yr, orig_lang: lang } = bundle;
+        if (overwriteTitleAndLang) {
+          document.getElementById("s-title").value = title;
+          document.getElementById("s-year").value = yr || "";
+          document.getElementById("s-lang").value = lang;
+        } else if (!document.getElementById("s-lang").value.trim()) {
+          document.getElementById("s-lang").value = lang;
         }
-        if (imdbId) {
-          try {
-            const or = await fetch(`https://www.omdbapi.com/?i=${encodeURIComponent(imdbId)}&apikey=${encodeURIComponent(OMDB_KEY)}`);
-            if (or.ok) {
-              const od = await or.json();
-              if (od && od.Response === "True") omdbData = od;
-            }
-          } catch (e) { console.warn("OMDb lookup unavailable:", e); }
-        }
-        if (seq !== tmdbLoadSeq || document.getElementById("s-tmdb").value.trim() !== id) return;
-        const yr = d.first_air_date ? parseInt(d.first_air_date.slice(0, 4), 10) : "";
-        const title = cleanTitle(d.name || d.original_name || "", yr);
-        const lang = (d.original_language || "").toLowerCase();
-        if (overwriteTitleAndLang) { document.getElementById("s-title").value = title; document.getElementById("s-year").value = yr || ""; document.getElementById("s-lang").value = lang; }
-        else if (!document.getElementById("s-lang").value.trim()) document.getElementById("s-lang").value = lang;
 
         const showChanged = Boolean(lastLoadedTmdbId && lastLoadedTmdbId !== id);
         lastLoadedTmdbId = id;
 
-        const tmdbPoster = d.poster_path ? `https://image.tmdb.org/t/p/original${d.poster_path}` : "";
-        const tmdbFanart = d.backdrop_path ? `https://image.tmdb.org/t/p/original${d.backdrop_path}` : "";
-        const omdbPoster = omdbData?.Poster && omdbData.Poster !== "N/A" ? omdbData.Poster : "";
         tmdbMeta = {
           media_type: "tv",
-          tmdb_id: Number(id), title, year: yr || 0, orig_lang: lang, imdb_id: imdbId,
-          genres: (d.genres || []).length ? d.genres.map(g => g.name) :
-            (omdbData?.Genre && omdbData.Genre !== "N/A" ? omdbData.Genre.split(",").map(x => x.trim()) : []),
-          plot: d.overview || (omdbData?.Plot && omdbData.Plot !== "N/A" ? omdbData.Plot : ""),
-          poster: tmdbPoster || fanartPoster || omdbPoster,
-          fanart: tmdbFanart || fanartBackground || tmdbPoster || fanartPoster || omdbPoster,
-          poster_source: tmdbPoster ? "TMDb TV" : fanartPoster ? "Fanart.tv TV" : omdbPoster ? "OMDb" : "",
-          fanart_source: tmdbFanart ? "TMDb TV" : fanartBackground ? "Fanart.tv TV" : ""
+          tmdb_id: bundle.tmdb_id,
+          title: bundle.title,
+          year: bundle.year,
+          orig_lang: bundle.orig_lang,
+          imdb_id: bundle.imdb_id,
+          genres: bundle.genres,
+          plot: bundle.plot,
+          poster: bundle.poster,
+          fanart: bundle.fanart,
+          poster_source: bundle.poster_source,
+          fanart_source: bundle.fanart_source
         };
+
         const img = document.getElementById("match-poster");
         const previewImage = tmdbMeta.poster || tmdbMeta.fanart;
         img.onerror = () => {
@@ -831,9 +973,10 @@
           img.style.display = "none";
           img.removeAttribute("src");
         }
-        document.getElementById("match-title").textContent = `${title}${yr?` (${yr})`:""}`;
-        document.getElementById("match-info").textContent = `TMDb TV #${id} • Orig Lang: ${lang.toUpperCase()||"N/A"}`;
+        setTextSafe("match-title", `${title}${yr?` (${yr})`:""}`);
+        setTextSafe("match-info", `TMDb TV #${id} • Orig Lang: ${lang.toUpperCase()||"N/A"}`);
         document.getElementById("match-banner").style.display="flex";
+
         const sn = getSeasonNumber();
         activeFormSeason = sn;
         updateSeasonHeaderBadge();
@@ -876,7 +1019,6 @@
       }
     }
 
-    // Isolate episode slots per season so switching S01 -> S02 never mixes episodes across seasons
     async function onSeasonChanged() {
       const sn = getSeasonNumber();
       updateSeasonHeaderBadge();
@@ -927,7 +1069,7 @@
       const aud = document.getElementById("s-audio").value.trim();
 
       if (!t && !yr && !document.getElementById("raw-name").value.trim()) {
-        document.getElementById("s-preview").textContent = "Awaiting input...";
+        setTextSafe("s-preview", "Awaiting input...");
         return;
       }
 
@@ -940,7 +1082,7 @@
         aud ? `[${aud.replace(/^\[|\]$/g, "")}]` : ""
       ].filter(Boolean);
 
-      document.getElementById("s-preview").textContent = parts.join(" ") + ".mkv";
+      setTextSafe("s-preview", parts.join(" ") + ".mkv");
     }
 
     function renderSlots(opts = {}) {
@@ -962,16 +1104,17 @@
       for (let ep = 1; ep <= total; ep++) {
         const val = sameSeason ? (prev[ep] ?? "") : (savedMap.get(ep) || "");
         const card = document.createElement("div");
-        card.className = "ep-card" + (String(val).trim() ? " linked" : "");
+        card.className = "ep-card";
         card.id = `ep-card-${ep}`;
         card.innerHTML = `
           <div class="ep-top">
             <span class="ep-tag">S${String(sn).padStart(2, "0")}E${String(ep).padStart(2, "0")}</span>
-            <span class="ep-st" id="ep-st-${ep}">${String(val).trim() ? "OK" : "Empty"}</span>
+            <span class="ep-st" id="ep-st-${ep}">Empty</span>
           </div>
-          <input type="text" class="mono ep-id-inp" data-ep="${ep}" value="${esc(val)}" placeholder="File / TG ID" oninput="syncEpCard(${ep})">
+          <input type="text" class="mono ep-id-inp" data-ep="${ep}" value="${esc(val)}" placeholder="TG Msg ID / GDrive ID" oninput="syncEpCard(${ep})">
         `;
         grid.appendChild(card);
+        syncEpCard(ep);
       }
       activeFormSeason = sn;
       updateLinkedCount();
@@ -982,22 +1125,43 @@
       const card = document.getElementById(`ep-card-${ep}`);
       const st = document.getElementById(`ep-st-${ep}`);
       if (!inp || !card || !st) return;
-      const has = Boolean(inp.value.trim());
-      card.classList.toggle("linked", has);
-      st.textContent = has ? "OK" : "Empty";
+
+      const parsed = parseMediaSourceId(inp.value);
+      card.classList.remove("linked", "invalid");
+
+      if (!parsed) {
+        st.textContent = "Empty";
+      } else if (parsed.invalid) {
+        card.classList.add("invalid");
+        st.textContent = "TG/GD Only";
+      } else {
+        card.classList.add("linked");
+        st.textContent = parsed.source === "tg" ? "TG OK" : "GD OK";
+      }
       updateLinkedCount();
     }
 
     function updateLinkedCount() {
       const all = [...document.querySelectorAll(".ep-id-inp")];
-      const n = all.filter(i => i.value.trim()).length;
-      document.getElementById("linked-label").textContent = `${n} / ${all.length} Linked`;
+      let validCnt = 0;
+      let invalidCnt = 0;
+      all.forEach(i => {
+        const p = parseMediaSourceId(i.value);
+        if (!p) return;
+        if (p.invalid) invalidCnt++;
+        else validCnt++;
+      });
+      const lbl = document.getElementById("linked-label");
+      lbl.style.color = invalidCnt ? "#fca5a5" : "var(--green)";
+      lbl.textContent = invalidCnt
+        ? `${validCnt} Linked • ${invalidCnt} Invalid`
+        : `${validCnt} / ${all.length} Linked`;
     }
 
     function autoFillIds() {
       const start = parseInt(document.getElementById("start-id").value.trim(), 10);
       const fromEp = Math.max(1, parseInt(document.getElementById("from-ep").value.trim(), 10) || 1);
-      if (isNaN(start)) return toast("Start ID likhein", true);
+      if (isNaN(start) || start <= 0) return toast("Valid Start TG Msg ID (number) likhein", true);
 
       let cur = start;
       let cnt = 0;
@@ -1010,7 +1174,7 @@
           cnt++;
         }
       });
-      toast(`Filled ${cnt} IDs (${start} -> ${cur - 1})`);
+      toast(`Filled ${cnt} TG IDs (${start} -> ${cur - 1})`);
     }
 
     function toggleBatch() {
@@ -1020,18 +1184,26 @@
 
     function applyBatch() {
       const lines = document.getElementById("batch-lines").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-      if (!lines.length) return toast("Lines paste karein", true);
+      if (!lines.length) return toast("TG Msg ID ya GDrive ID/Link paste karein", true);
       if (lines.length > document.querySelectorAll(".ep-id-inp").length) {
         document.getElementById("s-total").value = lines.length;
         renderSlots();
       }
       const inputs = [...document.querySelectorAll(".ep-id-inp")];
+      let applied = 0;
+      let skipped = 0;
       for (let i = 0; i < lines.length && i < inputs.length; i++) {
-        inputs[i].value = lines[i];
-        syncEpCard(inputs[i].dataset.ep);
+        const parsed = parseMediaSourceId(lines[i]);
+        if (parsed && !parsed.invalid) {
+          inputs[i].value = parsed.file_id;
+          syncEpCard(inputs[i].dataset.ep);
+          applied++;
+        } else {
+          skipped++;
+        }
       }
       document.getElementById("batch-box").style.display = "none";
-      toast(`Applied ${Math.min(lines.length, inputs.length)} IDs`);
+      toast(skipped ? `Applied ${applied} IDs (${skipped} invalid skipped)` : `Applied ${applied} TG/GD IDs`, Boolean(skipped && !applied));
     }
 
     function addSlot() {
@@ -1057,8 +1229,10 @@
       } catch (_) {
         seriesData = [];
       }
-      document.getElementById("series-count").textContent = String(seriesData.length);
-      document.getElementById("lib-count").textContent = String(seriesData.length);
+      const missingCount = seriesData.filter(isItemMissingArt).length;
+      setTextSafe("series-count", String(seriesData.length));
+      setTextSafe("lib-count", String(seriesData.length));
+      setTextSafe("missing-art-count", String(missingCount));
       renderLibrary();
     }
 
@@ -1080,6 +1254,7 @@
         const lang = String(it.orig_lang || "").toUpperCase();
         const poster = it.poster || it.fanart || "";
         const seasonInfo = formatSeasonBreakdown(eps);
+        const needsArt = isItemMissingArt(it);
 
         const card = document.createElement("div");
         card.className = "lib-card";
@@ -1091,10 +1266,14 @@
           <div class="lib-body">
             <div>
               <div class="lib-title">${esc(name)}</div>
-              <div class="lib-meta">${eps.length} Eps • Fanart ${faCnt}/${eps.length}${lang ? ` • ${lang}` : ""}</div>
+              <div class="lib-meta ${needsArt ? "warn" : ""}">${eps.length} Eps • Fanart ${faCnt}/${eps.length}${lang ? ` • ${lang}` : ""}</div>
               ${seasonInfo ? `<div class="lib-seasons">${esc(seasonInfo)}</div>` : ""}
             </div>
-            <button type="button" class="btn" style="width:100%; justify-content:center;" onclick="editFromLibrary(${originalIndex})">✏️ Edit</button>
+            <div class="lib-actions">
+              <button type="button" class="btn" onclick="editFromLibrary(${originalIndex})">✏️ Edit</button>
+              <button type="button" class="btn btn-danger" onclick="deleteSeriesFromRepo(${originalIndex})">🔒 Delete</button>
+              ${needsArt ? `<button type="button" class="btn btn-gold btn-full" onclick="triggerFillSingleSeriesArt(${originalIndex})">⚡ Fill Art (TMDb #${esc(it.tmdb_id || "")})</button>` : ""}
+            </div>
           </div>
         `;
         box.appendChild(card);
@@ -1122,6 +1301,282 @@
       if (it.tmdb_id) await loadTmdbById(it.tmdb_id, false);
       makePreview();
       toast(`Loaded ${formatShowName(it)} — Season ${seasonNo}`);
+    }
+
+    async function enrichSeriesRecordWithTmdb(item) {
+      const id = Number(item?.tmdb_id) || 0;
+      if (!id) return false;
+
+      const bundle = await fetchCompleteTvArtBundle(id);
+      const eps = Array.isArray(item.episodes) ? item.episodes : [];
+      const seasonsNeeded = [...new Set(eps.map(e => Math.max(1, Number(e.season) || 1)))];
+
+      const seasonMap = new Map();
+      for (const sn of seasonsNeeded) {
+        try {
+          const sr = await fetch(`https://api.themoviedb.org/3/tv/${id}/season/${sn}?api_key=${TMDB_KEY}&language=en-US`);
+          if (sr.ok) {
+            const sd = await sr.json();
+            seasonMap.set(sn, Array.isArray(sd.episodes) ? sd.episodes : []);
+          }
+        } catch (_) {}
+      }
+
+      if (bundle.title) {
+        item.clean_name = bundle.title;
+        item.title = bundle.title;
+      }
+      if (bundle.year) item.year = bundle.year;
+      if (bundle.orig_lang) item.orig_lang = bundle.orig_lang;
+      if (bundle.poster) item.poster = bundle.poster;
+      if (bundle.fanart) item.fanart = bundle.fanart;
+      if (bundle.genres?.length) item.genres = bundle.genres;
+      if (bundle.plot) item.plot = bundle.plot;
+      if (bundle.imdb_id) item.imdb_id = bundle.imdb_id;
+      if (bundle.poster_source) item.poster_source = bundle.poster_source;
+      if (bundle.fanart_source) item.fanart_source = bundle.fanart_source;
+
+      const fbSeriesArt = bundle.fanart || item.fanart || bundle.poster || item.poster || "";
+      const fbSeriesPoster = bundle.poster || item.poster || fbSeriesArt;
+
+      eps.forEach(ep => {
+        const sn = Math.max(1, Number(ep.season) || 1);
+        const epNo = Number(ep.episode) || 0;
+        const tEps = seasonMap.get(sn) || [];
+        const tEp = tEps.find(x => Number(x.episode_number) === epNo);
+        const still = tEp?.still_path ? `https://image.tmdb.org/t/p/original${tEp.still_path}` : "";
+        if (!ep.fanart) ep.fanart = still || fbSeriesArt;
+        if (!ep.thumb) ep.thumb = still || fbSeriesPoster;
+        if ((!ep.title || /^Episode \d+$/i.test(ep.title)) && tEp?.name) ep.title = tEp.name;
+        if (!ep.plot && (tEp?.overview || bundle.plot)) ep.plot = tEp?.overview || bundle.plot;
+      });
+
+      return true;
+    }
+
+    async function triggerFillSingleSeriesArt(idx) {
+      const pat = getPat();
+      if (!pat) return toast("PAT set karein pehle", true);
+      const target = seriesData[idx];
+      if (!target || !Number(target.tmdb_id)) return toast("Is series mein TMDb ID nahi hai", true);
+
+      const label = formatShowName(target);
+      toast(`Fetching missing art for ${label}...`);
+
+      try {
+        const r = await fetch(`https://raw.githubusercontent.com/${GH_REPO}/${GH_BRANCH}/series.json?t=${Date.now()}`);
+        if (!r.ok) throw new Error("series.json fetch failed");
+        const cur = await r.json();
+        if (!Array.isArray(cur)) throw new Error("series.json invalid");
+
+        const sIdx = cur.findIndex(s => Number(s.tmdb_id) === Number(target.tmdb_id));
+        if (sIdx < 0) throw new Error("Series not found in latest series.json");
+
+        await enrichSeriesRecordWithTmdb(cur[sIdx]);
+        await atomicPutJsonFiles(
+          { "series.json": cur },
+          `Fill missing TV art: ${formatShowName(cur[sIdx])} (TMDb #${cur[sIdx].tmdb_id})`,
+          pat
+        );
+
+        toast(`Updated art & fanart for ${formatShowName(cur[sIdx])}`);
+        await loadSeries();
+      } catch (e) {
+        toast(e.message, true);
+      }
+    }
+
+    function setMissingArtButtonCount(count) {
+      const span = document.getElementById("missing-art-count");
+      if (span) span.textContent = String(count);
+    }
+
+    async function triggerFillAllMissingArt() {
+      const pat = getPat();
+      if (!pat) return toast("PAT set karein pehle", true);
+
+      const candidates = seriesData.filter(isItemMissingArt);
+      if (!candidates.length) return toast("Sabhi TMDb series ka poster aur fanart complete hai!");
+
+      const btn = document.getElementById("btn-trigger-all-art");
+      if (!btn) return;
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = `⏳ Filling (${candidates.length})...`;
+
+      try {
+        const r = await fetch(`https://raw.githubusercontent.com/${GH_REPO}/${GH_BRANCH}/series.json?t=${Date.now()}`);
+        if (!r.ok) throw new Error("series.json fetch failed");
+        const cur = await r.json();
+        if (!Array.isArray(cur)) throw new Error("series.json invalid");
+
+        let updatedCount = 0;
+        for (let i = 0; i < cur.length; i++) {
+          if (isItemMissingArt(cur[i])) {
+            try {
+              const ok = await enrichSeriesRecordWithTmdb(cur[i]);
+              if (ok) updatedCount++;
+            } catch (_) {}
+          }
+        }
+
+        if (!updatedCount) throw new Error("Koi missing art update nahi ho saka");
+
+        await atomicPutJsonFiles(
+          { "series.json": cur },
+          `Bulk fill missing TV art (${updatedCount} series)`,
+          pat
+        );
+
+        toast(`Filled missing art for ${updatedCount} TV series!`);
+        await loadSeries();
+      } catch (e) {
+        toast(e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+        const left = seriesData.filter(isItemMissingArt).length;
+        setMissingArtButtonCount(left);
+      }
+    }
+
+    function matchesSeriesItem(s, targetTmdb, targetId, targetName) {
+      const sTmdb = Number(s?.tmdb_id) || 0;
+      const sId = String(s?.id || "").trim();
+      const sName = cleanTitle(s?.clean_name || s?.title || "", s?.year).toLowerCase();
+      if (targetTmdb && sTmdb === targetTmdb) return true;
+      if (targetId && sId === targetId) return true;
+      if (!targetTmdb && !targetId && targetName && sName === targetName) return true;
+      return false;
+    }
+
+    // Delete entire series with PIN ("2459") protection
+    async function deleteSeriesFromRepo(idx) {
+      const pat = getPat();
+      if (!pat) return toast("PAT set karein pehle", true);
+      const target = seriesData[idx];
+      if (!target) return;
+
+      const label = formatShowName(target);
+      if (!verifyDeletePin(`Delete Series: ${label}`)) return;
+
+      const eps = Array.isArray(target.episodes) ? target.episodes : [];
+      if (!confirm(`Confirm: "${label}" (${eps.length} episodes) ko series.json aur name_registry.json se permanently delete karna hai?`)) return;
+
+      try {
+        const r = await fetch(`https://raw.githubusercontent.com/${GH_REPO}/${GH_BRANCH}/series.json?t=${Date.now()}`);
+        if (!r.ok) throw new Error("series.json fetch failed");
+        const cur = await r.json();
+        if (!Array.isArray(cur)) throw new Error("series.json invalid");
+
+        const targetTmdb = Number(target.tmdb_id) || 0;
+        const targetId = String(target.id || "").trim();
+        const targetName = cleanTitle(target.clean_name || target.title || "", target.year).toLowerCase();
+
+        const matchedItems = cur.filter(s => matchesSeriesItem(s, targetTmdb, targetId, targetName));
+        if (!matchedItems.length) return toast("Yeh series latest series.json mein nahi mili", true);
+
+        const removedFileIds = new Set();
+        matchedItems.forEach(m => {
+          (Array.isArray(m.episodes) ? m.episodes : []).forEach(e => {
+            const fid = String(e.file_id || e.id || "").trim();
+            if (fid) removedFileIds.add(fid);
+          });
+        });
+
+        const nextSeries = cur.filter(s => !matchesSeriesItem(s, targetTmdb, targetId, targetName));
+
+        let nextReg = [];
+        const rr = await fetch(`https://raw.githubusercontent.com/${GH_REPO}/${GH_BRANCH}/name_registry.json?t=${Date.now()}`);
+        if (rr.ok) {
+          const pd = await rr.json();
+          if (Array.isArray(pd)) {
+            nextReg = pd.filter(row => {
+              const fid = String(row.file_id || "").trim();
+              if (removedFileIds.has(fid)) return false;
+              if (targetTmdb && Number(row.tmdb_id) === targetTmdb && String(row.cat || "").toUpperCase() === "SERIES") return false;
+              return true;
+            });
+          }
+        } else if (rr.status !== 404) {
+          throw new Error(`name_registry.json fetch failed (${rr.status})`);
+        }
+
+        await atomicPutJsonFiles(
+          { "series.json": nextSeries, "name_registry.json": nextReg },
+          `Delete TV series: ${label}`,
+          pat
+        );
+
+        if (String(document.getElementById("s-tmdb").value.trim()) === String(targetTmdb || "") && targetTmdb) {
+          clearSlots();
+        }
+        toast(`Deleted "${label}"`);
+        await loadSeries();
+      } catch (e) {
+        toast(e.message, true);
+      }
+    }
+
+    // Delete current season with PIN ("2459") protection
+    async function deleteCurrentSeasonFromRepo() {
+      const pat = getPat();
+      if (!pat) return toast("PAT set karein pehle", true);
+      const tmdbId = parseInt(document.getElementById("s-tmdb").value.trim(), 10) || 0;
+      const year = parseInt(document.getElementById("s-year").value.trim(), 10) || 0;
+      const title = cleanTitle(document.getElementById("s-title").value.trim(), year);
+      const sNum = getSeasonNumber();
+
+      if (!tmdbId && !title) return toast("Pehle TV Series chunein ya TMDb ID daalein", true);
+      if (!verifyDeletePin(`Delete Season ${sNum}`)) return;
+      if (!confirm(`Confirm: Season ${sNum} (S${String(sNum).padStart(2, "0")}) of "${title || tmdbId}" delete karna hai?`)) return;
+
+      try {
+        const r = await fetch(`https://raw.githubusercontent.com/${GH_REPO}/${GH_BRANCH}/series.json?t=${Date.now()}`);
+        if (!r.ok) throw new Error("series.json fetch failed");
+        const cur = await r.json();
+        if (!Array.isArray(cur)) throw new Error("series.json invalid");
+
+        const idx = cur.findIndex(s => (tmdbId && Number(s.tmdb_id) === tmdbId) || cleanTitle(s.clean_name || s.title || "", s.year).toLowerCase() === title.toLowerCase());
+        if (idx < 0) return toast("Yeh show series.json mein nahi mila", true);
+
+        const allEps = Array.isArray(cur[idx].episodes) ? cur[idx].episodes : [];
+        const removedSeasonEps = allEps.filter(e => Math.max(1, Number(e.season) || 1) === sNum);
+        if (!removedSeasonEps.length) return toast(`Season ${sNum} mein koi saved episode nahi hai`, true);
+
+        const removedFileIds = new Set(removedSeasonEps.map(e => String(e.file_id || e.id || "").trim()).filter(Boolean));
+        const remainingEps = allEps.filter(e => Math.max(1, Number(e.season) || 1) !== sNum);
+        const showLabel = formatShowName(cur[idx]);
+
+        if (remainingEps.length) {
+          cur[idx].episodes = remainingEps;
+        } else {
+          cur.splice(idx, 1);
+        }
+
+        let nextReg = [];
+        const rr = await fetch(`https://raw.githubusercontent.com/${GH_REPO}/${GH_BRANCH}/name_registry.json?t=${Date.now()}`);
+        if (rr.ok) {
+          const pd = await rr.json();
+          if (Array.isArray(pd)) {
+            nextReg = pd.filter(row => !removedFileIds.has(String(row.file_id || "").trim()));
+          }
+        } else if (rr.status !== 404) {
+          throw new Error(`name_registry.json fetch failed (${rr.status})`);
+        }
+
+        await atomicPutJsonFiles(
+          { "series.json": cur, "name_registry.json": nextReg },
+          `Delete ${showLabel} Season ${sNum} (${removedSeasonEps.length} eps)`,
+          pat
+        );
+
+        clearSlots();
+        toast(`Deleted ${showLabel} S${String(sNum).padStart(2, "0")}`);
+        await loadSeries();
+      } catch (e) {
+        toast(e.message, true);
+      }
     }
 
     async function atomicPutJsonFiles(files, message, pat) {
@@ -1169,12 +1624,19 @@
 
       const eps = [];
       const regRows = [];
+      let invalidCount = 0;
+
       document.querySelectorAll(".ep-id-inp").forEach(inp => {
         const ep = parseInt(inp.dataset.ep, 10);
-        const fid = inp.value.trim();
-        if (!fid) return;
+        const parsed = parseMediaSourceId(inp.value);
+        if (!parsed) return;
+        if (parsed.invalid) {
+          invalidCount++;
+          return;
+        }
 
-        const src = /^\d+$/.test(fid) ? "tg" : "gd";
+        const src = parsed.source;
+        const fid = parsed.file_id;
         const tEp = seasonEpisodes.find(x => Number(x.episode_number) === ep);
         const still = tEp?.still_path ? `https://image.tmdb.org/t/p/original${tEp.still_path}` : "";
         const epFanart = still || seriesFanart;
@@ -1214,7 +1676,11 @@
         });
       });
 
-      if (!eps.length) return toast(`Season ${sNum} ke liye kam az kam 1 Episode ID likhein`, true);
+      if (invalidCount) {
+        return toast(`${invalidCount} episode slot mein valid TG Msg ID ya GDrive ID hona zaroori hai`, true);
+      }
+
+      if (!eps.length) return toast(`Season ${sNum} ke liye kam az kam 1 TG ya GDrive Episode ID zaroori hai`, true);
 
       const btn = document.getElementById("commit-btn");
       btn.disabled = true;
