@@ -44,6 +44,14 @@
     font-size: 0.84rem; color: var(--muted);
   }
   .pill { background: var(--panel); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; color: var(--cyan); font-size: 0.76rem; }
+  .trig-box {
+    max-width: 1420px; margin: 10px auto 0; padding: 10px 16px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    display: none; flex-direction: column; gap: 6px; font-size: 0.84rem;
+  }
+  .trig-box.show { display: flex; margin-left: 20px; margin-right: 20px; }
+  .prog-wrap { width: 100%; height: 8px; background: #080a0f; border-radius: 999px; overflow: hidden; }
+  .prog-fill { height: 100%; width: 0%; background: var(--gold); transition: width 0.3s ease; }
   .grid {
     max-width: 1420px; margin: 16px auto 50px; padding: 0 20px;
     display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px;
@@ -113,6 +121,14 @@
     <span class="pill">Moinuflix/My-Movies</span>
     <span class="pill">data/movies.json</span>
   </div>
+</div>
+
+<div class="trig-box" id="trigBox">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+    <span id="trigText" style="color:var(--gold);font-weight:700;">Workflow Status: Idle</span>
+    <span id="trigCounts" style="color:var(--cyan);font-weight:700;">Total: 0 | Done: 0</span>
+  </div>
+  <div class="prog-wrap"><div class="prog-fill" id="trigFill"></div></div>
 </div>
 
 <main class="grid" id="grid"></main>
@@ -207,6 +223,7 @@ const RAW_MOVIES = "https://raw.githubusercontent.com/Moinuflix/My-Movies/main/d
 const GD_HOST = "https://new10.gdflix.io";
 let MOVIES = [];
 let DIRTY = false;
+let POLL_TIMER = null;
 
 function toast(msg) {
   const el = document.getElementById("toast");
@@ -255,6 +272,10 @@ function gdLink(v) {
   return fid.startsWith("download.php") ? `${GD_HOST}/${fid}` : `${GD_HOST}/file/${fid}`;
 }
 
+function countMissingMovies() {
+  return MOVIES.filter(m => !m.tmdb_id || !m.imdb_id || !m.poster || !m.fanart).length;
+}
+
 async function loadMovies(force = false) {
   const q = force ? `?t=${Date.now()}` : "";
   document.getElementById("statusLine").textContent = "Loading data/movies.json...";
@@ -281,8 +302,9 @@ function render() {
     return true;
   });
 
+  const missingCnt = countMissingMovies();
   const dirtyTag = DIRTY ? " • Unsaved Changes (Click Push JSON)" : "";
-  document.getElementById("statusLine").textContent = `Showing ${list.length} / ${MOVIES.length} Movies (data/movies.json)${dirtyTag}`;
+  document.getElementById("statusLine").textContent = `Movies: ${list.length}/${MOVIES.length} • Missing ID/Art: ${missingCnt}${dirtyTag}`;
   grid.innerHTML = list.map((m, idx) => {
     const title = m.clean_name || m.title || "Movie";
     const vars = m.versions || m.variants || [];
@@ -348,10 +370,18 @@ async function fillMissingMovies() {
   const tmdbKey = localStorage.getItem("MF_TMDB") || "051ccf72e026820cb53b8b8531b6a2ba";
   const fanartKey = localStorage.getItem("MF_FANART") || "b207628faa5a1fc82f7dc07575c224f7";
   const omdbKey = localStorage.getItem("MF_OMDB") || "119b8ea5";
-  toast("Enriching with TMDb, Fanart & OMDb...");
+  const totalCount = MOVIES.length;
+  let doneCount = 0;
   let updated = 0;
 
+  const box = document.getElementById("trigBox");
+  box.classList.add("show");
+  document.getElementById("trigText").textContent = "Local Enrichment: Scanning missing TMDb / IMDb / Fanart...";
+  document.getElementById("trigCounts").textContent = `Total: ${totalCount} | Done: 0 | Updated: 0`;
+  document.getElementById("trigFill").style.width = "0%";
+
   for (const m of MOVIES) {
+    doneCount++;
     const title = (m.clean_name || m.title || "").replace(/\b(19\d{2}|20\d{2})\b/g, "").trim();
     if (!title) continue;
     let changed = false;
@@ -405,9 +435,15 @@ async function fillMissingMovies() {
     }
 
     if (changed) updated++;
+    if (doneCount % 15 === 0 || doneCount === totalCount) {
+      const pct = Math.round((doneCount / Math.max(1, totalCount)) * 100);
+      document.getElementById("trigFill").style.width = `${pct}%`;
+      document.getElementById("trigCounts").textContent = `Total: ${totalCount} | Checked: ${doneCount} | Updated: ${updated}`;
+    }
   }
 
   if (updated > 0) DIRTY = true;
+  document.getElementById("trigText").textContent = `Enrichment Done (${updated} movies updated) — Click Push JSON to save.`;
   render();
   toast(`Updated ${updated} movies! Click Push JSON to save.`);
 }
@@ -485,19 +521,86 @@ async function saveMovieToGitHub() {
   }
 }
 
+async function pollWorkflowRun(repo, wf, token) {
+  if (POLL_TIMER) clearInterval(POLL_TIMER);
+  const box = document.getElementById("trigBox");
+  box.classList.add("show");
+  const totalMovies = MOVIES.length;
+  const missingMovies = countMissingMovies();
+
+  const checkOnce = async () => {
+    try {
+      const rRes = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${wf}/runs?per_page=1`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const rData = await rRes.json();
+      const run = (rData.workflow_runs || [])[0];
+      if (!run) return;
+
+      let stepDone = 0;
+      let stepTotal = 0;
+      let curStep = run.status;
+
+      try {
+        const jRes = await fetch(`https://api.github.com/repos/${repo}/actions/runs/${run.id}/jobs`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const jData = await jRes.json();
+        const job = (jData.jobs || [])[0];
+        if (job && Array.isArray(job.steps)) {
+          stepTotal = job.steps.length;
+          stepDone = job.steps.filter(s => s.status === "completed").length;
+          const active = job.steps.find(s => s.status === "in_progress");
+          if (active) curStep = active.name;
+        }
+      } catch (_) {}
+
+      const pct = run.status === "completed"
+        ? 100
+        : (stepTotal > 0 ? Math.max(10, Math.round((stepDone / stepTotal) * 100)) : 25);
+
+      document.getElementById("trigFill").style.width = `${pct}%`;
+      document.getElementById("trigText").textContent = `Run #${run.run_number} (${run.status}) • Step: ${curStep}`;
+      document.getElementById("trigCounts").textContent = `Movies Count: ${totalMovies} | Missing: ${missingMovies} | Steps Done: ${stepDone}/${stepTotal || "?"}`;
+
+      if (run.status === "completed") {
+        clearInterval(POLL_TIMER);
+        POLL_TIMER = null;
+        toast(`Workflow #${run.run_number} (${run.conclusion || "done"})! Reloading movies...`);
+        loadMovies(true);
+      }
+    } catch (_) {}
+  };
+
+  await checkOnce();
+  POLL_TIMER = setInterval(checkOnce, 4000);
+}
+
 async function triggerWorkflow() {
   const token = localStorage.getItem("MF_GH");
   const repo = localStorage.getItem("MF_REPO") || "Moinuflix/My-Movies";
   const wf = localStorage.getItem("MF_WF") || "movies_sync.yml";
   if (!token) { openSettings(); toast("Add GitHub Token first!"); return; }
 
-  toast(`Triggering ${wf}...`);
+  const box = document.getElementById("trigBox");
+  box.classList.add("show");
+  document.getElementById("trigText").textContent = `Dispatching ${wf}...`;
+  document.getElementById("trigCounts").textContent = `Movies Count: ${MOVIES.length} | Missing: ${countMissingMovies()} | Done: 0`;
+  document.getElementById("trigFill").style.width = "10%";
+
   const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${wf}/dispatches`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ ref: "main" })
   });
-  toast(res.status === 204 ? `Workflow ${wf} triggered!` : `Trigger status: ${res.status}`);
+
+  if (res.status === 204) {
+    toast(`Workflow ${wf} triggered!`);
+    setTimeout(() => pollWorkflowRun(repo, wf, token), 1500);
+  } else {
+    document.getElementById("trigText").textContent = `Trigger failed (HTTP ${res.status})`;
+    toast(`Trigger status: ${res.status}`);
+  }
 }
 
 loadMovies();
