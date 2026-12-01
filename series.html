@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoinuFlix — Web Series Cinema & Studio</title>
+<style>
+  :root {
+    --bg: #090b10;
+    --card: #121622;
+    --card-hover: #191f30;
+    --border: #232b40;
+    --gold: #f5b942;
+    --cyan: #38bdf8;
+    --green: #22c55e;
+    --purple: #a855f7;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(9, 11, 16, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: var(--gold);
+  }
+  .brand span { color: var(--text); font-weight: 600; font-size: 0.95rem; opacity: 0.85; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  input, select, button {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 13px;
+    font-size: 0.9rem;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: var(--gold); }
+  input[type="search"] { width: 240px; }
+  button {
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.18s ease;
+  }
+  button:hover { border-color: var(--gold); background: var(--card-hover); }
+  .btn-gold { background: var(--gold); color: #090b10; border-color: var(--gold); }
+  .btn-gold:hover { background: #eab308; }
+  .stats-bar {
+    max-width: 1400px;
+    margin: 14px auto 0;
+    padding: 0 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    color: var(--cyan);
+  }
+  .grid {
+    max-width: 1400px;
+    margin: 16px auto 50px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+    cursor: pointer;
+  }
+  .card:hover { transform: translateY(-3px); border-color: var(--gold); }
+  .poster-wrap {
+    position: relative;
+    height: 170px;
+    background: linear-gradient(135deg, #161d31, #0d111c);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .poster-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .poster-fallback {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: rgba(245, 185, 66, 0.35);
+    letter-spacing: 2px;
+  }
+  .badge-top {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(9, 11, 16, 0.85);
+    border: 1px solid var(--border);
+    color: var(--gold);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .badge-ep {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: rgba(9, 11, 16, 0.88);
+    color: var(--cyan);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .card-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+  .card-meta { font-size: 0.8rem; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; }
+  .card-plot {
+    font-size: 0.8rem;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .q-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+  .q-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--cyan);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .q-tag.uhd {
+    background: rgba(168, 85, 247, 0.14);
+    color: #d8b4fe;
+    border-color: rgba(168, 85, 247, 0.35);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.82);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #0f131f;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 900px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .modal-head h2 { font-size: 1.15rem; color: var(--gold); }
+  .modal-body { padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .ep-row {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ep-info { display: flex; flex-direction: column; gap: 3px; max-width: 68%; }
+  .ep-name { font-weight: 700; font-size: 0.92rem; color: var(--text); }
+  .ep-sub { font-size: 0.78rem; color: var(--muted); word-break: break-all; }
+  .ep-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 6px; }
+  .btn-open { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.4); color: #86efac; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--gold);
+    color: #090b10;
+    font-weight: 700;
+    padding: 10px 16px;
+    border-radius: 8px;
+    display: none;
+    z-index: 200;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">🎬 MoinuFlix <span>• Web Series Hub</span></div>
+  <div class="controls">
+    <input type="search" id="searchInput" placeholder="Search series, audio, year...">
+    <select id="qualityFilter">
+      <option value="ALL">All Qualities</option>
+      <option value="4K UHD">4K UHD Only</option>
+      <option value="4K Lite">4K Lite Only</option>
+      <option value="1080p">1080p Only</option>
+    </select>
+    <select id="catFilter">
+      <option value="ALL">All Categories</option>
+      <option value="SERIES">Web Series</option>
+      <option value="KIDS">Kids & Animation</option>
+    </select>
+    <button class="btn-gold" onclick="loadSeries(true)">↻ Sync GitHub</button>
+  </div>
+</header>
+
+<div class="stats-bar">
+  <div id="statsText">Loading series catalog from GitHub...</div>
+  <div>
+    <span class="pill">Source: Moinuflix/My-Movies/series.json</span>
+  </div>
+</div>
+
+<main class="grid" id="seriesGrid"></main>
+
+<!-- Episode Browser Modal -->
+<div class="modal-backdrop" id="epModal" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 id="modalTitle">Series Episodes</h2>
+        <div id="modalSub" style="font-size:0.8rem;color:var(--muted);margin-top:2px;"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <select id="modalSeasonFilter" onchange="renderModalEpisodes()"></select>
+        <button onclick="closeModal()">✕ Close</button>
+      </div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+const SERIES_URL = "https://raw.githubusercontent.com/Moinuflix/My-Movies/main/series.json";
+const GDFLIX_HOST = "https://new10.gdflix.io";
+let ALL_SERIES = [];
+let CURRENT_SERIES = null;
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2200);
+}
+
+function buildGdflixUrl(fileId) {
+  if (!fileId) return "";
+  if (fileId.startsWith("http")) return fileId;
+  return fileId.startsWith("download.php")
+    ? `${GDFLIX_HOST}/${fileId}`
+    : `${GDFLIX_HOST}/file/${fileId}`;
+}
+
+async function loadSeries(force = false) {
+  const grid = document.getElementById("seriesGrid");
+  grid.innerHTML = `<div style="color:var(--muted);padding:20px;">Fetching latest series.json from GitHub...</div>`;
+  try {
+    const url = force ? `${SERIES_URL}?t=${Date.now()}` : SERIES_URL;
+    const res = await fetch(url);
+    const data = await res.json();
+    ALL_SERIES = Array.isArray(data) ? data : [];
+    renderGrid();
+  } catch (err) {
+    grid.innerHTML = `<div style="color:#f87171;padding:20px;">Failed to load series.json: ${err.message}</div>`;
+  }
+}
+
+function renderGrid() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const qual = document.getElementById("qualityFilter").value;
+  const cat = document.getElementById("catFilter").value;
+  const grid = document.getElementById("seriesGrid");
+
+  const filtered = ALL_SERIES.filter(s => {
+    const eps = s.episodes || [];
+    if (cat !== "ALL" && (s.cat || "SERIES").toUpperCase() !== cat) return false;
+    if (qual !== "ALL" && !eps.some(e => (e.version || "").toLowerCase() === qual.toLowerCase())) return false;
+    if (q) {
+      const hay = `${s.clean_name || ""} ${s.title || ""} ${s.raw_title || ""} ${s.year || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const totalEps = filtered.reduce((acc, s) => acc + (s.episodes ? s.episodes.length : 0), 0);
+  document.getElementById("statsText").textContent =
+    `Showing ${filtered.length} Series • ${totalEps} Total Episode Links`;
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div style="color:var(--muted);padding:20px;">No matching web series found.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((s, idx) => {
+    const title = s.clean_name || s.title || "Untitled Series";
+    const year = s.year || "";
+    const eps = s.episodes || [];
+    const versions = [...new Set(eps.map(e => e.version).filter(Boolean))];
+    const imgUrl = s.fanart || s.poster || "";
+    const initials = title.split(" ").slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
+
+    return `
+      <div class="card" onclick="openSeries('${s.id}')">
+        <div class="poster-wrap">
+          ${imgUrl
+            ? `<img src="${imgUrl}" alt="${title}" loading="lazy" onerror="this.style.display='none'">`
+            : `<div class="poster-fallback">${initials || "TV"}</div>`}
+          <span class="badge-top">${s.cat || "SERIES"} ${year ? "• " + year : ""}</span>
+          <span class="badge-ep">${eps.length} Files</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${title}</div>
+          <div class="card-plot">${s.plot || s.raw_title || ""}</div>
+          <div class="q-tags">
+            ${versions.map(v => `<span class="q-tag ${v.includes('4K') ? 'uhd' : ''}">${v}</span>`).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function openSeries(seriesId) {
+  const s = ALL_SERIES.find(x => String(x.id) === String(seriesId));
+  if (!s) return;
+  CURRENT_SERIES = s;
+
+  document.getElementById("modalTitle").textContent = `${s.clean_name || s.title} (${s.year || ""})`;
+  document.getElementById("modalSub").textContent = s.raw_title || "";
+
+  const eps = s.episodes || [];
+  const seasons = [...new Set(eps.map(e => Number(e.season || 1)))].sort((a, b) => a - b);
+  const sel = document.getElementById("modalSeasonFilter");
+  sel.innerHTML = `<option value="ALL">All Seasons (${seasons.length})</option>` +
+    seasons.map(sn => `<option value="${sn}">Season ${String(sn).padStart(2, "0")}</option>`).join("");
+
+  renderModalEpisodes();
+  document.getElementById("epModal").classList.add("open");
+}
+
+function renderModalEpisodes() {
+  if (!CURRENT_SERIES) return;
+  const snFilter = document.getElementById("modalSeasonFilter").value;
+  const body = document.getElementById("modalBody");
+  let eps = [...(CURRENT_SERIES.episodes || [])];
+
+  if (snFilter !== "ALL") {
+    eps = eps.filter(e => String(e.season || 1) === snFilter);
+  }
+  eps.sort((a, b) => (Number(a.season || 1) - Number(b.season || 1)) || (Number(a.episode || 1) - Number(b.episode || 1)));
+
+  body.innerHTML = eps.map(ep => {
+    const sn = String(ep.season || 1).padStart(2, "0");
+    const en = String(ep.episode || 1).padStart(2, "0");
+    const ver = ep.version || "1080p";
+    const gdUrl = buildGdflixUrl(ep.file_id);
+    return `
+      <div class="ep-row">
+        <div class="ep-info">
+          <div class="ep-name">S${sn}E${en} — ${ep.title || "Episode " + en} <span class="q-tag ${ver.includes('4K') ? 'uhd' : ''}" style="margin-left:6px;">${ver}</span></div>
+          <div class="ep-sub">${ep.new_name || ep.file_id}</div>
+        </div>
+        <div class="ep-actions">
+          <button class="btn-sm" onclick="copyText('${gdUrl}', 'GDFlix URL Copied!')">Copy Link</button>
+          <button class="btn-sm" onclick="copyText('${ep.file_id}', 'File ID Copied!')">Copy ID</button>
+          <a class="btn-sm btn-open" href="${gdUrl}" target="_blank" rel="noopener">Open GDFlix ↗</a>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function copyText(txt, msg) {
+  navigator.clipboard.writeText(txt).then(() => showToast(msg));
+}
+
+function closeModal() {
+  document.getElementById("epModal").classList.remove("open");
+}
+
+document.getElementById("searchInput").addEventListener("input", renderGrid);
+document.getElementById("qualityFilter").addEventListener("change", renderGrid);
+document.getElementById("catFilter").addEventListener("change", renderGrid);
+
+loadSeries();
+</script>
+</body>
+</html>
