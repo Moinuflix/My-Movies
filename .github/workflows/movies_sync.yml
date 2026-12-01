@@ -1,0 +1,57 @@
+name: Fast Sync Movies JSON (07:00 & 17:00 IST + Manual Run)
+
+on:
+  schedule:
+    # 07:00 AM IST = 01:30 UTC; 05:00 PM IST = 11:30 UTC
+    - cron: "30 1 * * *"
+    - cron: "30 11 * * *"
+  workflow_dispatch:
+    inputs:
+      run_mode:
+        description: "Run trigger label (e.g. manual-10clock or full-sync)"
+        required: false
+        default: "manual-run"
+      limit:
+        description: "Max new movies per run (0 = all)"
+        required: false
+        default: "0"
+      workers:
+        description: "Parallel workers (default 12)"
+        required: false
+        default: "12"
+
+permissions:
+  contents: write
+
+jobs:
+  sync-movies:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run fast parallel movie sync
+        env:
+          LIMIT_VAL: ${{ github.event.inputs.limit || '0' }}
+          WORKERS_VAL: ${{ github.event.inputs.workers || '12' }}
+          RUN_MODE: ${{ github.event.inputs.run_mode || 'scheduled' }}
+        run: |
+          echo "Trigger mode: $RUN_MODE"
+          python3 scraper/sync_movies.py --limit="$LIMIT_VAL" --workers="$WORKERS_VAL"
+
+      - name: Commit updated movies.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/movies.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: sync movies.json [$RUN_MODE] ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git push
+          else
+            echo "No new movies to commit."
+          fi
