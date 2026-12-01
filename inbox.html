@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MoinuFlix — Cinema Hub & GDFlix Studio</title>
+<title>MoinuFlix — Movies Studio (GDFlix Only)</title>
 <style>
   :root {
     --bg: #080a0f;
@@ -14,7 +14,6 @@
     --cyan: #38bdf8;
     --green: #22c55e;
     --purple: #a855f7;
-    --red: #ef4444;
     --text: #f1f5f9;
     --muted: #94a3b8;
   }
@@ -24,22 +23,20 @@
     position: sticky; top: 0; z-index: 40;
     background: rgba(8, 10, 15, 0.94); backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
-    padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
   }
-  .brand { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 800; color: var(--gold); }
-  .tabs { display: flex; gap: 6px; background: var(--panel); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
-  .tab { padding: 7px 14px; border-radius: 7px; border: none; background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; }
-  .tab.active { background: var(--gold); color: #080a0f; }
+  .brand { font-size: 1.2rem; font-weight: 800; color: var(--gold); }
   .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  input, select, textarea, button {
+  input, select, button {
     background: var(--panel); color: var(--text); border: 1px solid var(--border);
-    border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; outline: none;
+    border-radius: 8px; padding: 8px 12px; font-size: 0.86rem; outline: none;
   }
-  input:focus, select:focus, textarea:focus { border-color: var(--gold); }
-  button { cursor: pointer; font-weight: 600; transition: 0.16s ease; }
+  input:focus, select:focus { border-color: var(--gold); }
+  button { cursor: pointer; font-weight: 600; transition: 0.15s ease; }
   button:hover { border-color: var(--gold); background: var(--panel-2); }
   .btn-gold { background: var(--gold); color: #080a0f; border-color: var(--gold); }
   .btn-gold:hover { background: #eab308; }
+  .btn-cyan { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; }
   .btn-green { background: rgba(34, 197, 94, 0.15); border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
   .bar {
     max-width: 1420px; margin: 14px auto 0; padding: 0 20px;
@@ -49,11 +46,11 @@
   .pill { background: var(--panel); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; color: var(--cyan); font-size: 0.76rem; }
   .grid {
     max-width: 1420px; margin: 16px auto 50px; padding: 0 20px;
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px;
   }
   .card {
     background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
-    display: flex; flex-direction: column; cursor: pointer; transition: transform 0.18s ease, border-color 0.18s ease;
+    display: flex; flex-direction: column; cursor: pointer; transition: transform 0.16s ease, border-color 0.16s ease;
   }
   .card:hover { transform: translateY(-3px); border-color: var(--gold); }
   .thumb {
@@ -63,163 +60,144 @@
   .thumb img { width: 100%; height: 100%; object-fit: cover; }
   .fallback { font-size: 2rem; font-weight: 800; color: rgba(245, 185, 66, 0.35); }
   .tag-tl {
-    position: absolute; top: 9px; left: 9px; background: rgba(8, 10, 15, 0.86);
+    position: absolute; top: 9px; left: 9px; background: rgba(8, 10, 15, 0.88);
     border: 1px solid var(--border); color: var(--gold); font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
   }
   .tag-br {
-    position: absolute; bottom: 9px; right: 9px; background: rgba(8, 10, 15, 0.88);
+    position: absolute; bottom: 9px; right: 9px; background: rgba(8, 10, 15, 0.9);
     color: var(--cyan); font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
   }
   .body { padding: 13px; flex: 1; display: flex; flex-direction: column; gap: 7px; }
-  .title { font-size: 1rem; font-weight: 700; }
-  .plot { font-size: 0.79rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .title { font-size: 0.98rem; font-weight: 700; }
+  .plot { font-size: 0.78rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 6px; }
   .badge { font-size: 0.69rem; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: rgba(56, 189, 248, 0.12); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.3); }
   .badge.uhd { background: rgba(168, 85, 247, 0.15); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.38); }
-
-  /* Modals */
   .backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.84); display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px; }
   .backdrop.open { display: flex; }
-  .modal { background: #0e1320; border: 1px solid var(--border); border-radius: 14px; width: 100%; max-width: 820px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
-  .m-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .m-head h2 { font-size: 1.1rem; color: var(--gold); }
+  .modal { background: #0e1320; border: 1px solid var(--border); border-radius: 14px; width: 100%; max-width: 780px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+  .m-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .m-head h2 { font-size: 1.05rem; color: var(--gold); }
   .m-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
   .row-item { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
   .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .form-grid .full { grid-column: 1 / -1; }
   label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-  .tmdb-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
-  .tmdb-pick { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 6px; cursor: pointer; font-size: 0.76rem; text-align: center; }
-  .tmdb-pick:hover { border-color: var(--gold); }
-  .tmdb-pick img { width: 100%; height: 140px; object-fit: cover; border-radius: 5px; margin-bottom: 4px; }
   .toast { position: fixed; bottom: 18px; right: 18px; background: var(--gold); color: #080a0f; font-weight: 800; padding: 10px 16px; border-radius: 8px; display: none; z-index: 200; }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="brand">🎬 MoinuFlix</div>
-  <div class="tabs">
-    <button class="tab active" id="tabMovies" onclick="switchTab('MOVIES')">Movies</button>
-    <button class="tab" id="tabSeries" onclick="switchTab('SERIES')">Web Series</button>
-  </div>
+  <div class="brand">🎬 MoinuFlix Movies</div>
   <div class="controls">
-    <input type="search" id="searchBox" placeholder="Search title, year, audio..." oninput="render()">
+    <input type="search" id="searchBox" placeholder="Search movie, year, codec..." oninput="render()">
     <select id="qualBox" onchange="render()">
       <option value="ALL">All Qualities</option>
-      <option value="4K">4K UHD</option>
+      <option value="4K">4K / 2160p</option>
       <option value="1080p">1080p</option>
       <option value="720p">720p</option>
     </select>
-    <button class="btn-gold" onclick="openAddModal()">+ Add GDFlix</button>
-    <button onclick="openSettings()">⚙ GitHub API</button>
-    <button onclick="loadAll(true)">↻</button>
+    <button class="btn-cyan" onclick="fillMissingMovies()">✨ Fill Missing IDs &amp; Art</button>
+    <button class="btn-green" onclick="triggerWorkflow()">⚡ Trigger Workflow</button>
+    <button class="btn-gold" onclick="openAddModal()">+ Add Movie</button>
+    <button onclick="openSettings()">⚙ API Keys</button>
+    <button onclick="loadMovies(true)">↻</button>
   </div>
 </header>
 
 <div class="bar">
-  <div id="statusLine">Loading catalog from GitHub data/...</div>
+  <div id="statusLine">Loading data/movies.json...</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <span class="pill">100% GDFlix Hybrid</span>
-    <span class="pill">data/movies.json &amp; data/series.json</span>
+    <span class="pill">Movies Only</span>
+    <span class="pill">TMDb + OMDb + Fanart</span>
   </div>
 </div>
 
 <main class="grid" id="grid"></main>
 
-<!-- Detail / Variant / Episode Modal -->
+<!-- Movie Variants Modal -->
 <div class="backdrop" id="detailModal" onclick="if(event.target===this) closeModal('detailModal')">
   <div class="modal">
     <div class="m-head">
       <div>
-        <h2 id="dTitle">Details</h2>
+        <h2 id="dTitle">Movie</h2>
         <div id="dSub" style="font-size:0.78rem;color:var(--muted);"></div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <select id="seasonSel" style="display:none;" onchange="renderSeriesEps()"></select>
-        <button onclick="closeModal('detailModal')">✕</button>
-      </div>
+      <button onclick="closeModal('detailModal')">✕</button>
     </div>
     <div class="m-body" id="dBody"></div>
   </div>
 </div>
 
-<!-- + Add GDFlix Popup Modal -->
+<!-- + Add Movie Modal -->
 <div class="backdrop" id="addModal" onclick="if(event.target===this) closeModal('addModal')">
   <div class="modal">
     <div class="m-head">
-      <h2>+ Add Movie / Series (GDFlix Only)</h2>
+      <h2>+ Add Movie to data/movies.json (GDFlix)</h2>
       <button onclick="closeModal('addModal')">✕</button>
     </div>
     <div class="m-body">
       <div class="form-grid">
-        <div>
-          <label>Type</label>
-          <select id="addType" onchange="toggleSeriesFields()">
-            <option value="MOVIE">Movie (data/movies.json)</option>
-            <option value="SERIES">Web Series Episode (data/series.json)</option>
-          </select>
-        </div>
-        <div>
-          <label>Quality Slot</label>
-          <select id="addSlot">
-            <option value="pc_tv_4k">PC/TV 4K (2160p UHD)</option>
-            <option value="firestick_1080p" selected>FireStick 1080p</option>
-            <option value="max_1080p">1080p Max</option>
-            <option value="mobile_720p">Mobile 720p</option>
-          </select>
-        </div>
         <div class="full">
           <label>GDFlix Link or File ID</label>
           <input id="addGdLink" placeholder="https://new10.gdflix.io/file/5f5G6B4ApZd9ML2 or file ID">
         </div>
         <div class="full">
-          <label>Release Filename (Auto-detects Title, Year, Size)</label>
-          <input id="addFilename" placeholder="Movie Name (2026) 2160p WEB-DL [DDP 5.1] [14 GB].mkv" oninput="autoParseName()">
+          <label>Release / Display Name</label>
+          <input id="addFilename" placeholder="Vikram Hitlist (2022) [1080p] [HEVC].mkv" oninput="autoParse()">
         </div>
         <div>
           <label>Clean Title</label>
-          <input id="addTitle" placeholder="Movie Title">
+          <input id="addTitle" placeholder="Vikram Hitlist">
         </div>
         <div>
-          <label>Year &amp; File Size</label>
+          <label>Year &amp; Quality</label>
           <div style="display:flex;gap:8px;">
-            <input id="addYear" placeholder="2026" style="width:45%;">
-            <input id="addSize" placeholder="14 GB" style="width:55%;">
+            <input id="addYear" placeholder="2022" style="width:45%;">
+            <select id="addQual" style="width:55%;">
+              <option value="1080p" selected>1080p</option>
+              <option value="4K UHD">4K UHD</option>
+              <option value="720p">720p</option>
+            </select>
           </div>
         </div>
-        <div id="seriesExtra" class="full" style="display:none;gap:8px;">
-          <div style="display:flex;gap:10px;">
-            <div style="flex:1;"><label>Season #</label><input id="addSeason" type="number" value="1"></div>
-            <div style="flex:1;"><label>Episode #</label><input id="addEpisode" type="number" value="1"></div>
-          </div>
+        <div>
+          <label>Codec (e.g. HEVC, x264, AVC)</label>
+          <input id="addCodec" value="HEVC" placeholder="HEVC">
         </div>
-        <div class="full" style="display:flex;gap:8px;align-items:center;">
-          <button type="button" onclick="searchTMDB()">🔍 Fetch TMDB Poster &amp; Info</button>
-          <span id="tmdbPicked" style="font-size:0.78rem;color:var(--cyan);"></span>
+        <div>
+          <label>Size (e.g. 2.2 GB)</label>
+          <input id="addSize" placeholder="2.2 GB">
         </div>
-        <div class="full tmdb-list" id="tmdbResults"></div>
+        <div>
+          <label>Language Code</label>
+          <input id="addLang" value="te" placeholder="ta / hi / te / ml / kn / en">
+        </div>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
         <button onclick="closeModal('addModal')">Cancel</button>
-        <button class="btn-gold" onclick="saveToGitHub()">🚀 Save &amp; Push to GitHub</button>
+        <button class="btn-gold" onclick="saveMovieToGitHub()">🚀 Push to data/movies.json</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- GitHub API Settings Modal -->
+<!-- API Keys Settings Modal -->
 <div class="backdrop" id="cfgModal" onclick="if(event.target===this) closeModal('cfgModal')">
   <div class="modal" style="max-width:480px;">
     <div class="m-head">
-      <h2>⚙ GitHub &amp; TMDB Keys (Local Browser)</h2>
+      <h2>⚙ GitHub, TMDb, Fanart &amp; OMDb Keys</h2>
       <button onclick="closeModal('cfgModal')">✕</button>
     </div>
     <div class="m-body">
-      <div><label>GitHub Repo (owner/repo)</label><input id="cfgRepo" value="Moinuflix/My-Movies"></div>
-      <div><label>GitHub Personal Access Token (repo write)</label><input id="cfgGhToken" type="password" placeholder="ghp_..."></div>
-      <div><label>TMDB API Key (v3)</label><input id="cfgTmdbKey" placeholder="Optional for poster search"></div>
-      <button class="btn-gold" onclick="saveSettings()">Save Settings</button>
+      <div><label>Repo (owner/repo)</label><input id="cfgRepo" value="Moinuflix/My-Movies"></div>
+      <div><label>GitHub PAT (repo + workflow scope)</label><input id="cfgGh" type="password" placeholder="ghp_..."></div>
+      <div><label>Workflow File Name</label><input id="cfgWf" value="movies_sync.yml"></div>
+      <div><label>TMDb API Key</label><input id="cfgTmdb" value="051ccf72e026820cb53b8b8531b6a2ba"></div>
+      <div><label>Fanart.tv API Key</label><input id="cfgFanart" value="b207628faa5a1fc82f7dc07575c224f7"></div>
+      <div><label>OMDb API Key</label><input id="cfgOmdb" value="119b8ea5"></div>
+      <button class="btn-gold" onclick="saveCfg()">Save Settings</button>
     </div>
   </div>
 </div>
@@ -227,50 +205,66 @@
 <div class="toast" id="toast">Done!</div>
 
 <script>
-const REPO_RAW = "https://raw.githubusercontent.com/Moinuflix/My-Movies/main/data";
-const GDFLIX_HOST = "https://new10.gdflix.io";
-let MODE = "MOVIES";
+const RAW_MOVIES = "https://raw.githubusercontent.com/Moinuflix/My-Movies/main/data/movies.json";
+const GD_HOST = "https://new10.gdflix.io";
 let MOVIES = [];
-let SERIES = [];
-let SELECTED_TMDB = null;
-let ACTIVE_SHOW = null;
 
 function toast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
   el.style.display = "block";
   clearTimeout(window._t);
-  window._t = setTimeout(() => el.style.display = "none", 2400);
+  window._t = setTimeout(() => el.style.display = "none", 2600);
 }
 
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+function openAddModal() { document.getElementById("addModal").classList.add("open"); }
 
-function switchTab(m) {
-  MODE = m;
-  document.getElementById("tabMovies").classList.toggle("active", m === "MOVIES");
-  document.getElementById("tabSeries").classList.toggle("active", m === "SERIES");
-  render();
+function openSettings() {
+  document.getElementById("cfgRepo").value = localStorage.getItem("MF_REPO") || "Moinuflix/My-Movies";
+  document.getElementById("cfgGh").value = localStorage.getItem("MF_GH") || "";
+  document.getElementById("cfgWf").value = localStorage.getItem("MF_WF") || "movies_sync.yml";
+  document.getElementById("cfgTmdb").value = localStorage.getItem("MF_TMDB") || "051ccf72e026820cb53b8b8531b6a2ba";
+  document.getElementById("cfgFanart").value = localStorage.getItem("MF_FANART") || "b207628faa5a1fc82f7dc07575c224f7";
+  document.getElementById("cfgOmdb").value = localStorage.getItem("MF_OMDB") || "119b8ea5";
+  document.getElementById("cfgModal").classList.add("open");
 }
 
-function gdUrl(fid) {
+function saveCfg() {
+  localStorage.setItem("MF_REPO", document.getElementById("cfgRepo").value.trim());
+  localStorage.setItem("MF_GH", document.getElementById("cfgGh").value.trim());
+  localStorage.setItem("MF_WF", document.getElementById("cfgWf").value.trim());
+  localStorage.setItem("MF_TMDB", document.getElementById("cfgTmdb").value.trim());
+  localStorage.setItem("MF_FANART", document.getElementById("cfgFanart").value.trim());
+  localStorage.setItem("MF_OMDB", document.getElementById("cfgOmdb").value.trim());
+  closeModal("cfgModal");
+  toast("API Keys Saved!");
+}
+
+function formatCleanDisplayName(title, year, qual, codec, ext = ".mkv") {
+  const t = (title || "Movie").trim();
+  const yPart = year ? ` (${year})` : "";
+  const qPart = qual ? ` [${qual}]` : "";
+  const cPart = codec ? ` [${codec}]` : "";
+  return `${t}${yPart}${qPart}${cPart}${ext}`;
+}
+
+function gdLink(v) {
+  const fid = v.file_id || v.id || "";
   if (!fid) return "";
   if (fid.startsWith("http")) return fid;
-  return fid.startsWith("download.php") ? `${GDFLIX_HOST}/${fid}` : `${GDFLIX_HOST}/file/${fid}`;
+  return fid.startsWith("download.php") ? `${GD_HOST}/${fid}` : `${GD_HOST}/file/${fid}`;
 }
 
-async function loadAll(force = false) {
+async function loadMovies(force = false) {
   const q = force ? `?t=${Date.now()}` : "";
-  document.getElementById("statusLine").textContent = "Syncing data/movies.json & data/series.json...";
+  document.getElementById("statusLine").textContent = "Loading data/movies.json...";
   try {
-    const [mRes, sRes] = await Promise.all([
-      fetch(`${REPO_RAW}/movies.json${q}`),
-      fetch(`${REPO_RAW}/series.json${q}`)
-    ]);
-    MOVIES = mRes.ok ? await mRes.json() : [];
-    SERIES = sRes.ok ? await sRes.json() : [];
+    const res = await fetch(`${RAW_MOVIES}${q}`);
+    MOVIES = res.ok ? await res.json() : [];
     render();
   } catch (e) {
-    document.getElementById("statusLine").textContent = "Error loading GitHub data: " + e.message;
+    document.getElementById("statusLine").textContent = "Load error: " + e.message;
   }
 }
 
@@ -279,202 +273,144 @@ function render() {
   const qf = document.getElementById("qualBox").value;
   const grid = document.getElementById("grid");
 
-  if (MODE === "MOVIES") {
-    const list = MOVIES.filter(m => {
-      const vars = m.versions || m.variants || [];
-      if (!vars.length) return false;
-      if (qf !== "ALL" && !vars.some(v => JSON.stringify(v).toUpperCase().includes(qf.toUpperCase()))) return false;
-      if (q && !`${m.clean_name || ""} ${m.title || ""} ${m.year || ""}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
-    document.getElementById("statusLine").textContent = `Movies: ${list.length} Playable • Series: ${SERIES.length}`;
-    grid.innerHTML = list.map(m => {
-      const title = m.clean_name || m.title || "Untitled";
-      const vars = m.versions || m.variants || [];
-      const img = m.fanart || m.poster || "";
-      const tags = [...new Set(vars.map(v => v.resolution || v.version || "1080p"))];
-      return `
-        <div class="card" onclick="openMovieDetail('${m.id}')">
-          <div class="thumb">
-            ${img ? `<img src="${img}" loading="lazy" onerror="this.style.display='none'">` : `<div class="fallback">${title.slice(0,2).toUpperCase()}</div>`}
-            <span class="tag-tl">${m.year || "MOVIE"}</span>
-            <span class="tag-br">${vars.length} Links</span>
-          </div>
-          <div class="body">
-            <div class="title">${title}</div>
-            <div class="plot">${m.plot || (vars[0] && (vars[0].new_name || vars[0].display_name)) || ""}</div>
-            <div class="badges">${tags.map(t => `<span class="badge ${String(t).includes('4K')||String(t).includes('2160')?'uhd':''}">${t}</span>`).join("")}</div>
-          </div>
-        </div>`;
-    }).join("");
-  } else {
-    const list = SERIES.filter(s => {
-      const eps = s.episodes || [];
-      if (qf !== "ALL" && !eps.some(e => JSON.stringify(e).toUpperCase().includes(qf.toUpperCase()))) return false;
-      if (q && !`${s.clean_name || ""} ${s.title || ""} ${s.year || ""}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
-    document.getElementById("statusLine").textContent = `Web Series: ${list.length} Shows • Movies: ${MOVIES.length}`;
-    grid.innerHTML = list.map(s => {
-      const title = s.clean_name || s.title || "Series";
-      const eps = s.episodes || [];
-      const img = s.fanart || s.poster || "";
-      const vers = [...new Set(eps.map(e => e.version || "1080p"))];
-      return `
-        <div class="card" onclick="openSeriesDetail('${s.id}')">
-          <div class="thumb">
-            ${img ? `<img src="${img}" loading="lazy" onerror="this.style.display='none'">` : `<div class="fallback">${title.slice(0,2).toUpperCase()}</div>`}
-            <span class="tag-tl">${s.cat || "SERIES"} ${s.year ? "• " + s.year : ""}</span>
-            <span class="tag-br">${eps.length} Files</span>
-          </div>
-          <div class="body">
-            <div class="title">${title}</div>
-            <div class="plot">${s.plot || s.raw_title || ""}</div>
-            <div class="badges">${vers.map(v => `<span class="badge ${String(v).includes('4K')?'uhd':''}">${v}</span>`).join("")}</div>
-          </div>
-        </div>`;
-    }).join("");
-  }
+  const list = MOVIES.filter(m => {
+    const vars = m.versions || m.variants || [];
+    if (!vars.length) return false;
+    if (qf !== "ALL" && !vars.some(v => JSON.stringify(v).toUpperCase().includes(qf.toUpperCase()))) return false;
+    if (q && !`${m.clean_name || ""} ${m.title || ""} ${m.year || ""}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  document.getElementById("statusLine").textContent = `Showing ${list.length} / ${MOVIES.length} Movies (data/movies.json)`;
+  grid.innerHTML = list.map((m, idx) => {
+    const title = m.clean_name || m.title || "Movie";
+    const vars = m.versions || m.variants || [];
+    const img = m.poster || m.fanart || "";
+    const tags = [...new Set(vars.map(v => v.version || v.resolution || "1080p"))];
+    const sampleDisp = (vars[0] && (vars[0].display_name || vars[0].new_name)) || formatCleanDisplayName(title, m.year, tags[0], m.codec || "HEVC");
+    return `
+      <div class="card" onclick="openMovie(${idx})">
+        <div class="thumb">
+          ${img ? `<img src="${img}" loading="lazy" onerror="this.style.display='none'">` : `<div class="fallback">${title.slice(0,2).toUpperCase()}</div>`}
+          <span class="tag-tl">${m.year || "MOVIE"}</span>
+          <span class="tag-br">${vars.length} Links</span>
+        </div>
+        <div class="body">
+          <div class="title">${title}</div>
+          <div class="plot">${sampleDisp}</div>
+          <div class="badges">${tags.map(t => `<span class="badge ${String(t).includes('4K')||String(t).includes('2160')?'uhd':''}">${t}</span>`).join("")}</div>
+        </div>
+      </div>`;
+  }).join("");
 }
 
-function openMovieDetail(id) {
-  const m = MOVIES.find(x => String(x.id) === String(id));
+function openMovie(idx) {
+  const m = MOVIES[idx];
   if (!m) return;
-  document.getElementById("seasonSel").style.display = "none";
-  document.getElementById("dTitle").textContent = `${m.clean_name || m.title} (${m.year || ""})`;
-  document.getElementById("dSub").textContent = `TMDB: ${m.tmdb_id || "N/A"} • 100% GDFlix Hybrid`;
+  const title = m.clean_name || m.title || "Movie";
+  document.getElementById("dTitle").textContent = `${title} (${m.year || ""})`;
+  document.getElementById("dSub").textContent = `TMDb: ${m.tmdb_id || "missing"} • IMDb: ${m.imdb_id || "missing"}`;
   const vars = m.versions || m.variants || [];
   document.getElementById("dBody").innerHTML = vars.map(v => {
-    const link = gdUrl(v.file_id || v.id);
-    const lbl = v.label || `${v.version || v.resolution || "1080p"} (${v.size || ""})`;
-    const name = v.new_name || v.display_name || "";
+    const url = gdLink(v);
+    const ver = v.version || v.resolution || "1080p";
+    const dispName = v.display_name || formatCleanDisplayName(title, m.year, ver, v.codec || m.codec || "HEVC");
     return `
       <div class="row-item">
-        <div style="max-width:66%;">
-          <div style="font-weight:700;color:var(--cyan);">${lbl}</div>
-          <div style="font-size:0.76rem;color:var(--muted);word-break:break-all;">${name}</div>
+        <div style="max-width:68%;">
+          <div style="font-weight:700;color:var(--cyan);">${dispName}</div>
+          <div style="font-size:0.75rem;color:var(--muted);">${ver} ${v.size ? "• " + v.size : ""}</div>
         </div>
         <div style="display:flex;gap:7px;">
-          <button onclick="copyTxt('${link}')">Copy Link</button>
-          <a href="${link}" target="_blank" rel="noopener" style="padding:7px 11px;border-radius:8px;text-decoration:none;font-size:0.84rem;" class="btn-green">GDFlix ↗</a>
+          <button onclick="navigator.clipboard.writeText('${url}');toast('Link Copied!')">Copy</button>
+          <a href="${url}" target="_blank" rel="noopener" class="btn-green" style="padding:7px 11px;border-radius:8px;text-decoration:none;font-size:0.84rem;">GDFlix ↗</a>
         </div>
       </div>`;
   }).join("");
   document.getElementById("detailModal").classList.add("open");
 }
 
-function openSeriesDetail(id) {
-  const s = SERIES.find(x => String(x.id) === String(id));
-  if (!s) return;
-  ACTIVE_SHOW = s;
-  document.getElementById("dTitle").textContent = `${s.clean_name || s.title} (${s.year || ""})`;
-  document.getElementById("dSub").textContent = s.raw_title || "";
-  const seasons = [...new Set((s.episodes || []).map(e => Number(e.season || 1)))].sort((a,b)=>a-b);
-  const sel = document.getElementById("seasonSel");
-  sel.style.display = "inline-block";
-  sel.innerHTML = `<option value="ALL">All Seasons (${seasons.length})</option>` +
-    seasons.map(n => `<option value="${n}">Season ${String(n).padStart(2,"0")}</option>`).join("");
-  renderSeriesEps();
-  document.getElementById("detailModal").classList.add("open");
-}
-
-function renderSeriesEps() {
-  if (!ACTIVE_SHOW) return;
-  const sf = document.getElementById("seasonSel").value;
-  let eps = [...(ACTIVE_SHOW.episodes || [])];
-  if (sf !== "ALL") eps = eps.filter(e => String(e.season || 1) === sf);
-  eps.sort((a,b)=>(Number(a.season||1)-Number(b.season||1))||(Number(a.episode||1)-Number(b.episode||1)));
-  document.getElementById("dBody").innerHTML = eps.map(ep => {
-    const link = gdUrl(ep.file_id);
-    const code = `S${String(ep.season||1).padStart(2,"0")}E${String(ep.episode||1).padStart(2,"0")}`;
-    return `
-      <div class="row-item">
-        <div style="max-width:66%;">
-          <div style="font-weight:700;">${code} — ${ep.title || "Episode"} <span class="badge ${String(ep.version).includes('4K')?'uhd':''}">${ep.version || "1080p"}</span></div>
-          <div style="font-size:0.75rem;color:var(--muted);word-break:break-all;">${ep.new_name || ep.file_id}</div>
-        </div>
-        <div style="display:flex;gap:7px;">
-          <button onclick="copyTxt('${link}')">Copy Link</button>
-          <a href="${link}" target="_blank" rel="noopener" style="padding:7px 11px;border-radius:8px;text-decoration:none;font-size:0.84rem;" class="btn-green">GDFlix ↗</a>
-        </div>
-      </div>`;
-  }).join("");
-}
-
-function copyTxt(t) { navigator.clipboard.writeText(t).then(() => toast("GDFlix Link Copied!")); }
-
-function openAddModal() {
-  SELECTED_TMDB = null;
-  document.getElementById("tmdbResults").innerHTML = "";
-  document.getElementById("tmdbPicked").textContent = "";
-  document.getElementById("addModal").classList.add("open");
-}
-
-function toggleSeriesFields() {
-  const isS = document.getElementById("addType").value === "SERIES";
-  document.getElementById("seriesExtra").style.display = isS ? "block" : "none";
-}
-
-function autoParseName() {
+function autoParse() {
   const raw = document.getElementById("addFilename").value;
   const ym = raw.match(/\b(19\d{2}|20\d{2})\b/);
   if (ym) {
     document.getElementById("addYear").value = ym[1];
     document.getElementById("addTitle").value = raw.slice(0, ym.index).replace(/[.\-_()[\]]/g, " ").replace(/\s+/g, " ").trim();
   }
+  const cm = raw.match(/\b(HEVC|x265|x264|AVC)\b/i);
+  if (cm) document.getElementById("addCodec").value = cm[1].toUpperCase();
   const sm = raw.match(/\[(\d+(?:\.\d+)?\s*(?:GB|MB))\]/i);
   if (sm) document.getElementById("addSize").value = sm[1];
-  const ep = raw.match(/S(\d{1,2})E(\d{1,2})/i);
-  if (ep) {
-    document.getElementById("addType").value = "SERIES";
-    toggleSeriesFields();
-    document.getElementById("addSeason").value = Number(ep[1]);
-    document.getElementById("addEpisode").value = Number(ep[2]);
+}
+
+async function fillMissingMovies() {
+  const tmdbKey = localStorage.getItem("MF_TMDB") || "051ccf72e026820cb53b8b8531b6a2ba";
+  const fanartKey = localStorage.getItem("MF_FANART") || "b207628faa5a1fc82f7dc07575c224f7";
+  const omdbKey = localStorage.getItem("MF_OMDB") || "119b8ea5";
+  toast("Enriching with TMDb, Fanart & OMDb...");
+  let updated = 0;
+
+  for (const m of MOVIES) {
+    const title = (m.clean_name || m.title || "").replace(/\b(19\d{2}|20\d{2})\b/g, "").trim();
+    if (!title) continue;
+    let changed = false;
+
+    if (!m.tmdb_id || !m.poster || !m.fanart || !m.plot || !m.imdb_id) {
+      try {
+        const r = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${tmdbKey}&query=${encodeURIComponent(title)}`);
+        const d = await r.json();
+        const hit = (d.results || [])[0];
+        if (hit) {
+          if (!m.tmdb_id) { m.tmdb_id = hit.id; changed = true; }
+          if (!m.poster && hit.poster_path) { m.poster = `https://image.tmdb.org/t/p/original${hit.poster_path}`; changed = true; }
+          if (!m.fanart && hit.backdrop_path) { m.fanart = `https://image.tmdb.org/t/p/original${hit.backdrop_path}`; changed = true; }
+          if (!m.plot && hit.overview) { m.plot = hit.overview; changed = true; }
+          if (!m.imdb_id && m.tmdb_id) {
+            const ext = await (await fetch(`https://api.themoviedb.org/3/movie/${m.tmdb_id}/external_ids?api_key=${tmdbKey}`)).json();
+            if (ext.imdb_id) { m.imdb_id = ext.imdb_id; changed = true; }
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (!m.imdb_id || !m.rating || !m.plot) {
+      try {
+        const omdbUrl = m.imdb_id
+          ? `https://www.omdbapi.com/?apikey=${omdbKey}&i=${encodeURIComponent(m.imdb_id)}`
+          : `https://www.omdbapi.com/?apikey=${omdbKey}&t=${encodeURIComponent(title)}&y=${encodeURIComponent(m.year || "")}`;
+        const od = await (await fetch(omdbUrl)).json();
+        if (od && od.Response === "True") {
+          if (!m.imdb_id && od.imdbID) { m.imdb_id = od.imdbID; changed = true; }
+          if (!m.rating && od.imdbRating && od.imdbRating !== "N/A") { m.rating = parseFloat(od.imdbRating); changed = true; }
+          if (!m.plot && od.Plot && od.Plot !== "N/A") { m.plot = od.Plot; changed = true; }
+        }
+      } catch (_) {}
+    }
+
+    const faId = m.tmdb_id || m.imdb_id;
+    if (faId && (!m.clearlogo || !m.poster || !m.fanart)) {
+      try {
+        const fa = await (await fetch(`https://webservice.fanart.tv/v3/movies/${faId}?api_key=${fanartKey}`)).json();
+        if (!m.clearlogo && fa.hdmovielogo && fa.hdmovielogo[0]) { m.clearlogo = fa.hdmovielogo[0].url; changed = true; }
+        if (!m.poster && fa.movieposter && fa.movieposter[0]) { m.poster = fa.movieposter[0].url; changed = true; }
+        if (!m.fanart && fa.moviebackground && fa.moviebackground[0]) { m.fanart = fa.moviebackground[0].url; changed = true; }
+      } catch (_) {}
+    }
+
+    const vars = m.versions || m.variants || [];
+    for (const v of vars) {
+      const disp = formatCleanDisplayName(title, m.year, v.version || v.resolution || "1080p", v.codec || m.codec || "HEVC");
+      if (!v.display_name) { v.display_name = disp; changed = true; }
+    }
+
+    if (changed) updated++;
   }
+
+  render();
+  toast(`Updated ${updated} movies! Push to save.`);
 }
 
-async function searchTMDB() {
-  const key = localStorage.getItem("MF_TMDB") || "";
-  const title = document.getElementById("addTitle").value.trim();
-  if (!key || !title) { toast("Set TMDB API key in Settings & enter Title!"); return; }
-  const kind = document.getElementById("addType").value === "SERIES" ? "tv" : "movie";
-  const res = await fetch(`https://api.themoviedb.org/3/search/${kind}?api_key=${key}&query=${encodeURIComponent(title)}`);
-  const data = await res.json();
-  document.getElementById("tmdbResults").innerHTML = (data.results || []).slice(0, 5).map(r => {
-    const nm = r.title || r.name;
-    const yr = (r.release_date || r.first_air_date || "").slice(0, 4);
-    const p = r.poster_path ? `https://image.tmdb.org/t/p/w300${r.poster_path}` : "";
-    return `<div class="tmdb-pick" onclick='pickTMDB(${JSON.stringify({
-      tmdb_id: r.id, clean_name: nm, year: Number(yr)||2026, orig_lang: r.original_language||"ta",
-      plot: r.overview||"", poster: r.poster_path?`https://image.tmdb.org/t/p/original${r.poster_path}`:"",
-      fanart: r.backdrop_path?`https://image.tmdb.org/t/p/original${r.backdrop_path}`:""
-    })})'>${p?`<img src="${p}">`:""}<div><b>${nm}</b> (${yr})</div></div>`;
-  }).join("");
-}
-
-function pickTMDB(obj) {
-  SELECTED_TMDB = obj;
-  document.getElementById("addTitle").value = obj.clean_name;
-  if (obj.year) document.getElementById("addYear").value = obj.year;
-  document.getElementById("tmdbPicked").textContent = `Selected: ${obj.clean_name} [TMDB ${obj.tmdb_id}]`;
-}
-
-function openSettings() {
-  document.getElementById("cfgRepo").value = localStorage.getItem("MF_REPO") || "Moinuflix/My-Movies";
-  document.getElementById("cfgGhToken").value = localStorage.getItem("MF_GH") || "";
-  document.getElementById("cfgTmdbKey").value = localStorage.getItem("MF_TMDB") || "";
-  document.getElementById("cfgModal").classList.add("open");
-}
-
-function saveSettings() {
-  localStorage.setItem("MF_REPO", document.getElementById("cfgRepo").value.trim());
-  localStorage.setItem("MF_GH", document.getElementById("cfgGhToken").value.trim());
-  localStorage.setItem("MF_TMDB", document.getElementById("cfgTmdbKey").value.trim());
-  closeModal("cfgModal");
-  toast("Keys Saved!");
-}
-
-async function saveToGitHub() {
+async function saveMovieToGitHub() {
   const token = localStorage.getItem("MF_GH");
   const repo = localStorage.getItem("MF_REPO") || "Moinuflix/My-Movies";
   if (!token) { openSettings(); toast("Add GitHub Token first!"); return; }
@@ -485,80 +421,68 @@ async function saveToGitHub() {
   if (!fid) { toast("Enter valid GDFlix link or ID!"); return; }
 
   const title = document.getElementById("addTitle").value.trim();
-  const year = Number(document.getElementById("addYear").value) || 2026;
+  const year = Number(document.getElementById("addYear").value) || 2022;
+  const qual = document.getElementById("addQual").value;
+  const codec = document.getElementById("addCodec").value.trim() || "HEVC";
   const size = document.getElementById("addSize").value.trim();
-  const slot = document.getElementById("addSlot").value;
-  const fname = document.getElementById("addFilename").value.trim() || `${title} (${year}).mkv`;
-  const isSeries = document.getElementById("addType").value === "SERIES";
-  const filePath = isSeries ? "data/series.json" : "data/movies.json";
+  const lang = document.getElementById("addLang").value.trim() || "te";
+  const dispName = formatCleanDisplayName(title, year, qual, codec);
 
-  toast("Pushing to GitHub...");
-  const apiUrl = `https://api.github.com/repos/${repo}/contents/${filePath}`;
-  const getRes = await fetch(apiUrl, { headers: { Authorization: `Bearer ${token}` } });
-  const fileMeta = await getRes.json();
-  const currentArr = JSON.parse(decodeURIComponent(escape(atob(fileMeta.content.replace(/\n/g, "")))));
+  const verObj = {
+    source: "gdflix", id: fid, file_id: fid,
+    version: qual, resolution: qual.includes("4K") ? "2160p" : qual,
+    codec, size, display_name: dispName, new_name: dispName
+  };
 
-  if (!isSeries) {
-    const resTag = slot === "pc_tv_4k" ? "2160p" : (slot === "mobile_720p" ? "720p" : "1080p");
-    const verObj = {
-      source: "gdflix", id: fid, file_id: fid, slot,
-      version: slot === "pc_tv_4k" ? "4K UHD" : resTag,
-      resolution: resTag, size, new_name: fname, display_name: fname
-    };
-    const tmdbId = SELECTED_TMDB ? SELECTED_TMDB.tmdb_id : 0;
-    let existing = currentArr.find(x => (tmdbId && x.tmdb_id === tmdbId) || (x.clean_name || "").toLowerCase() === title.toLowerCase());
-    if (existing) {
-      existing.versions = existing.versions || existing.variants || [];
-      existing.versions.push(verObj);
-      existing.variants = existing.versions;
-    } else {
-      currentArr.unshift({
-        id: tmdbId ? `mv_${tmdbId}` : `mv_${Date.now()}`,
-        tmdb_id: tmdbId, cat: "MOVIE", clean_name: title, title, year,
-        orig_lang: SELECTED_TMDB ? SELECTED_TMDB.orig_lang : "ta",
-        plot: SELECTED_TMDB ? SELECTED_TMDB.plot : "",
-        poster: SELECTED_TMDB ? SELECTED_TMDB.poster : "",
-        fanart: SELECTED_TMDB ? SELECTED_TMDB.fanart : "",
-        new_name: fname, versions: [verObj], variants: [verObj]
-      });
-    }
+  let existing = MOVIES.find(x => (x.clean_name || x.title || "").toLowerCase() === title.toLowerCase());
+  if (existing) {
+    existing.versions = existing.versions || existing.variants || [];
+    existing.versions.push(verObj);
+    existing.variants = existing.versions;
   } else {
-    const sn = Number(document.getElementById("addSeason").value) || 1;
-    const en = Number(document.getElementById("addEpisode").value) || 1;
-    const verLabel = slot === "pc_tv_4k" ? "4K UHD" : (slot === "mobile_720p" ? "720p" : "1080p");
-    const epObj = { file_id: fid, source: "gdflix", season: sn, episode: en, title: `Episode ${en}`, version: verLabel, size, new_name: fname };
-    let show = currentArr.find(x => (x.clean_name || "").toLowerCase() === title.toLowerCase());
-    if (show) {
-      show.episodes = show.episodes || [];
-      show.episodes.push(epObj);
-    } else {
-      currentArr.unshift({
-        id: `gd_${title.toLowerCase().replace(/[^a-z0-9]+/g, "_")}_${year}`,
-        tmdb_id: SELECTED_TMDB ? SELECTED_TMDB.tmdb_id : 0,
-        cat: "SERIES", clean_name: title, title, year,
-        poster: SELECTED_TMDB ? SELECTED_TMDB.poster : "",
-        fanart: SELECTED_TMDB ? SELECTED_TMDB.fanart : "",
-        episodes: [epObj]
-      });
-    }
+    MOVIES.unshift({
+      id: `mv_${Date.now()}`, tmdb_id: 0, imdb_id: "", cat: "MOVIE",
+      clean_name: title, title, year, orig_lang: lang, codec, plot: "",
+      poster: "", fanart: "", clearlogo: "", versions: [verObj], variants: [verObj]
+    });
   }
 
-  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(currentArr, null, 2))));
+  toast("Pushing to data/movies.json...");
+  const apiUrl = `https://api.github.com/repos/${repo}/contents/data/movies.json`;
+  const getRes = await fetch(apiUrl, { headers: { Authorization: `Bearer ${token}` } });
+  const meta = await getRes.json();
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(MOVIES, null, 2))));
   const putRes = await fetch(apiUrl, {
     method: "PUT",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ message: `Add ${title} via MoinuFlix Studio`, content: encoded, sha: fileMeta.sha })
+    body: JSON.stringify({ message: `Add ${dispName} to data/movies.json`, content: encoded, sha: meta.sha })
   });
+
   if (putRes.ok) {
     closeModal("addModal");
-    toast("Saved to GitHub! Syncing...");
-    loadAll(true);
+    toast("Pushed to data/movies.json!");
+    loadMovies(true);
   } else {
     toast("GitHub Push Failed!");
   }
 }
 
-loadAll();
+async function triggerWorkflow() {
+  const token = localStorage.getItem("MF_GH");
+  const repo = localStorage.getItem("MF_REPO") || "Moinuflix/My-Movies";
+  const wf = localStorage.getItem("MF_WF") || "movies_sync.yml";
+  if (!token) { openSettings(); toast("Add GitHub Token first!"); return; }
+
+  toast(`Triggering ${wf}...`);
+  const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${wf}/dispatches`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ ref: "main" })
+  });
+  toast(res.status === 204 ? `Workflow ${wf} triggered!` : `Trigger status: ${res.status}`);
+}
+
+loadMovies();
 </script>
 </body>
 </html>
