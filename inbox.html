@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MoinuFlix — Movies Studio (GDFlix Only)</title>
+<title>MoinuFlix — Movies Studio (data/movies.json)</title>
 <style>
   :root {
     --bg: #080a0f;
@@ -99,6 +99,7 @@
       <option value="720p">720p</option>
     </select>
     <button class="btn-cyan" onclick="fillMissingMovies()">✨ Fill Missing IDs &amp; Art</button>
+    <button class="btn-green" id="pushEnrichedBtn" onclick="pushEnrichedJson()">💾 Push JSON</button>
     <button class="btn-green" onclick="triggerWorkflow()">⚡ Trigger Workflow</button>
     <button class="btn-gold" onclick="openAddModal()">+ Add Movie</button>
     <button onclick="openSettings()">⚙ API Keys</button>
@@ -109,14 +110,13 @@
 <div class="bar">
   <div id="statusLine">Loading data/movies.json...</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <span class="pill">Movies Only</span>
-    <span class="pill">TMDb + OMDb + Fanart</span>
+    <span class="pill">Moinuflix/My-Movies</span>
+    <span class="pill">data/movies.json</span>
   </div>
 </div>
 
 <main class="grid" id="grid"></main>
 
-<!-- Movie Variants Modal -->
 <div class="backdrop" id="detailModal" onclick="if(event.target===this) closeModal('detailModal')">
   <div class="modal">
     <div class="m-head">
@@ -130,7 +130,6 @@
   </div>
 </div>
 
-<!-- + Add Movie Modal -->
 <div class="backdrop" id="addModal" onclick="if(event.target===this) closeModal('addModal')">
   <div class="modal">
     <div class="m-head">
@@ -183,7 +182,6 @@
   </div>
 </div>
 
-<!-- API Keys Settings Modal -->
 <div class="backdrop" id="cfgModal" onclick="if(event.target===this) closeModal('cfgModal')">
   <div class="modal" style="max-width:480px;">
     <div class="m-head">
@@ -208,6 +206,7 @@
 const RAW_MOVIES = "https://raw.githubusercontent.com/Moinuflix/My-Movies/main/data/movies.json";
 const GD_HOST = "https://new10.gdflix.io";
 let MOVIES = [];
+let DIRTY = false;
 
 function toast(msg) {
   const el = document.getElementById("toast");
@@ -262,6 +261,7 @@ async function loadMovies(force = false) {
   try {
     const res = await fetch(`${RAW_MOVIES}${q}`);
     MOVIES = res.ok ? await res.json() : [];
+    DIRTY = false;
     render();
   } catch (e) {
     document.getElementById("statusLine").textContent = "Load error: " + e.message;
@@ -281,7 +281,8 @@ function render() {
     return true;
   });
 
-  document.getElementById("statusLine").textContent = `Showing ${list.length} / ${MOVIES.length} Movies (data/movies.json)`;
+  const dirtyTag = DIRTY ? " • Unsaved Changes (Click Push JSON)" : "";
+  document.getElementById("statusLine").textContent = `Showing ${list.length} / ${MOVIES.length} Movies (data/movies.json)${dirtyTag}`;
   grid.innerHTML = list.map((m, idx) => {
     const title = m.clean_name || m.title || "Movie";
     const vars = m.versions || m.variants || [];
@@ -406,15 +407,41 @@ async function fillMissingMovies() {
     if (changed) updated++;
   }
 
+  if (updated > 0) DIRTY = true;
   render();
-  toast(`Updated ${updated} movies! Push to save.`);
+  toast(`Updated ${updated} movies! Click Push JSON to save.`);
+}
+
+async function pushMoviesArray(arr, msg) {
+  const token = localStorage.getItem("MF_GH");
+  const repo = localStorage.getItem("MF_REPO") || "Moinuflix/My-Movies";
+  if (!token) { openSettings(); toast("Add GitHub Token first!"); return false; }
+
+  const apiUrl = `https://api.github.com/repos/${repo}/contents/data/movies.json`;
+  const getRes = await fetch(apiUrl, { headers: { Authorization: `Bearer ${token}` } });
+  const meta = await getRes.json();
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(arr, null, 2))));
+  const putRes = await fetch(apiUrl, {
+    method: "PUT",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ message: msg, content: encoded, sha: meta.sha })
+  });
+  return putRes.ok;
+}
+
+async function pushEnrichedJson() {
+  toast("Pushing enriched data/movies.json...");
+  const ok = await pushMoviesArray(MOVIES, "Enrich metadata & display names in data/movies.json");
+  if (ok) {
+    DIRTY = false;
+    render();
+    toast("Saved data/movies.json to GitHub!");
+  } else {
+    toast("GitHub Push Failed!");
+  }
 }
 
 async function saveMovieToGitHub() {
-  const token = localStorage.getItem("MF_GH");
-  const repo = localStorage.getItem("MF_REPO") || "Moinuflix/My-Movies";
-  if (!token) { openSettings(); toast("Add GitHub Token first!"); return; }
-
   const rawLink = document.getElementById("addGdLink").value.trim();
   const idMatch = rawLink.match(/(?:file\/|id=)([a-zA-Z0-9_-]+)/);
   const fid = idMatch ? idMatch[1] : rawLink;
@@ -448,17 +475,8 @@ async function saveMovieToGitHub() {
   }
 
   toast("Pushing to data/movies.json...");
-  const apiUrl = `https://api.github.com/repos/${repo}/contents/data/movies.json`;
-  const getRes = await fetch(apiUrl, { headers: { Authorization: `Bearer ${token}` } });
-  const meta = await getRes.json();
-  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(MOVIES, null, 2))));
-  const putRes = await fetch(apiUrl, {
-    method: "PUT",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ message: `Add ${dispName} to data/movies.json`, content: encoded, sha: meta.sha })
-  });
-
-  if (putRes.ok) {
+  const ok = await pushMoviesArray(MOVIES, `Add ${dispName} to data/movies.json`);
+  if (ok) {
     closeModal("addModal");
     toast("Pushed to data/movies.json!");
     loadMovies(true);
