@@ -90,7 +90,7 @@ def norm_lang(raw):
 
 def get_json(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=4) as resp:
+    with urllib.request.urlopen(req, timeout=5) as resp:
         return json.loads(resp.read().decode("utf-8", "ignore"))
 
 
@@ -121,6 +121,7 @@ def parse_meta(text):
         (r"\b(english|eng)\b", "English"),
         (r"\b(japanese|jap)\b", "Japanese"),
         (r"\b(korean|kor)\b", "Korean"),
+        (r"\b(chinese|chi)\b", "Chinese"),
     ]:
         if re.search(pat, s, re.I) and lbl not in langs:
             langs.append(lbl)
@@ -215,23 +216,31 @@ def norm_slot_res_codec(v):
     return slot, ver, res, codec
 
 
-def enrich_missing(m):
+def enrich_movie(m):
     release_name = (m.get("release_name") or m.get("clean_name") or m.get("title") or "").strip()
     orig_title = (m.get("title") or release_name).strip()
-    year = m.get("year")
     tmdb_id = int(m.get("tmdb_id") or 0)
     imdb_id = str(m.get("imdb_id") or "").strip()
-    orig_lang = norm_lang(m.get("orig_lang"))
+    # Read both 'orig_lang' and legacy 'lang'
+    raw_lang = m.get("orig_lang") or m.get("lang") or ""
+    orig_lang = norm_lang(raw_lang)
     plot = m.get("plot") or ""
     poster = (m.get("poster") or "").replace("http://", "https://")
     fanart = (m.get("fanart") or "").replace("http://", "https://")
     clearlogo = (m.get("clearlogo") or "").replace("http://", "https://")
 
-    if tmdb_id and (not poster or not fanart or not imdb_id):
+    # Fetch true original_language, original_title, poster, fanart, imdb_id from TMDb
+    if tmdb_id:
         try:
             det = get_json(f"https://api.themoviedb.org/3/movie/{tmdb_id}?api_key={TMDB_KEY}&append_to_response=external_ids")
+            if det.get("original_language"):
+                orig_lang = norm_lang(det["original_language"])
             if det.get("original_title"):
-                orig_title = det["original_title"].strip()
+                # Keep English/Latin original_title if available, else TMDb title
+                ot = det["original_title"].strip()
+                orig_title = ot if re.search(r"[A-Za-z]", ot) else (det.get("title") or ot).strip()
+            elif det.get("title"):
+                orig_title = det["title"].strip()
             if not poster and det.get("poster_path"):
                 poster = "https://image.tmdb.org/t/p/original" + det["poster_path"]
             if not fanart and det.get("backdrop_path"):
@@ -299,8 +308,8 @@ def main():
 
     items_list = [merged[k] for k in order]
     enriched_map = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
-        futs = {pool.submit(enrich_missing, m): i for i, m in enumerate(items_list)}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=15) as pool:
+        futs = {pool.submit(enrich_movie, m): i for i, m in enumerate(items_list)}
         for fut in concurrent.futures.as_completed(futs):
             i = futs[fut]
             try:
@@ -318,7 +327,7 @@ def main():
         year = m.get("year")
         tmdb_id = int(m.get("tmdb_id") or 0)
         imdb_id = str(m.get("imdb_id") or "").strip()
-        orig_lang = norm_lang(m.get("orig_lang"))
+        orig_lang = norm_lang(m.get("orig_lang") or m.get("lang"))
         plot = m.get("plot") or ""
         poster = (m.get("poster") or "").replace("http://", "https://")
         fanart = (m.get("fanart") or "").replace("http://", "https://")
@@ -448,4 +457,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-            
+        
