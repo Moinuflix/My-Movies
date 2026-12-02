@@ -1,3 +1,4 @@
+import concurrent.futures
 import json
 import os
 import re
@@ -6,7 +7,6 @@ import urllib.request
 
 TMDB_KEY = os.environ.get("TMDB_KEY", "051ccf72e026820cb53b8b8531b6a2ba")
 FANART_KEY = os.environ.get("FANART_KEY", "b207628faa5a1fc82f7dc07575c224f7")
-OMDB_KEY = os.environ.get("OMDB_KEY", "119b8ea5")
 
 LANG_FILES = {
     "ta": "data/movies_ta.json",
@@ -90,7 +90,7 @@ def norm_lang(raw):
 
 def get_json(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=12) as resp:
+    with urllib.request.urlopen(req, timeout=4) as resp:
         return json.loads(resp.read().decode("utf-8", "ignore"))
 
 
@@ -215,6 +215,48 @@ def norm_slot_res_codec(v):
     return slot, ver, res, codec
 
 
+def enrich_missing(m):
+    release_name = (m.get("release_name") or m.get("clean_name") or m.get("title") or "").strip()
+    orig_title = (m.get("title") or release_name).strip()
+    year = m.get("year")
+    tmdb_id = int(m.get("tmdb_id") or 0)
+    imdb_id = str(m.get("imdb_id") or "").strip()
+    orig_lang = norm_lang(m.get("orig_lang"))
+    plot = m.get("plot") or ""
+    poster = (m.get("poster") or "").replace("http://", "https://")
+    fanart = (m.get("fanart") or "").replace("http://", "https://")
+    clearlogo = (m.get("clearlogo") or "").replace("http://", "https://")
+
+    if tmdb_id and (not poster or not fanart or not imdb_id):
+        try:
+            det = get_json(f"https://api.themoviedb.org/3/movie/{tmdb_id}?api_key={TMDB_KEY}&append_to_response=external_ids")
+            if det.get("original_title"):
+                orig_title = det["original_title"].strip()
+            if not poster and det.get("poster_path"):
+                poster = "https://image.tmdb.org/t/p/original" + det["poster_path"]
+            if not fanart and det.get("backdrop_path"):
+                fanart = "https://image.tmdb.org/t/p/original" + det["backdrop_path"]
+            if not plot and det.get("overview"):
+                plot = det["overview"]
+            ext_imdb = (det.get("external_ids") or {}).get("imdb_id") or det.get("imdb_id")
+            if not imdb_id and ext_imdb:
+                imdb_id = str(ext_imdb)
+        except Exception:
+            pass
+
+    if tmdb_id and not clearlogo:
+        try:
+            fa = get_json(f"https://webservice.fanart.tv/v3/movies/{tmdb_id}?api_key={FANART_KEY}")
+            if fa.get("hdmovielogo"):
+                clearlogo = fa["hdmovielogo"][0]["url"].replace("http://", "https://")
+            if not fanart and fa.get("moviebackground"):
+                fanart = fa["moviebackground"][0]["url"].replace("http://", "https://")
+        except Exception:
+            pass
+
+    return orig_title, tmdb_id, imdb_id, orig_lang, plot, poster, fanart, clearlogo
+
+
 def main():
     merged = {}
     order = []
@@ -255,12 +297,21 @@ def main():
             except Exception:
                 pass
 
+    items_list = [merged[k] for k in order]
+    enriched_map = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+        futs = {pool.submit(enrich_missing, m): i for i, m in enumerate(items_list)}
+        for fut in concurrent.futures.as_completed(futs):
+            i = futs[fut]
+            try:
+                enriched_map[i] = fut.result()
+            except Exception:
+                enriched_map[i] = None
+
     buckets = {k: [] for k in LANG_FILES}
     index_rows = []
-    enriched_count = 0
 
-    for idx, key in enumerate(order, 1):
-        m = merged[key]
+    for idx, m in enumerate(items_list, 1):
         mv_id = f"mv-{idx:04d}"
         release_name = (m.get("release_name") or m.get("clean_name") or m.get("title") or "").strip()
         orig_title = (m.get("title") or release_name).strip()
@@ -272,108 +323,10 @@ def main():
         poster = (m.get("poster") or "").replace("http://", "https://")
         fanart = (m.get("fanart") or "").replace("http://", "https://")
         clearlogo = (m.get("clearlogo") or "").replace("http://", "https://")
-        rating = m.get("rating")
-        was_enriched = False
 
-        if tmdb_id and (not poster or not fanart or not plot or not imdb_id or orig_lang == "other"):
-            try:
-                det = get_json(f"https://api.themoviedb.org/3/movie/{tmdb_id}?api_key={TMDB_KEY}&append_to_response=external_ids")
-                if det.get("original_title"):
-                    orig_title = det["original_title"].strip()
-                if det.get("original_language") and orig_lang == "other":
-                    orig_lang = norm_lang(det["original_language"])
-                    was_enriched = True
-                if not poster and det.get("poster_path"):
-                    poster = "https://image.tmdb.org/t/p/original" + det["poster_path"]
-                    was_enriched = True
-                if not fanart and det.get("backdrop_path"):
-                    fanart = "https://image.tmdb.org/t/p/original" + det["backdrop_path"]
-                    was_enriched = True
-                if not plot and det.get("overview"):
-                    plot = det["overview"]
-                    was_enriched = True
-                ext_imdb = (det.get("external_ids") or {}).get("imdb_id") or det.get("imdb_id")
-                if not imdb_id and ext_imdb:
-                    imdb_id = str(ext_imdb)
-                    was_enriched = True
-            except Exception:
-                pass
-
-        search_q = re.sub(r"\b(19\d{2}|20\d{2})\b", "", orig_title or release_name).strip()
-        if search_q and (not tmdb_id or not poster or not fanart):
-            try:
-                yr_q = f"&year={year}" if year else ""
-                res = get_json(f"https://api.themoviedb.org/3/search/movie?api_key={TMDB_KEY}&query={urllib.parse.quote(search_q)}{yr_q}").get("results") or []
-                if res:
-                    hit = res[0]
-                    if not tmdb_id and hit.get("id"):
-                        tmdb_id = int(hit["id"])
-                        was_enriched = True
-                    if hit.get("original_title"):
-                        orig_title = hit["original_title"].strip()
-                    if hit.get("original_language") and orig_lang == "other":
-                        orig_lang = norm_lang(hit["original_language"])
-                        was_enriched = True
-                    if not poster and hit.get("poster_path"):
-                        poster = "https://image.tmdb.org/t/p/original" + hit["poster_path"]
-                        was_enriched = True
-                    if not fanart and hit.get("backdrop_path"):
-                        fanart = "https://image.tmdb.org/t/p/original" + hit["backdrop_path"]
-                        was_enriched = True
-                    if not plot and hit.get("overview"):
-                        plot = hit["overview"]
-                        was_enriched = True
-            except Exception:
-                pass
-
-        if tmdb_id and not imdb_id:
-            try:
-                ext = get_json(f"https://api.themoviedb.org/3/movie/{tmdb_id}/external_ids?api_key={TMDB_KEY}")
-                if ext.get("imdb_id"):
-                    imdb_id = str(ext["imdb_id"])
-                    was_enriched = True
-            except Exception:
-                pass
-
-        if (imdb_id or search_q) and (not imdb_id or not rating or not plot):
-            try:
-                omdb_url = (
-                    f"https://www.omdbapi.com/?apikey={OMDB_KEY}&i={urllib.parse.quote(imdb_id)}"
-                    if imdb_id
-                    else f"https://www.omdbapi.com/?apikey={OMDB_KEY}&t={urllib.parse.quote(search_q)}{f'&y={year}' if year else ''}"
-                )
-                od = get_json(omdb_url)
-                if od.get("Response") == "True":
-                    if not imdb_id and od.get("imdbID"):
-                        imdb_id = str(od["imdbID"])
-                        was_enriched = True
-                    if not rating and od.get("imdbRating") not in (None, "N/A"):
-                        rating = float(od["imdbRating"])
-                        was_enriched = True
-                    if not plot and od.get("Plot") not in (None, "N/A"):
-                        plot = od["Plot"]
-                        was_enriched = True
-            except Exception:
-                pass
-
-        fa_lookup = tmdb_id or imdb_id
-        if fa_lookup and (not clearlogo or not fanart or not poster):
-            try:
-                fa = get_json(f"https://webservice.fanart.tv/v3/movies/{fa_lookup}?api_key={FANART_KEY}")
-                if not clearlogo and fa.get("hdmovielogo"):
-                    clearlogo = fa["hdmovielogo"][0]["url"].replace("http://", "https://")
-                    was_enriched = True
-                if not fanart and fa.get("moviebackground"):
-                    fanart = fa["moviebackground"][0]["url"].replace("http://", "https://")
-                    was_enriched = True
-                if not poster and fa.get("movieposter"):
-                    poster = fa["movieposter"][0]["url"].replace("http://", "https://")
-                    was_enriched = True
-            except Exception:
-                pass
-
-        if was_enriched:
-            enriched_count += 1
+        res_en = enriched_map.get(idx - 1)
+        if res_en:
+            orig_title, tmdb_id, imdb_id, orig_lang, plot, poster, fanart, clearlogo = res_en
 
         clean_name = orig_title or release_name
 
@@ -453,8 +406,6 @@ def main():
         }
         if clearlogo:
             clean_movie["clearlogo"] = clearlogo
-        if rating:
-            clean_movie["rating"] = rating
         clean_movie["versions"] = clean_vs
 
         buckets[orig_lang].append(clean_movie)
@@ -480,7 +431,7 @@ def main():
             idx_row["otts"] = otts_found
         index_rows.append(idx_row)
 
-        os.makedirs("data", exist_ok=True)
+    os.makedirs("data", exist_ok=True)
     with open("data/ott_logos.json", "w", encoding="utf-8") as f:
         json.dump(OTT_LOGOS, f, indent=2, ensure_ascii=False)
 
@@ -492,8 +443,9 @@ def main():
             json.dump(buckets[code], f, indent=2, ensure_ascii=False)
         print(f"Wrote {path}: {len(buckets[code])} movies")
 
-    print(f"Total indexed: {len(index_rows)}, enriched: {enriched_count}, ott_logos: {len(OTT_LOGOS)}")
+    print(f"Total indexed: {len(index_rows)}, ott_logos: {len(OTT_LOGOS)}")
 
 
 if __name__ == "__main__":
     main()
+            
