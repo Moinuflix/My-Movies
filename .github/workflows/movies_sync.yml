@@ -1,30 +1,17 @@
-name: Fast Sync Movies JSON (07:00 & 17:00 IST + Manual Run)
+name: Split & Enrich MoinuFlix Movies by Original Language
 
 on:
-  schedule:
-    # 07:00 AM IST = 01:30 UTC; 05:00 PM IST = 11:30 UTC
-    - cron: "30 1 * * *"
-    - cron: "30 11 * * *"
   workflow_dispatch:
-    inputs:
-      run_mode:
-        description: "Run trigger label (e.g. manual-10clock or full-sync)"
-        required: false
-        default: "manual-run"
-      limit:
-        description: "Max new movies per run (0 = all)"
-        required: false
-        default: "0"
-      workers:
-        description: "Parallel workers (default 12)"
-        required: false
-        default: "12"
+  push:
+    paths:
+      - 'data/movies.json'
+      - 'data/movies_*.json'
 
 permissions:
   contents: write
 
 jobs:
-  sync-movies:
+  split-and-enrich:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -33,25 +20,333 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.11'
 
-      - name: Run fast parallel movie sync
+      - name: Normalize schema, sort GB order, enrich TMDb/IMDb/Fanart & split by orig_lang
         env:
-          LIMIT_VAL: ${{ github.event.inputs.limit || '0' }}
-          WORKERS_VAL: ${{ github.event.inputs.workers || '12' }}
-          RUN_MODE: ${{ github.event.inputs.run_mode || 'scheduled' }}
+          TMDB_KEY: "051ccf72e026820cb53b8b8531b6a2ba"
+          FANART_KEY: "b207628faa5a1fc82f7dc07575c224f7"
         run: |
-          echo "Trigger mode: $RUN_MODE"
-          python3 scraper/sync_movies.py --limit="$LIMIT_VAL" --workers="$WORKERS_VAL"
+          python3 - << 'PY'
+          import os, re, glob, json, urllib.parse, urllib.request
 
-      - name: Commit updated movies.json
+          TMDB_KEY = os.environ["TMDB_KEY"]
+          FANART_KEY = os.environ["FANART_KEY"]
+
+          LANG_FILES = {
+              "ta": "data/movies_ta.json",
+              "hi": "data/movies_hi.json",
+              "te": "data/movies_te.json",
+              "ml": "data/movies_ml.json",
+              "kn": "data/movies_kn.json",
+              "en": "data/movies_en.json",
+              "ja": "data/movies_ja.json",
+              "ko": "data/movies_ko.json",
+              "other": "data/movies_other.json",
+          }
+
+          LANG_ALIASES = {
+              "tamil": "ta", "ta": "ta",
+              "hindi": "hi", "hi": "hi",
+              "telugu": "te", "te": "te",
+              "malayalam": "ml", "ml": "ml",
+              "kannada": "kn", "kn": "kn",
+              "english": "en", "en": "en",
+              "japanese": "ja", "ja": "ja",
+              "korean": "ko", "ko": "ko",
+          }
+
+          def norm_lang(raw):
+              s = str(raw or "").strip().lower()
+              code = LANG_ALIASES.get(s, s)
+              return code if code in LANG_FILES else "other"
+
+          def get_json(url):
+              req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+              with urllib.request.urlopen(req, timeout=12) as resp:
+                  return json.loads(resp.read().decode("utf-8", "ignore"))
+
+          def size_gb(s):
+              m = re.search(r"(\d+(?:\.\d+)?)\s*(TB|GB|MB|KB)?", str(s or "").replace(",", "."), re.I)
+              if not m:
+                  return 999999.0
+              val = float(m.group(1))
+              u = (m.group(2) or "GB").upper()
+              if u == "TB":
+                  return val * 1024.0
+              if u == "MB":
+                  return val / 1024.0
+              if u == "KB":
+                  return val / (1024.0 * 1024.0)
+              return val
+
+          def parse_meta(text):
+              s = str(text or "")
+              langs = []
+              for pat, lbl in [
+                  (r"\b(tamil|tam)\b", "Tamil"),
+                  (r"\b(hindi|hin)\b", "Hindi"),
+                  (r"\b(telugu|tel)\b", "Telugu"),
+                  (r"\b(malayalam|mal)\b", "Malayalam"),
+                  (r"\b(kannada|kan)\b", "Kannada"),
+                  (r"\b(english|eng)\b", "English"),
+                  (r"\b(japanese|jap)\b", "Japanese"),
+                  (r"\b(korean|kor)\b", "Korean"),
+              ]:
+                  if re.search(pat, s, re.I) and lbl not in langs:
+                      langs.append(lbl)
+
+              codec = ""
+              if re.search(r"\b(ddp|e-?ac-?3|dolby\s*digital\s*plus)\b", s, re.I):
+                  codec = "E-AC-3"
+              elif re.search(r"\btruehd\b", s, re.I):
+                  codec = "TrueHD"
+              elif re.search(r"\bdts-?hd\s*ma\b", s, re.I):
+                  codec = "DTS-HD MA"
+              elif re.search(r"\bdts\b", s, re.I):
+                  codec = "DTS"
+              elif re.search(r"\b(dd|ac-?3)\b", s, re.I):
+                  codec = "AC-3"
+              elif re.search(r"\baac\b", s, re.I):
+                  codec = "AAC"
+              elif re.search(r"\bflac\b", s, re.I):
+                  codec = "FLAC"
+
+              channels = ""
+              for ch in ("7.1", "5.1", "2.1", "2.0"):
+                  if re.search(rf"\b{re.escape(ch)}\b", s):
+                      channels = ch
+                      break
+
+              fmt = ""
+              if re.search(r"\batmos\b", s, re.I):
+                  fmt = "Atmos"
+              elif re.search(r"\bdts:?x\b", s, re.I):
+                  fmt = "DTS:X"
+
+              bitrate = None
+              bm = re.search(r"\b(\d{3,4})\s*kbps\b", s, re.I)
+              if bm:
+                  bitrate = int(bm.group(1))
+
+              audio = []
+              if codec or channels or fmt or bitrate:
+                  item = {}
+                  if codec:
+                      item["codec"] = codec
+                  if channels:
+                      item["channels"] = channels
+                  if fmt:
+                      item["format"] = fmt
+                  if bitrate:
+                      item["bitrate_kbps"] = bitrate
+                  audio.append(item)
+
+              ott = ""
+              if re.search(r"\[NF\]|\bNetflix\b", s, re.I):
+                  ott = "Netflix"
+              elif re.search(r"\[AMZN\]|\bAmazon\b|\bPrime\b", s, re.I):
+                  ott = "Prime Video"
+              elif re.search(r"\[DSNP\]|\[JHS\]|\bHotstar\b", s, re.I):
+                  ott = "JioHotstar"
+              elif re.search(r"\[ZEE5\]|\bZEE5\b", s, re.I):
+                  ott = "ZEE5"
+              elif re.search(r"\[SNXT\]|\bSun\s*NXT\b", s, re.I):
+                  ott = "Sun NXT"
+              elif re.search(r"\[AHA\]|\bAha\b", s, re.I):
+                  ott = "Aha"
+              elif re.search(r"\[MMAX\]|\bManoramaMAX\b", s, re.I):
+                  ott = "ManoramaMAX"
+
+              return langs, audio, ott
+
+          # Load existing shards first, then merge any new items from data/movies.json
+          merged = {}
+          order = []
+
+          def add_record(m):
+              if not isinstance(m, dict):
+                  return
+              key = str(m.get("id") or f"{(m.get('clean_name') or m.get('title') or '').lower()}_{m.get('year') or ''}")
+              if key not in merged:
+                  merged[key] = m
+                  order.append(key)
+              else:
+                  # Merge versions without duplicate file_ids
+                  ex = merged[key]
+                  ex_vs = ex.get("versions") or ex.get("variants") or []
+                  seen_fids = {str(v.get("file_id") or v.get("id")) for v in ex_vs if v.get("file_id") or v.get("id")}
+                  for v in (m.get("versions") or m.get("variants") or []):
+                      fid = str(v.get("file_id") or v.get("id") or "")
+                      if fid and fid not in seen_fids:
+                          ex_vs.append(v)
+                          seen_fids.add(fid)
+                  ex["versions"] = ex_vs
+
+          for shard_path in LANG_FILES.values():
+              if os.path.exists(shard_path):
+                  try:
+                      for item in json.load(open(shard_path, "r", encoding="utf-8")):
+                          add_record(item)
+                  except Exception:
+                      pass
+
+          if os.path.exists("data/movies.json"):
+              try:
+                  for item in json.load(open("data/movies.json", "r", encoding="utf-8")):
+                      add_record(item)
+              except Exception:
+                  pass
+
+          buckets = {k: [] for k in LANG_FILES}
+          index_rows = []
+
+          for idx, key in enumerate(order, 1):
+              m = merged[key]
+              mv_id = m.get("id") if str(m.get("id") or "").startswith("mv_") else f"mv_{idx:04d}"
+              clean_name = (m.get("clean_name") or m.get("title") or "").strip()
+              orig_title = (m.get("title") or clean_name).strip()
+              year = m.get("year")
+              tmdb_id = int(m.get("tmdb_id") or 0)
+              imdb_id = str(m.get("imdb_id") or "").strip()
+              orig_lang = norm_lang(m.get("orig_lang"))
+              plot = m.get("plot") or ""
+              poster = (m.get("poster") or "").replace("http://", "https://")
+              fanart = (m.get("fanart") or "").replace("http://", "https://")
+              clearlogo = (m.get("clearlogo") or "").replace("http://", "https://")
+
+              # Enrich missing TMDb ID, orig_lang, poster, fanart, plot
+              search_q = re.sub(r"\b(19\d{2}|20\d{2})\b", "", orig_title or clean_name).strip()
+              if search_q and (not tmdb_id or not poster or not fanart or orig_lang == "other"):
+                  try:
+                      yr_q = f"&year={year}" if year else ""
+                      res = get_json(f"https://api.themoviedb.org/3/search/movie?api_key={TMDB_KEY}&query={urllib.parse.quote(search_q)}{yr_q}").get("results") or []
+                      if res:
+                          hit = res[0]
+                          if not tmdb_id:
+                              tmdb_id = int(hit.get("id") or 0)
+                          if hit.get("original_language") and orig_lang == "other":
+                              orig_lang = norm_lang(hit.get("original_language"))
+                          if not poster and hit.get("poster_path"):
+                              poster = "https://image.tmdb.org/t/p/original" + hit["poster_path"]
+                          if not fanart and hit.get("backdrop_path"):
+                              fanart = "https://image.tmdb.org/t/p/original" + hit["backdrop_path"]
+                          if not plot and hit.get("overview"):
+                              plot = hit["overview"]
+                  except Exception:
+                      pass
+
+              # Enrich missing IMDb ID
+              if tmdb_id and not imdb_id:
+                  try:
+                      ext = get_json(f"https://api.themoviedb.org/3/movie/{tmdb_id}/external_ids?api_key={TMDB_KEY}")
+                      if ext.get("imdb_id"):
+                          imdb_id = str(ext["imdb_id"])
+                  except Exception:
+                      pass
+
+              # Enrich missing Fanart clearlogo
+              if tmdb_id and not clearlogo:
+                  try:
+                      fa = get_json(f"https://webservice.fanart.tv/v3/movies/{tmdb_id}?api_key={FANART_KEY}")
+                      if fa.get("hdmovielogo"):
+                          clearlogo = fa["hdmovielogo"][0]["url"].replace("http://", "https://")
+                  except Exception:
+                      pass
+
+              # Clean & sort versions ascending by GB size
+              raw_vs = m.get("versions") or m.get("variants") or []
+              clean_vs = []
+              for v in sorted(raw_vs, key=lambda x: size_gb(x.get("size"))):
+                  fid = str(v.get("file_id") or v.get("id") or "").strip()
+                  if "file/" in fid:
+                      fid = fid.split("file/")[-1].split("?")[0]
+                  langs, audio, ott = parse_meta(v.get("display_name") or v.get("new_name") or "")
+                  avail_langs = v.get("available_languages") or v.get("languages") or langs
+                  aud_list = v.get("audio") or audio
+                  ver_obj = {
+                      "source": v.get("source") or "gdflix",
+                      "slot": v.get("slot") or "",
+                      "version": v.get("version") or v.get("resolution") or "1080p",
+                      "resolution": v.get("resolution") or "1080p",
+                      "codec": v.get("codec") or "HEVC",
+                      "size": v.get("size") or "",
+                      "file_id": fid,
+                      "display_name": v.get("display_name") or v.get("new_name") or "",
+                      "new_name": v.get("new_name") or v.get("display_name") or "",
+                  }
+                  if v.get("source_ott") or ott:
+                      ver_obj["source_ott"] = v.get("source_ott") or ott
+                  if avail_langs:
+                      ver_obj["available_languages"] = avail_langs
+                  if aud_list:
+                      ver_obj["audio"] = aud_list
+                  clean_vs.append(ver_obj)
+
+              all_langs = []
+              all_aud = []
+              for v in clean_vs:
+                  for l in (v.get("available_languages") or []):
+                      if l not in all_langs:
+                          all_langs.append(l)
+                  for a in (v.get("audio") or []):
+                      tag = a.get("channels") or a.get("format") or a.get("codec")
+                      if tag and tag not in all_aud:
+                          all_aud.append(tag)
+                      if a.get("format") and a["format"] not in all_aud:
+                          all_aud.append(a["format"])
+
+              parts = [f"{clean_name} ({year})" if year else clean_name]
+              if all_langs:
+                  parts.append("Available Languages : " + ", ".join(all_langs))
+              if all_aud:
+                  parts.append("Audio: " + " · ".join(all_aud))
+              kodi_title = " • ".join(parts)
+
+              clean_movie = {
+                  "id": mv_id,
+                  "tmdb_id": tmdb_id,
+                  "imdb_id": imdb_id,
+                  "clean_name": clean_name,
+                  "title": orig_title,
+                  "year": year,
+                  "orig_lang": orig_lang,
+                  "kodi_title": kodi_title,
+                  "plot": plot,
+                  "poster": poster,
+                  "fanart": fanart,
+                  "clearlogo": clearlogo,
+                  "versions": clean_vs
+              }
+              buckets[orig_lang].append(clean_movie)
+
+              index_rows.append({
+                  "id": mv_id,
+                  "tmdb_id": tmdb_id,
+                  "imdb_id": imdb_id,
+                  "clean_name": clean_name,
+                  "title": orig_title,
+                  "year": year,
+                  "orig_lang": orig_lang,
+                  "poster": poster,
+                  "kodi_title": kodi_title
+              })
+
+          os.makedirs("data", exist_ok=True)
+          with open("data/movies_index.json", "w", encoding="utf-8") as f:
+              json.dump(index_rows, f, indent=2, ensure_ascii=False)
+
+          for code, path in LANG_FILES.items():
+              with open(path, "w", encoding="utf-8") as f:
+                  json.dump(buckets[code], f, indent=2, ensure_ascii=False)
+              print(f"Wrote {path}: {len(buckets[code])} movies")
+          PY
+
+      - name: Commit split movies JSONs & index
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/movies.json
-          if ! git diff --staged --quiet; then
-            git commit -m "chore: sync movies.json [$RUN_MODE] ($(date -u +'%Y-%m-%d %H:%M UTC'))"
-            git push
-          else
-            echo "No new movies to commit."
-          fi
+          git config user.name "MoinuFlix Bot"
+          git config user.email "bot@moinuflix.local"
+          git add data/movies_index.json data/movies_*.json
+          git diff --staged --quiet || git commit -m "Split movies by original language & update movies_index.json"
+          git push
+          
