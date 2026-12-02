@@ -1,4 +1,4 @@
-name: Split & Enrich MoinuFlix Movies by Original Language
+name: Split & Enrich MoinuFlix Movies (Final)
 
 on:
   workflow_dispatch:
@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Normalize schema, sort GB order, enrich TMDb/OMDb/Fanart & split by orig_lang
+      - name: Enrich TMDb/OMDb/Fanart, generate ott_logos.json, sort GB & split by orig_lang
         env:
           TMDB_KEY: "051ccf72e026820cb53b8b8531b6a2ba"
           FANART_KEY: "b207628faa5a1fc82f7dc07575c224f7"
@@ -57,6 +57,56 @@ jobs:
               "japanese": "ja", "ja": "ja",
               "korean": "ko", "ko": "ko",
           }
+
+          OTT_LOGOS = {
+              "Netflix": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Netflix_2015_logo.svg/200px-Netflix_2015_logo.svg.png",
+              "Prime Video": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Prime_Video.png/200px-Prime_Video.png",
+              "JioHotstar": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Disney%2B_Hotstar_logo.svg/200px-Disney%2B_Hotstar_logo.svg.png",
+              "SonyLIV": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/SonyLIV_2020.png/200px-SonyLIV_2020.png",
+              "ZEE5": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Zee5-official-logo.jpeg/200px-Zee5-official-logo.jpeg",
+              "Sun NXT": "https://upload.wikimedia.org/wikipedia/en/thumb/5/52/Sun_NXT_Logo.png/200px-Sun_NXT_Logo.png",
+              "Aha": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Aha_OTT_Logo.svg/200px-Aha_OTT_Logo.svg.png",
+              "Hoichoi": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Hoichoi-Logo.png/200px-Hoichoi-Logo.png",
+              "ETV Win": "https://upload.wikimedia.org/wikipedia/en/thumb/9/9f/ETV_Win_logo.png/200px-ETV_Win_logo.png",
+              "ManoramaMAX": "https://upload.wikimedia.org/wikipedia/en/thumb/0/0a/ManoramaMAX_logo.png/200px-ManoramaMAX_logo.png",
+              "Amazon MX Player": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/MX_Player_logo.png/200px-MX_Player_logo.png",
+              "Apple TV+": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Apple_TV_Plus_Logo.svg/200px-Apple_TV_Plus_Logo.svg.png",
+              "Lionsgate Play": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Lionsgate_Play_logo.png/200px-Lionsgate_Play_logo.png",
+              "MUBI": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Mubi_logo.svg/200px-Mubi_logo.svg.png",
+              "Crunchyroll": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Crunchyroll_Logo.png/200px-Crunchyroll_Logo.png",
+              "Discovery+": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Discovery_Plus_logo.svg/200px-Discovery_Plus_logo.svg.png",
+              "Chaupal": "https://upload.wikimedia.org/wikipedia/en/thumb/3/3e/Chaupal_OTT_logo.png/200px-Chaupal_OTT_logo.png",
+              "ShemarooMe": "https://upload.wikimedia.org/wikipedia/en/thumb/4/4e/ShemarooMe_logo.png/200px-ShemarooMe_logo.png",
+              "FanCode": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/FanCode_logo.png/200px-FanCode_logo.png",
+              "Stage": "https://upload.wikimedia.org/wikipedia/en/thumb/8/87/STAGE_OTT_logo.png/200px-STAGE_OTT_logo.png",
+              "Simply South": "https://upload.wikimedia.org/wikipedia/en/thumb/2/29/Simply_South_logo.png/200px-Simply_South_logo.png",
+              "YouTube Movies": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/YouTube_full-color_icon_%282017%29.svg/200px-YouTube_full-color_icon_%282017%29.svg.png"
+          }
+
+          OTT_PATTERNS = [
+              (r"\[NF\]|\bNetflix\b", "Netflix"),
+              (r"\[AMZN\]|\bPrime\s*Video\b|\bAmazon\b", "Prime Video"),
+              (r"\[DSNP\]|\[JHS\]|\bJioHotstar\b|\bHotstar\b", "JioHotstar"),
+              (r"\[SLIV\]|\bSonyLIV\b", "SonyLIV"),
+              (r"\[ZEE5\]|\bZEE5\b", "ZEE5"),
+              (r"\[SNXT\]|\bSun\s*NXT\b|\bSunNXT\b", "Sun NXT"),
+              (r"\[AHA\]|\bAha\b", "Aha"),
+              (r"\[HOI\]|\bHoichoi\b", "Hoichoi"),
+              (r"\[ETV\]|\bETV\s*Win\b", "ETV Win"),
+              (r"\[MMAX\]|\bManoramaMAX\b", "ManoramaMAX"),
+              (r"\[MXP\]|\bMX\s*Player\b|\bAmazon\s*MX\b", "Amazon MX Player"),
+              (r"\[ATVP\]|\bApple\s*TV\+?\b", "Apple TV+"),
+              (r"\[LGP\]|\bLionsgate\b", "Lionsgate Play"),
+              (r"\[MUBI\]|\bMUBI\b", "MUBI"),
+              (r"\[CR\]|\bCrunchyroll\b", "Crunchyroll"),
+              (r"\[DSCP\]|\bDiscovery\+?\b", "Discovery+"),
+              (r"\[CHPL\]|\bChaupal\b", "Chaupal"),
+              (r"\[SHMR\]|\bShemaroo\b", "ShemarooMe"),
+              (r"\[FC\]|\bFanCode\b", "FanCode"),
+              (r"\[STG\]|\bStage\b", "Stage"),
+              (r"\[SS\]|\bSimply\s*South\b", "Simply South"),
+              (r"\[YT\]|\bYouTube\b", "YouTube Movies"),
+          ]
 
           def norm_lang(raw):
               s = str(raw or "").strip().lower()
@@ -145,22 +195,46 @@ jobs:
                   audio.append(item)
 
               ott = ""
-              if re.search(r"\[NF\]|\bNetflix\b", s, re.I):
-                  ott = "Netflix"
-              elif re.search(r"\[AMZN\]|\bAmazon\b|\bPrime\b", s, re.I):
-                  ott = "Prime Video"
-              elif re.search(r"\[DSNP\]|\[JHS\]|\bHotstar\b", s, re.I):
-                  ott = "JioHotstar"
-              elif re.search(r"\[ZEE5\]|\bZEE5\b", s, re.I):
-                  ott = "ZEE5"
-              elif re.search(r"\[SNXT\]|\bSun\s*NXT\b", s, re.I):
-                  ott = "Sun NXT"
-              elif re.search(r"\[AHA\]|\bAha\b", s, re.I):
-                  ott = "Aha"
-              elif re.search(r"\[MMAX\]|\bManoramaMAX\b", s, re.I):
-                  ott = "ManoramaMAX"
+              for pat, ott_name in OTT_PATTERNS:
+                  if re.search(pat, s, re.I):
+                      ott = ott_name
+                      break
 
               return langs, audio, ott
+
+          def norm_slot_res_codec(v):
+              slot = str(v.get("slot") or "").strip()
+              raw_txt = f"{slot} {v.get('version') or ''} {v.get('resolution') or ''} {v.get('display_name') or ''}".upper()
+              if "2160" in raw_txt or "4K" in raw_txt or slot == "pc_tv_4k":
+                  res = "2160p"
+                  ver = "4K UHD"
+                  slot = slot or "pc_tv_4k"
+              elif "720" in raw_txt or slot == "mobile_720p":
+                  res = "720p"
+                  ver = "720p"
+                  slot = slot or "mobile_720p"
+              elif "480" in raw_txt:
+                  res = "480p"
+                  ver = "480p"
+                  slot = slot or "mobile_480p"
+              else:
+                  res = "1080p"
+                  ver = "1080p Max" if slot == "max_1080p" else "1080p"
+                  slot = slot or "firestick_1080p"
+
+              c_raw = f"{v.get('codec') or ''} {v.get('version') or ''} {v.get('display_name') or ''}".upper()
+              if "DV" in c_raw and ("HEVC" in c_raw or "265" in c_raw):
+                  codec = "DV HEVC"
+              elif "HDR" in c_raw and ("HEVC" in c_raw or "265" in c_raw):
+                  codec = "HDR HEVC"
+              elif "HEVC" in c_raw or "X265" in c_raw or "H265" in c_raw:
+                  codec = "HEVC"
+              elif "AVC" in c_raw or "X264" in c_raw or "H264" in c_raw:
+                  codec = "AVC"
+              else:
+                  codec = v.get("codec") or ("AVC" if res == "720p" else "HEVC")
+
+              return slot, ver, res, codec
 
           merged = {}
           order = []
@@ -168,7 +242,7 @@ jobs:
           def add_record(m):
               if not isinstance(m, dict):
                   return
-              key = str(m.get("id") or f"{(m.get('clean_name') or m.get('title') or '').lower()}_{m.get('year') or ''}")
+              key = str(m.get("tmdb_id") or m.get("id") or f"{(m.get('clean_name') or m.get('title') or '').lower()}_{m.get('year') or ''}")
               if key not in merged:
                   merged[key] = m
                   order.append(key)
@@ -204,9 +278,9 @@ jobs:
 
           for idx, key in enumerate(order, 1):
               m = merged[key]
-              mv_id = m.get("id") if str(m.get("id") or "").startswith("mv_") else f"mv_{idx:04d}"
-              clean_name = (m.get("clean_name") or m.get("title") or "").strip()
-              orig_title = (m.get("title") or clean_name).strip()
+              mv_id = f"mv-{idx:04d}"
+              release_name = (m.get("release_name") or m.get("clean_name") or m.get("title") or "").strip()
+              orig_title = (m.get("title") or release_name).strip()
               year = m.get("year")
               tmdb_id = int(m.get("tmdb_id") or 0)
               imdb_id = str(m.get("imdb_id") or "").strip()
@@ -218,9 +292,36 @@ jobs:
               rating = m.get("rating")
               was_enriched = False
 
-              # 1. TMDb Search for missing tmdb_id, orig_lang, poster, fanart, plot
-              search_q = re.sub(r"\b(19\d{2}|20\d{2})\b", "", orig_title or clean_name).strip()
-              if search_q and (not tmdb_id or not poster or not fanart or orig_lang == "other"):
+              # 1. TMDb Details by ID (gets true original_title, poster, fanart, plot, imdb_id)
+              if tmdb_id and (not poster or not fanart or not plot or not imdb_id or orig_lang == "other"):
+                  try:
+                      det = get_json(f"https://api.themoviedb.org/3/movie/{tmdb_id}?api_key={TMDB_KEY}&append_to_response=external_ids")
+                      if det.get("original_title"):
+                          orig_title = det["original_title"].strip()
+                      elif det.get("title") and orig_title == release_name:
+                          orig_title = det["title"].strip()
+                      if det.get("original_language") and orig_lang == "other":
+                          orig_lang = norm_lang(det["original_language"])
+                          was_enriched = True
+                      if not poster and det.get("poster_path"):
+                          poster = "https://image.tmdb.org/t/p/original" + det["poster_path"]
+                          was_enriched = True
+                      if not fanart and det.get("backdrop_path"):
+                          fanart = "https://image.tmdb.org/t/p/original" + det["backdrop_path"]
+                          was_enriched = True
+                      if not plot and det.get("overview"):
+                          plot = det["overview"]
+                          was_enriched = True
+                      ext_imdb = (det.get("external_ids") or {}).get("imdb_id") or det.get("imdb_id")
+                      if not imdb_id and ext_imdb:
+                          imdb_id = str(ext_imdb)
+                          was_enriched = True
+                  except Exception:
+                      pass
+
+              # 2. TMDb Search fallback if tmdb_id missing
+              search_q = re.sub(r"\b(19\d{2}|20\d{2})\b", "", orig_title or release_name).strip()
+              if search_q and (not tmdb_id or not poster or not fanart):
                   try:
                       yr_q = f"&year={year}" if year else ""
                       res = get_json(f"https://api.themoviedb.org/3/search/movie?api_key={TMDB_KEY}&query={urllib.parse.quote(search_q)}{yr_q}").get("results") or []
@@ -229,6 +330,10 @@ jobs:
                           if not tmdb_id and hit.get("id"):
                               tmdb_id = int(hit["id"])
                               was_enriched = True
+                          if hit.get("original_title"):
+                              orig_title = hit["original_title"].strip()
+                          elif hit.get("title"):
+                              orig_title = hit["title"].strip()
                           if hit.get("original_language") and orig_lang == "other":
                               orig_lang = norm_lang(hit["original_language"])
                               was_enriched = True
@@ -244,7 +349,7 @@ jobs:
                   except Exception:
                       pass
 
-              # 2. TMDb External IDs for missing IMDb ID
+              # 3. TMDb External IDs if imdb_id still missing
               if tmdb_id and not imdb_id:
                   try:
                       ext = get_json(f"https://api.themoviedb.org/3/movie/{tmdb_id}/external_ids?api_key={TMDB_KEY}")
@@ -254,7 +359,7 @@ jobs:
                   except Exception:
                       pass
 
-              # 3. OMDb Fallback for missing imdb_id, rating, or plot
+              # 4. OMDb Fallback for rating / plot / imdb_id
               if (imdb_id or search_q) and (not imdb_id or not rating or not plot):
                   try:
                       if imdb_id:
@@ -276,19 +381,19 @@ jobs:
                   except Exception:
                       pass
 
-              # 4. Fanart.tv for clearlogo / extra poster & fanart
+              # 5. Fanart.tv for missing clearlogo, fanart, and poster
               fa_lookup = tmdb_id or imdb_id
-              if fa_lookup and (not clearlogo or not poster or not fanart):
+              if fa_lookup and (not clearlogo or not fanart or not poster):
                   try:
                       fa = get_json(f"https://webservice.fanart.tv/v3/movies/{fa_lookup}?api_key={FANART_KEY}")
                       if not clearlogo and fa.get("hdmovielogo"):
                           clearlogo = fa["hdmovielogo"][0]["url"].replace("http://", "https://")
                           was_enriched = True
-                      if not poster and fa.get("movieposter"):
-                          poster = fa["movieposter"][0]["url"].replace("http://", "https://")
-                          was_enriched = True
                       if not fanart and fa.get("moviebackground"):
                           fanart = fa["moviebackground"][0]["url"].replace("http://", "https://")
+                          was_enriched = True
+                      if not poster and fa.get("movieposter"):
+                          poster = fa["movieposter"][0]["url"].replace("http://", "https://")
                           was_enriched = True
                   except Exception:
                       pass
@@ -296,118 +401,6 @@ jobs:
               if was_enriched:
                   enriched_count += 1
 
-              # 5. Clean & sort versions ascending by GB size
-              raw_vs = m.get("versions") or m.get("variants") or []
-              clean_vs = []
-              for v in sorted(raw_vs, key=lambda x: size_gb(x.get("size"))):
-                  fid = str(v.get("file_id") or v.get("id") or "").strip()
-                  if "file/" in fid:
-                      fid = fid.split("file/")[-1].split("?")[0]
-                  langs, audio, ott = parse_meta(v.get("display_name") or v.get("new_name") or "")
-                  avail_langs = v.get("available_languages") or v.get("languages") or langs
-                  aud_list = v.get("audio") or audio
-                  ver_obj = {
-                      "source": v.get("source") or "gdflix",
-                      "slot": v.get("slot") or "",
-                      "version": v.get("version") or v.get("resolution") or "1080p",
-                      "resolution": v.get("resolution") or "1080p",
-                      "codec": v.get("codec") or "HEVC",
-                      "size": v.get("size") or "",
-                      "file_id": fid,
-                      "display_name": v.get("display_name") or v.get("new_name") or "",
-                      "new_name": v.get("new_name") or v.get("display_name") or "",
-                  }
-                  if v.get("source_ott") or ott:
-                      ver_obj["source_ott"] = v.get("source_ott") or ott
-                  if avail_langs:
-                      ver_obj["available_languages"] = avail_langs
-                  if aud_list:
-                      ver_obj["audio"] = aud_list
-                  clean_vs.append(ver_obj)
+              clean_name = orig_title or release_name
 
-              all_langs = []
-              all_aud = []
-              for v in clean_vs:
-                  for l in (v.get("available_languages") or []):
-                      if l not in all_langs:
-                          all_langs.append(l)
-                  for a in (v.get("audio") or []):
-                      tag = a.get("channels") or a.get("format") or a.get("codec")
-                      if tag and tag not in all_aud:
-                          all_aud.append(tag)
-                      if a.get("format") and a["format"] not in all_aud:
-                          all_aud.append(a["format"])
-
-              parts = [f"{clean_name} ({year})" if year else clean_name]
-              if all_langs:
-                  parts.append("Available Languages : " + ", ".join(all_langs))
-              if all_aud:
-                  parts.append("Audio: " + " · ".join(all_aud))
-              kodi_title = " • ".join(parts)
-
-              clean_movie = {
-                  "id": mv_id,
-                  "tmdb_id": tmdb_id,
-                  "imdb_id": imdb_id,
-                  "clean_name": clean_name,
-                  "title": orig_title,
-                  "year": year,
-                  "orig_lang": orig_lang,
-                  "kodi_title": kodi_title,
-                  "plot": plot,
-                  "poster": poster,
-                  "fanart": fanart,
-                  "clearlogo": clearlogo,
-                  "versions": clean_vs,
-                  "variants": clean_vs
-              }
-              if rating:
-                  clean_movie["rating"] = rating
-
-              buckets[orig_lang].append(clean_movie)
-
-              index_rows.append({
-                  "id": mv_id,
-                  "tmdb_id": tmdb_id,
-                  "imdb_id": imdb_id,
-                  "clean_name": clean_name,
-                  "title": orig_title,
-                  "year": year,
-                  "orig_lang": orig_lang,
-                  "poster": poster,
-                  "kodi_title": kodi_title
-              })
-
-          os.makedirs("data", exist_ok=True)
-          with open("data/movies_index.json", "w", encoding="utf-8") as f:
-              json.dump(index_rows, f, indent=2, ensure_ascii=False)
-
-          summary_lines = [
-              "### MoinuFlix Split & Enrichment Summary",
-              f"- **Total Movies Indexed:** {len(index_rows)}",
-              f"- **Movies Enriched (TMDb/OMDb/Fanart):** {enriched_count}",
-              "",
-              "| Language Shard | File Path | Movies Count |",
-              "| :--- | :--- | :---: |"
-          ]
-
-          for code, path in LANG_FILES.items():
-              with open(path, "w", encoding="utf-8") as f:
-                  json.dump(buckets[code], f, indent=2, ensure_ascii=False)
-              print(f"Wrote {path}: {len(buckets[code])} movies")
-              summary_lines.append(f"| `{code}` | `{path}` | {len(buckets[code])} |")
-
-          step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
-          if step_summary:
-              with open(step_summary, "a", encoding="utf-8") as sf:
-                  sf.write("\n".join(summary_lines) + "\n")
-          PY
-
-      - name: Commit split movies JSONs & index
-        run: |
-          git config user.name "MoinuFlix Bot"
-          git config user.email "bot@moinuflix.local"
-          git add data/movies_index.json data/movies_*.json
-          git diff --staged --quiet || git commit -m "Split movies by original language & update movies_index.json"
-          git push
-          
+    
