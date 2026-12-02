@@ -22,16 +22,18 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Normalize schema, sort GB order, enrich TMDb/IMDb/Fanart & split by orig_lang
+      - name: Normalize schema, sort GB order, enrich TMDb/OMDb/Fanart & split by orig_lang
         env:
           TMDB_KEY: "051ccf72e026820cb53b8b8531b6a2ba"
           FANART_KEY: "b207628faa5a1fc82f7dc07575c224f7"
+          OMDB_KEY: "119b8ea5"
         run: |
           python3 - << 'PY'
-          import os, re, glob, json, urllib.parse, urllib.request
+          import os, re, json, urllib.parse, urllib.request
 
           TMDB_KEY = os.environ["TMDB_KEY"]
           FANART_KEY = os.environ["FANART_KEY"]
+          OMDB_KEY = os.environ["OMDB_KEY"]
 
           LANG_FILES = {
               "ta": "data/movies_ta.json",
@@ -160,7 +162,6 @@ jobs:
 
               return langs, audio, ott
 
-          # Load existing shards first, then merge any new items from data/movies.json
           merged = {}
           order = []
 
@@ -172,7 +173,6 @@ jobs:
                   merged[key] = m
                   order.append(key)
               else:
-                  # Merge versions without duplicate file_ids
                   ex = merged[key]
                   ex_vs = ex.get("versions") or ex.get("variants") or []
                   seen_fids = {str(v.get("file_id") or v.get("id")) for v in ex_vs if v.get("file_id") or v.get("id")}
@@ -200,6 +200,7 @@ jobs:
 
           buckets = {k: [] for k in LANG_FILES}
           index_rows = []
+          enriched_count = 0
 
           for idx, key in enumerate(order, 1):
               m = merged[key]
@@ -214,8 +215,10 @@ jobs:
               poster = (m.get("poster") or "").replace("http://", "https://")
               fanart = (m.get("fanart") or "").replace("http://", "https://")
               clearlogo = (m.get("clearlogo") or "").replace("http://", "https://")
+              rating = m.get("rating")
+              was_enriched = False
 
-              # Enrich missing TMDb ID, orig_lang, poster, fanart, plot
+              # 1. TMDb Search for missing tmdb_id, orig_lang, poster, fanart, plot
               search_q = re.sub(r"\b(19\d{2}|20\d{2})\b", "", orig_title or clean_name).strip()
               if search_q and (not tmdb_id or not poster or not fanart or orig_lang == "other"):
                   try:
@@ -223,38 +226,77 @@ jobs:
                       res = get_json(f"https://api.themoviedb.org/3/search/movie?api_key={TMDB_KEY}&query={urllib.parse.quote(search_q)}{yr_q}").get("results") or []
                       if res:
                           hit = res[0]
-                          if not tmdb_id:
-                              tmdb_id = int(hit.get("id") or 0)
+                          if not tmdb_id and hit.get("id"):
+                              tmdb_id = int(hit["id"])
+                              was_enriched = True
                           if hit.get("original_language") and orig_lang == "other":
-                              orig_lang = norm_lang(hit.get("original_language"))
+                              orig_lang = norm_lang(hit["original_language"])
+                              was_enriched = True
                           if not poster and hit.get("poster_path"):
                               poster = "https://image.tmdb.org/t/p/original" + hit["poster_path"]
+                              was_enriched = True
                           if not fanart and hit.get("backdrop_path"):
                               fanart = "https://image.tmdb.org/t/p/original" + hit["backdrop_path"]
+                              was_enriched = True
                           if not plot and hit.get("overview"):
                               plot = hit["overview"]
+                              was_enriched = True
                   except Exception:
                       pass
 
-              # Enrich missing IMDb ID
+              # 2. TMDb External IDs for missing IMDb ID
               if tmdb_id and not imdb_id:
                   try:
                       ext = get_json(f"https://api.themoviedb.org/3/movie/{tmdb_id}/external_ids?api_key={TMDB_KEY}")
                       if ext.get("imdb_id"):
                           imdb_id = str(ext["imdb_id"])
+                          was_enriched = True
                   except Exception:
                       pass
 
-              # Enrich missing Fanart clearlogo
-              if tmdb_id and not clearlogo:
+              # 3. OMDb Fallback for missing imdb_id, rating, or plot
+              if (imdb_id or search_q) and (not imdb_id or not rating or not plot):
                   try:
-                      fa = get_json(f"https://webservice.fanart.tv/v3/movies/{tmdb_id}?api_key={FANART_KEY}")
-                      if fa.get("hdmovielogo"):
-                          clearlogo = fa["hdmovielogo"][0]["url"].replace("http://", "https://")
+                      if imdb_id:
+                          omdb_url = f"https://www.omdbapi.com/?apikey={OMDB_KEY}&i={urllib.parse.quote(imdb_id)}"
+                      else:
+                          yr_q = f"&y={year}" if year else ""
+                          omdb_url = f"https://www.omdbapi.com/?apikey={OMDB_KEY}&t={urllib.parse.quote(search_q)}{yr_q}"
+                      od = get_json(omdb_url)
+                      if od.get("Response") == "True":
+                          if not imdb_id and od.get("imdbID"):
+                              imdb_id = str(od["imdbID"])
+                              was_enriched = True
+                          if not rating and od.get("imdbRating") not in (None, "N/A"):
+                              rating = float(od["imdbRating"])
+                              was_enriched = True
+                          if not plot and od.get("Plot") not in (None, "N/A"):
+                              plot = od["Plot"]
+                              was_enriched = True
                   except Exception:
                       pass
 
-              # Clean & sort versions ascending by GB size
+              # 4. Fanart.tv for clearlogo / extra poster & fanart
+              fa_lookup = tmdb_id or imdb_id
+              if fa_lookup and (not clearlogo or not poster or not fanart):
+                  try:
+                      fa = get_json(f"https://webservice.fanart.tv/v3/movies/{fa_lookup}?api_key={FANART_KEY}")
+                      if not clearlogo and fa.get("hdmovielogo"):
+                          clearlogo = fa["hdmovielogo"][0]["url"].replace("http://", "https://")
+                          was_enriched = True
+                      if not poster and fa.get("movieposter"):
+                          poster = fa["movieposter"][0]["url"].replace("http://", "https://")
+                          was_enriched = True
+                      if not fanart and fa.get("moviebackground"):
+                          fanart = fa["moviebackground"][0]["url"].replace("http://", "https://")
+                          was_enriched = True
+                  except Exception:
+                      pass
+
+              if was_enriched:
+                  enriched_count += 1
+
+              # 5. Clean & sort versions ascending by GB size
               raw_vs = m.get("versions") or m.get("variants") or []
               clean_vs = []
               for v in sorted(raw_vs, key=lambda x: size_gb(x.get("size"))):
@@ -316,8 +358,12 @@ jobs:
                   "poster": poster,
                   "fanart": fanart,
                   "clearlogo": clearlogo,
-                  "versions": clean_vs
+                  "versions": clean_vs,
+                  "variants": clean_vs
               }
+              if rating:
+                  clean_movie["rating"] = rating
+
               buckets[orig_lang].append(clean_movie)
 
               index_rows.append({
@@ -336,10 +382,25 @@ jobs:
           with open("data/movies_index.json", "w", encoding="utf-8") as f:
               json.dump(index_rows, f, indent=2, ensure_ascii=False)
 
+          summary_lines = [
+              "### MoinuFlix Split & Enrichment Summary",
+              f"- **Total Movies Indexed:** {len(index_rows)}",
+              f"- **Movies Enriched (TMDb/OMDb/Fanart):** {enriched_count}",
+              "",
+              "| Language Shard | File Path | Movies Count |",
+              "| :--- | :--- | :---: |"
+          ]
+
           for code, path in LANG_FILES.items():
               with open(path, "w", encoding="utf-8") as f:
                   json.dump(buckets[code], f, indent=2, ensure_ascii=False)
               print(f"Wrote {path}: {len(buckets[code])} movies")
+              summary_lines.append(f"| `{code}` | `{path}` | {len(buckets[code])} |")
+
+          step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if step_summary:
+              with open(step_summary, "a", encoding="utf-8") as sf:
+                  sf.write("\n".join(summary_lines) + "\n")
           PY
 
       - name: Commit split movies JSONs & index
