@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090d">
+<title>MoinuFlix — Movies Studio v5 (Synced Split Catalog)</title>
+<style>
+:root{--bg:#08090d;--panel:#11131b;--panel2:#191c27;--line:#292d3a;--text:#f5f5f7;--muted:#a3a6b2;--pink:#e83d9b;--gold:#f2bd57;--cyan:#6dd6ed;--green:#54d49b;--danger:#ff6b78}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:30;background:#090a0fee;backdrop-filter:blur(16px);border-bottom:1px solid #ffffff12;padding:12px clamp(12px,3vw,34px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:19px;font-weight:900;letter-spacing:-.5px}.brand span{color:var(--pink)}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,select,textarea{min-width:0;background:#151722;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--pink);box-shadow:0 0 0 3px #e83d9b1c}
+button,.btn{border:1px solid var(--line);background:#171a24;color:var(--text);border-radius:10px;padding:10px 13px;font-weight:700}
+button:hover,.btn:hover{border-color:#e83d9b88;background:#202330}
+.primary{background:var(--pink);border-color:var(--pink);color:white}.primary:hover{background:#ce2e86}
+.green-btn{background:#54d49b1e;border-color:#54d49b66;color:#7ef0be}
+.hero{min-height:340px;position:relative;display:flex;align-items:flex-end;padding:clamp(22px,5vw,54px);background:linear-gradient(90deg,#08090df5 0%,#08090dca 45%,#08090d22 100%),linear-gradient(0deg,#08090d 0%,transparent 55%),#151722;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:var(--hero-img);background-position:center 28%;background-size:cover;opacity:.5;z-index:0}
+.hero-content{position:relative;z-index:1;max-width:760px}.eyebrow{color:var(--pink);font-weight:900;text-transform:uppercase;letter-spacing:2px;font-size:11px}
+.hero h1{font-size:clamp(28px,5vw,52px);line-height:1.04;margin:10px 0 12px;letter-spacing:-1.5px;text-shadow:0 3px 22px #000}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#e5e5e8;font-size:13px;font-weight:700}.meta span{background:#ffffff16;border:1px solid #ffffff20;border-radius:6px;padding:5px 8px}
+.hero p{max-width:640px;color:#d2d2d7;line-height:1.55;font-size:14px;margin:14px 0}
+main{max-width:1600px;margin:auto;padding:20px clamp(12px,3vw,34px) 70px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}.toolbar #searchBox{flex:1;min-width:180px}.status{font-size:12px;color:var(--muted);margin-left:auto}
+.section-title{font-size:19px;font-weight:850;margin:18px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.section-left{display:flex;align-items:center;gap:10px}.section-left:before{content:"";width:4px;height:20px;background:var(--pink);border-radius:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:15px}
+.card{min-width:0;border:1px solid #ffffff12;background:#11131b;border-radius:13px;overflow:hidden;cursor:pointer;transition:.18s transform,.18s border-color}
+.card:hover{transform:translateY(-3px);border-color:#e83d9b99}
+.poster{height:265px;position:relative;background:linear-gradient(140deg,#252938,#11131b);overflow:hidden}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}.poster-fallback{height:100%;display:grid;place-items:center;color:#777;font-weight:900;font-size:36px}
+.year-tag,.count-tag{position:absolute;top:9px;background:#08090ddc;border:1px solid #ffffff25;border-radius:6px;padding:5px 7px;font-size:11px;font-weight:800}.year-tag{left:9px}.count-tag{right:9px;color:var(--cyan)}
+.card-info{padding:12px}.card-title{font-size:14px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card-sub{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.45;min-height:32px}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;align-items:center}.badge{font-size:10px;font-weight:800;padding:4px 7px;border-radius:5px;background:#e83d9b1c;border:1px solid #e83d9b4a;color:#ff9bcf}.badge.blue{background:#6dd6ed18;border-color:#6dd6ed44;color:#8ee5f5}.badge.gold{background:#f2bd5718;border-color:#f2bd5744;color:#f7d18a}.badge.green{background:#54d49b18;border-color:#54d49b44;color:#7ef0be}
+.ott-pill{display:inline-flex;align-items:center;gap:5px;background:#121520;border:1px solid #ffffff20;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:800;color:#e5e7eb}
+.ott-pill img{width:14px;height:14px;object-fit:contain;border-radius:3px;background:#fff;padding:1px}
+.pager{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:26px;padding:14px;background:#11131b;border:1px solid #ffffff12;border-radius:14px}
+.pager-info{font-size:13px;font-weight:800;color:var(--gold);padding:0 10px}
+.empty{padding:45px 15px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.backdrop{position:fixed;inset:0;z-index:60;background:#000d;display:none;align-items:center;justify-content:center;padding:14px}.backdrop.open{display:flex}
+.modal{width:min(840px,100%);max-height:92dvh;overflow:auto;background:#10121a;border:1px solid #ffffff20;border-radius:16px;box-shadow:0 20px 80px #000b}
+.modal-head{position:sticky;top:0;z-index:2;background:#10121af2;backdrop-filter:blur(10px);padding:15px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modal-head h2{font-size:18px;margin:0}.modal-body{padding:18px;display:grid;gap:14px}
+.detail-hero{display:grid;grid-template-columns:145px 1fr;gap:18px}.detail-hero img{width:100%;border-radius:10px;max-height:220px;object-fit:cover}.detail-title{font-size:24px;font-weight:900;margin:0 0 8px}.overview{font-size:13px;line-height:1.6;color:#c6c8d0}
+.version{background:#171a24;border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.version-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}.version-name{font-weight:850;color:var(--cyan);font-size:15px}.version-meta{color:var(--muted);font-size:12px;line-height:1.6}
+.audio-box{background:#11131b;border:1px solid #ffffff12;border-radius:9px;padding:9px 11px;font-size:12px;line-height:1.6}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-size:11px;color:var(--muted);font-weight:800;margin:0 0 6px}.field input,.field select,.field textarea{width:100%}.field.full{grid-column:1/-1}.help{font-size:11px;color:var(--muted);line-height:1.5}
+.toast{position:fixed;z-index:100;bottom:18px;left:50%;transform:translateX(-50%);background:#f2bd57;color:#151515;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:850;display:none;max-width:calc(100% - 24px);box-shadow:0 8px 30px #0008}
+.progress{height:8px;border-radius:20px;background:#252938;overflow:hidden}.progress>i{display:block;height:100%;width:0;background:var(--pink);transition:width .25s}
+@media(max-width:700px){.topbar{align-items:flex-start}.brand{width:100%}.actions{width:100%}.actions button{flex:1}.hero{min-height:310px;padding:24px 16px}.hero h1{font-size:32px}.toolbar{display:grid;grid-template-columns:1fr 1fr}.toolbar #searchBox{grid-column:1/-1}.status{grid-column:1/-1;margin:0}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.poster{height:clamp(170px,58vw,250px)}.card-info{padding:9px}.card-title{font-size:12px}.card-sub{font-size:10px}.detail-hero{grid-template-columns:90px 1fr;gap:12px}.detail-title{font-size:19px}.modal-body{padding:13px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">🎬 MOINU<span>FLIX</span> <small style="font-size:10px;color:#9da0ad">SYNCED STUDIO v5</small></div>
+  <div class="actions">
+    <button onclick="openSettings()">⚙ GitHub Settings</button>
+    <button class="green-btn" onclick="sortAndCleanAll()">🧹 Sort GB &amp; Sync Index</button>
+    <button onclick="pushEnrichedJson()">💾 Push Split JSONs</button>
+    <button onclick="triggerWorkflow()">⚡ Trigger Workflow</button>
+    <button class="primary" onclick="openAddModal()">＋ Add Movie</button>
+    <button onclick="loadCatalog(true)" aria-label="Refresh">↻</button>
+  </div>
+</header>
+
+<section class="hero" id="hero">
+ <div class="hero-content">
+  <div class="eyebrow">MoinuFlix Synced Catalog • mv-0001 Schema • 22 OTT Logos • 10 Per Page</div>
+  <h1 id="heroTitle">Your Movie Library</h1>
+  <div class="meta" id="heroMeta"><span>Loading movies_index.json</span></div>
+  <p id="heroPlot">Synced with movies_index.json, 22 ott_logos.json, and per-language shards.</p>
+ </div>
+</section>
+
+<main>
+ <div class="toolbar">
+  <input id="searchBox" type="search" placeholder="Search clean name, release name, year, IMDb/TMDb..." oninput="resetPageAndRender()">
+  <select id="langBox" onchange="onLanguageChange()">
+    <option value="ALL">All Languages (movies_index.json)</option>
+    <option value="ta">Tamil (movies_ta.json)</option>
+    <option value="hi">Hindi (movies_hi.json)</option>
+    <option value="te">Telugu (movies_te.json)</option>
+    <option value="ml">Malayalam (movies_ml.json)</option>
+    <option value="kn">Kannada (movies_kn.json)</option>
+    <option value="en">English (movies_en.json)</option>
+    <option value="ja">Japanese (movies_ja.json)</option>
+    <option value="ko">Korean (movies_ko.json)</option>
+    <option value="other">Other (movies_other.json)</option>
+  </select>
+  <select id="qualBox" onchange="resetPageAndRender()"><option value="ALL">All Qualities</option><option value="4K">4K UHD / 2160p</option><option value="1080p">1080p</option><option value="720p">720p</option></select>
+  <select id="ottFilterBox" onchange="resetPageAndRender()"><option value="ALL">All 22 OTT Sources</option></select>
+  <div class="status" id="statusLine">Loading data/movies_index.json…</div>
+ </div>
+
+ <div id="workflowBox" style="display:none;background:#151722;border:1px solid var(--line);padding:13px;border-radius:12px;margin-bottom:18px">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;font-weight:700">
+    <span id="workflowText" style="color:var(--gold)">Workflow status</span>
+    <span id="workflowCount" style="color:var(--cyan)">Total: 0 | Done: 0</span>
+  </div>
+  <div class="progress"><i id="workflowProgress"></i></div>
+ </div>
+
+ <div class="section-title">
+   <div class="section-left" id="sectionHeading">All Movies (Index)</div>
+   <div style="font-size:12px;color:var(--muted)" id="pageSummary">Page 1</div>
+ </div>
+ <div class="grid" id="grid"></div>
+
+ <div class="pager" id="pagerBar">
+   <button id="prevBtn" onclick="changePage(-1)">◀ Prev 10</button>
+   <span class="pager-info" id="pageIndicator">Page 1 of 1</span>
+   <button id="nextBtn" onclick="changePage(1)">Next 10 ▶</button>
+ </div>
+</main>
+
+<!-- Movie Detail Pop-up Modal -->
+<div class="backdrop" id="detailModal" onclick="if(event.target===this)closeModal('detailModal')">
+ <div class="modal">
+   <div class="modal-head"><h2 id="dTitle">Movie details</h2><button onclick="closeModal('detailModal')">✕</button></div>
+   <div class="modal-body" id="dBody"></div>
+ </div>
+</div>
+
+<!-- Add Movie / Version Modal -->
+<div class="backdrop" id="addModal" onclick="if(event.target===this)closeModal('addModal')">
+ <div class="modal"><div class="modal-head"><h2>Add Movie / Version (Schema v5)</h2><button onclick="closeModal('addModal')">✕</button></div>
+  <div class="modal-body">
+   <div class="form-grid">
+    <div class="field full"><label>Release / Filename (Auto-parses Quality, Codec, Size, Languages, Audio &amp; 22 OTT Tag)</label><input id="addFilename" placeholder="Vikram Hitlist (2022) DSNP.WEB-DL.1080p.HEVC.[Tam+Hin+Tel.ATMOS].5.95GB.mkv" oninput="autoParse()"></div>
+    <div class="field"><label>Original Title (clean_name, e.g. Vikram)</label><input id="addCleanName" placeholder="Vikram"></div>
+    <div class="field"><label>Release / Regional Name (release_name, e.g. Vikram Hitlist)</label><input id="addReleaseName" placeholder="Vikram Hitlist"></div>
+    <div class="field"><label>Release Year</label><input id="addYear" type="number" min="1888" max="2100" placeholder="2022"></div>
+    <div class="field"><label>Original Language (Determines JSON Shard)</label><select id="addOrigLang"><option value="ta">Tamil (movies_ta.json)</option><option value="hi">Hindi (movies_hi.json)</option><option value="te">Telugu (movies_te.json)</option><option value="ml">Malayalam (movies_ml.json)</option><option value="kn">Kannada (movies_kn.json)</option><option value="en">English (movies_en.json)</option><option value="ja">Japanese (movies_ja.json)</option><option value="ko">Korean (movies_ko.json)</option><option value="other">Other (movies_other.json)</option></select></div>
+    <div class="field"><label>TMDb ID</label><input id="addTmdbId" type="number" placeholder="743563"></div>
+    <div class="field"><label>IMDb ID</label><input id="addImdbId" placeholder="tt9179430"></div>
+    <div class="field"><label>Version Slot</label><select id="addSlot"><option value="mobile_720p">Mobile (720p)</option><option value="firestick_1080p" selected>FireStick (1080p)</option><option value="max_1080p">1080p Max</option><option value="pc_tv_4k">PC / TV (4K UHD)</option></select></div>
+    <div class="field"><label>Quality</label><select id="addQual"><option value="720p">720p</option><option value="1080p" selected>1080p</option><option value="2160p">2160p (4K UHD)</option><option value="480p">480p</option></select></div>
+    <div class="field"><label>Video Codec / HDR</label><input id="addCodec" value="HEVC" placeholder="AVC / HEVC / DV HEVC"></div>
+    <div class="field"><label>File Size (e.g. 2.7 GB)</label><input id="addSize" placeholder="2.7 GB"></div>
+    <div class="field"><label>Available Audio Languages (comma separated)</label><input id="addLang" placeholder="Tamil, Hindi, Telugu"></div>
+    <div class="field"><label>Source OTT (22 OTTs)</label><select id="addOtt"></select></div>
+    <div class="field"><label>Audio Codec</label><select id="addAudioCodec"><option value="">Not specified</option><option value="E-AC-3">Dolby Digital Plus (E-AC-3)</option><option value="AC-3">Dolby Digital (AC-3)</option><option value="TrueHD">Dolby TrueHD</option><option value="DTS-HD MA">DTS-HD MA</option><option value="DTS">DTS</option><option value="AAC">AAC</option><option value="FLAC">FLAC</option></select></div>
+    <div class="field"><label>Audio Channels</label><select id="addChannels"><option value="">Not specified</option><option value="2.0">2.0</option><option value="2.1">2.1</option><option value="5.1">5.1</option><option value="7.1">7.1</option></select></div>
+    <div class="field"><label>Audio Format</label><select id="addAudioFormat"><option value="">Standard</option><option value="Atmos">Atmos</option><option value="DTS:X">DTS:X</option></select></div>
+    <div class="field"><label>Audio Bitrate (kbps)</label><select id="addBitrate"><option value="">Not specified</option><option value="192">192</option><option value="256">256</option><option value="320">320</option><option value="384">384</option><option value="448">448</option><option value="512">512</option><option value="640">640</option><option value="768">768</option><option value="1000">1000</option><option value="1536">1536</option></select></div>
+    <div class="field full"><label>GDFlix Stream File ID (Hidden in Details UI, Used by Kodi)</label><input id="addFileId" placeholder="79Y5nuVZ7H"></div>
+   </div>
+   <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap"><button onclick="closeModal('addModal')">Cancel</button><button class="primary" onclick="saveMovieToGitHub()">Save to Shard &amp; Index</button></div>
+  </div>
+ </div>
+</div>
+
+<!-- GitHub Settings Modal -->
+<div class="backdrop" id="settingsModal" onclick="if(event.target===this)closeModal('settingsModal')">
+ <div class="modal" style="max-width:540px"><div class="modal-head"><h2>GitHub Settings</h2><button onclick="closeModal('settingsModal')">✕</button></div>
+  <div class="modal-body">
+   <div class="field"><label>Repository (owner/repo)</label><input id="cfgRepo" value="Moinuflix/My-Movies"></div>
+   <div class="field"><label>GitHub Personal Access Token</label><input id="cfgGh" type="password" autocomplete="off" placeholder="ghp_…"></div>
+   <div class="field"><label>Workflow file</label><input id="cfgWf" value="movies_sync.yml"></div>
+   <button class="primary" onclick="saveCfg()">Save Settings</button>
+  </div>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const RAW_BASE = "https://raw.githubusercontent.com/Moinuflix/My-Movies/main/data";
+const LANG_SHARDS = {
+  ta: {label: "Tamil", file: "movies_ta.json"},
+  hi: {label: "Hindi", file: "movies_hi.json"},
+  te: {label: "Telugu", file: "movies_te.json"},
+  ml: {label: "Malayalam", file: "movies_ml.json"},
+  kn: {label: "Kannada", file: "movies_kn.json"},
+  en: {label: "English", file: "movies_en.json"},
+  ja: {label: "Japanese", file: "movies_ja.json"},
+  ko: {label: "Korean", file: "movies_ko.json"},
+  other: {label: "Other", file: "movies_other.json"}
+};
+const OTT_22 = [
+  "Netflix","Prime Video","JioHotstar","SonyLIV","ZEE5",
+  "Sun NXT","Aha","Hoichoi","ETV Win","ManoramaMAX",
+  "Amazon MX Player","Apple TV+","Lionsgate Play","MUBI","Crunchyroll",
+  "Discovery+","Chaupal","ShemarooMe","FanCode","Stage",
+  "Simply South","YouTube Movies"
+];
+const OTT_PATTERNS = [
+  [/\[NF\]|\bNetflix\b/i, "Netflix"],
+  [/\[AMZN\]|\bPrime\s*Video\b|\bAmazon\b/i, "Prime Video"],
+  [/\[DSNP\]|\[JHS\]|\bJioHotstar\b|\bHotstar\b/i, "JioHotstar"],
+  [/\[SLIV\]|\bSonyLIV\b/i, "SonyLIV"],
+  [/\[ZEE5\]|\bZEE5\b/i, "ZEE5"],
+  [/\[SNXT\]|\bSun\s*NXT\b|\bSunNXT\b/i, "Sun NXT"],
+  [/\[AHA\]|\bAha\b/i, "Aha"],
+  [/\[HOI\]|\bHoichoi\b/i, "Hoichoi"],
+  [/\[ETV\]|\bETV\s*Win\b/i, "ETV Win"],
+  [/\[MMAX\]|\bManoramaMAX\b/i, "ManoramaMAX"],
+  [/\[MXP\]|\bMX\s*Player\b|\bAmazon\s*MX\b/i, "Amazon MX Player"],
+  [/\[ATVP\]|\bApple\s*TV\+?\b/i, "Apple TV+"],
+  [/\[LGP\]|\bLionsgate\b/i, "Lionsgate Play"],
+  [/\[MUBI\]|\bMUBI\b/i, "MUBI"],
+  [/\[CR\]|\bCrunchyroll\b/i, "Crunchyroll"],
+  [/\[DSCP\]|\bDiscovery\+?\b/i, "Discovery+"],
+  [/\[CHPL\]|\bChaupal\b/i, "Chaupal"],
+  [/\[SHMR\]|\bShemaroo\b/i, "ShemarooMe"],
+  [/\[FC\]|\bFanCode\b/i, "FanCode"],
+  [/\[STG\]|\bStage\b/i, "Stage"],
+  [/\[SS\]|\bSimply\s*South\b/i, "Simply South"],
+  [/\[YT\]|\bYouTube\b/i, "YouTube Movies"]
+];
+const PAGE_SIZE = 10;
+
+let OTT_LOGOS = {};
+let INDEX_LIST = [];
+let SHARD_CACHE = {};
+let ACTIVE_LIST = [];
+let DIRTY_SHARDS = new Set();
+let INDEX_DIRTY = false;
+let WORKFLOW_TIMER = null;
+let CURRENT_PAGE = 1;
+
+const $ = id => document.getElementById(id);
+const token = () => sessionStorage.getItem("MF_GH") || "";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeImage = s => {
+  if (!s) return "";
+  const fixed = String(s).trim().replace(/^http:\/\//i, "https://");
+  try { const u = new URL(fixed); return u.protocol === "https:" ? u.href : ""; } catch { return ""; }
+};
+const varsOf = m => Array.isArray(m.versions) ? m.versions : [];
+const titleOf = m => m.clean_name || m.release_name || m.title || "Untitled";
+
+function normLangCode(raw) {
+  const s = String(raw || "").trim().toLowerCase();
+  const map = {tamil:"ta",ta:"ta",hindi:"hi",hi:"hi",telugu:"te",te:"te",malayalam:"ml",ml:"ml",kannada:"kn",kn:"kn",english:"en",en:"en",japanese:"ja",ja:"ja",korean:"ko",ko:"ko"};
+  return LANG_SHARDS[map[s] || s] ? (map[s] || s) : "other";
+}
+function shardFileForLang(code) { return (LANG_SHARDS[normLangCode(code)] || LANG_SHARDS.other).file; }
+function toast(s) { $("toast").textContent = s; $("toast").style.display = "block"; clearTimeout(window.__toast); window.__toast = setTimeout(() => $("toast").style.display = "none", 3200); }
+function closeModal(id) { $(id).classList.remove("open"); }
+
+function openSettings() {
+  $("cfgRepo").value = localStorage.getItem("MF_REPO") || "Moinuflix/My-Movies";
+  $("cfgWf").value = localStorage.getItem("MF_WF") || "movies_sync.yml";
+  $("cfgGh").value = token();
+  $("settingsModal").classList.add("open");
+}
+function saveCfg() {
+  const repo = $("cfgRepo").value.trim(), wf = $("cfgWf").value.trim(), gh = $("cfgGh").value.trim();
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return toast("Repository must be owner/repo");
+  if (!/^[\w.-]+\.ya?ml$/i.test(wf)) return toast("Enter valid workflow YAML filename");
+  localStorage.setItem("MF_REPO", repo);
+  localStorage.setItem("MF_WF", wf);
+  if (gh) sessionStorage.setItem("MF_GH", gh); else sessionStorage.removeItem("MF_GH");
+  closeModal("settingsModal");
+  toast("GitHub settings saved");
+}
+
+function parseSizeGb(sizeStr) {
+  const raw = String(sizeStr || "").replace(",", ".").trim();
+  const m = raw.match(/(\d+(?:\.\d+)?)\s*(TB|GB|MB|KB)?/i);
+  if (!m) return Number.MAX_SAFE_INTEGER;
+  const val = parseFloat(m[1]);
+  const u = (m[2] || "GB").toUpperCase();
+  if (u === "TB") return val * 1024;
+  if (u === "MB") return val / 1024;
+  if (u === "KB") return val / (1024 * 1024);
+  return val;
+}
+function roundedGbBadge(size) {
+  const gb = parseSizeGb(size);
+  if (!Number.isFinite(gb) || gb === Number.MAX_SAFE_INTEGER) return "";
+  return gb < 1 ? `[${Math.round(gb * 1024)}MB]` : `[${Math.round(gb)}GB]`;
+}
+function sortVersionsBySize(m) {
+  if (Array.isArray(m.versions)) m.versions.sort((a, b) => parseSizeGb(a.size) - parseSizeGb(b.size));
+}
+function extractGdflixId(raw) {
+  const s = String(raw || "").trim();
+  const m = s.match(/(?:file\/|id=)([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : s;
+}
+
+function parseMetadataFromText(text) {
+  const s = String(text || "");
+  const out = {langs: [], audio: [], ottSuggest: ""};
+  for (const [rx, label] of [
+    [/\b(tamil|tam)\b/i, "Tamil"], [/\b(hindi|hin)\b/i, "Hindi"],
+    [/\b(telugu|tel)\b/i, "Telugu"], [/\b(malayalam|mal)\b/i, "Malayalam"],
+    [/\b(kannada|kan)\b/i, "Kannada"], [/\b(english|eng)\b/i, "English"],
+    [/\b(japanese|jap)\b/i, "Japanese"], [/\b(korean|kor)\b/i, "Korean"]
+  ]) {
+    if (rx.test(s) && !out.langs.includes(label)) out.langs.push(label);
+  }
+  let codec = "";
+  if (/\b(ddp|e-?ac-?3|dolby\s*digital\s*plus)\b/i.test(s)) codec = "E-AC-3";
+  else if (/\btruehd\b/i.test(s)) codec = "TrueHD";
+  else if (/\bdts-?hd\s*ma\b/i.test(s)) codec = "DTS-HD MA";
+  else if (/\bdts\b/i.test(s)) codec = "DTS";
+  else if (/\b(dd|ac-?3)\b/i.test(s)) codec = "AC-3";
+  else if (/\baac\b/i.test(s)) codec = "AAC";
+  else if (/\bflac\b/i.test(s)) codec = "FLAC";
+
+  let channels = "";
+  for (const ch of ["7.1", "5.1", "2.1", "2.0"]) {
+    if (new RegExp(`\\b${ch.replace(".", "\\.")}\\b`).test(s)) { channels = ch; break; }
+  }
+  let format = "";
+  if (/\batmos\b/i.test(s)) format = "Atmos";
+  else if (/\bdts:?x\b/i.test(s)) format = "DTS:X";
+
+  let bitrate = null;
+  const bm = s.match(/\b(\d{3,4})\s*kbps\b/i);
+  if (bm) bitrate = Number(bm[1]);
+
+  if (codec || channels || format || bitrate) {
+    const a = {};
+    if (codec) a.codec = codec;
+    if (channels) a.channels = channels;
+    if (format) a.format = format;
+    if (bitrate) a.bitrate_kbps = bitrate;
+    out.audio.push(a);
+  }
+  for (const [rx, ottName] of OTT_PATTERNS) {
+    if (rx.test(s)) { out.ottSuggest = ottName; break; }
+  }
+  return out;
+}
+
+function ottBadgeHtml(ottName) {
+  if (!ottName) return "";
+  const logo = safeImage(OTT_LOGOS[ottName] || "");
+  return `<span class="ott-pill">${logo ? `<img src="${esc(logo)}" alt="" onerror="this.style.display='none'">` : ""}${esc(ottName)}</span>`;
+}
+
+function computeSummaryFromMovie(m) {
+  const vs = varsOf(m);
+  const quals = Array.isArray(m.qualities) ? [...m.qualities] : [];
+  const auds = Array.isArray(m.audio_tags) ? [...m.audio_tags] : [];
+  const langs = Array.isArray(m.available_languages) ? [...m.available_languages] : [];
+  const otts = Array.isArray(m.otts) ? [...m.otts] : [];
+
+  for (const v of vs) {
+    const qTag = v.version || v.resolution || "";
+    if (qTag && !quals.includes(qTag)) quals.push(qTag);
+    for (const l of (v.available_languages || [])) if (!langs.includes(l)) langs.push(l);
+    for (const a of (v.audio || [])) {
+      for (const k of ["channels", "format", "codec"]) {
+        if (a[k] && !auds.includes(a[k])) auds.push(a[k]);
+      }
+    }
+    if (v.source_ott && !otts.includes(v.source_ott)) otts.push(v.source_ott);
+  }
+
+  const base = `${titleOf(m)}${m.year ? ` (${m.year})` : ""}`;
+  const parts = [base];
+  if (quals.length) parts.push(quals.slice(0, 4).join(" · "));
+  if (auds.length) parts.push(auds.join(" · "));
+
+  return {
+    qualities: quals.slice(0, 4),
+    audio_tags: auds,
+    available_languages: langs,
+    otts,
+    kodi_title: m.kodi_title || parts.join(" • ")
+  };
+}
+
+function toIndexEntry(m) {
+  const sum = computeSummaryFromMovie(m);
+  const row = {
+    id: m.id,
+    tmdb_id: Number(m.tmdb_id || 0),
+    imdb_id: String(m.imdb_id || ""),
+    clean_name: m.clean_name || titleOf(m),
+    release_name: m.release_name || m.clean_name || titleOf(m),
+    year: m.year || null,
+    orig_lang: normLangCode(m.orig_lang),
+    poster: m.poster || "",
+    fanart: m.fanart || "",
+    qualities: sum.qualities,
+    audio_tags: sum.audio_tags,
+    available_languages: sum.available_languages,
+    kodi_title: sum.kodi_title
+  };
+  if (m.clearlogo) row.clearlogo = m.clearlogo;
+  if (sum.otts.length) row.otts = sum.otts;
+  return row;
+}
+
+async function fetchJsonSafe(filename, force = false) {
+  const url = `${RAW_BASE}/${filename}${force ? "?t=" + Date.now() : ""}`;
+  const r = await fetch(url);
+  if (!r.ok) return null;
+  return await r.json();
+}
+
+async function fetchShard(code, force = false) {
+  const c = normLangCode(code);
+  if (!force && SHARD_CACHE[c]) return SHARD_CACHE[c];
+  const file = shardFileForLang(c);
+  const data = await fetchJsonSafe(file, force);
+  if (Array.isArray(data)) {
+    data.forEach(sortVersionsBySize);
+    SHARD_CACHE[c] = data;
+    return data;
+  }
+  SHARD_CACHE[c] = [];
+  return [];
+}
+
+async function loadCatalog(force = false) {
+  if ((DIRTY_SHARDS.size || INDEX_DIRTY) && !confirm("You have unsaved changes. Reload and discard?")) return;
+  $("statusLine").textContent = "Loading ott_logos.json & movies_index.json…";
+  try {
+    const [logos, idxData] = await Promise.all([
+      fetchJsonSafe("ott_logos.json", force),
+      fetchJsonSafe("movies_index.json", force)
+    ]);
+    if (logos && typeof logos === "object" && !Array.isArray(logos)) OTT_LOGOS = logos;
+    if (!Array.isArray(idxData)) throw Error("data/movies_index.json not found");
+    INDEX_LIST = idxData;
+    if (force) SHARD_CACHE = {};
+    DIRTY_SHARDS.clear();
+    INDEX_DIRTY = false;
+    await onLanguageChange(force);
+    toast(`Loaded ${INDEX_LIST.length} movies & ${Object.keys(OTT_LOGOS).length} OTT logos`);
+  } catch (e) {
+    $("statusLine").textContent = "Load failed: " + e.message;
+    toast(e.message);
+  }
+}
+
+async function onLanguageChange(force = false) {
+  CURRENT_PAGE = 1;
+  const lang = $("langBox").value;
+  if (lang === "ALL") {
+    ACTIVE_LIST = INDEX_LIST;
+    $("sectionHeading").textContent = "All Movies (movies_index.json)";
+  } else {
+    const info = LANG_SHARDS[lang] || LANG_SHARDS.other;
+    $("statusLine").textContent = `Loading data/${info.file}…`;
+    ACTIVE_LIST = await fetchShard(lang, force);
+    $("sectionHeading").textContent = `${info.label} Movies (${info.file})`;
+  }
+  render();
+}
+
+function resetPageAndRender() { CURRENT_PAGE = 1; render(); }
+function changePage(delta) { CURRENT_PAGE += delta; render(); window.scrollTo({top: 0, behavior: "smooth"}); }
+
+function render() {
+  const q = $("searchBox").value.trim().toLowerCase();
+  const qual = $("qualBox").value;
+  const ottF = $("ottFilterBox").value;
+
+  const filtered = ACTIVE_LIST.map((m, index) => ({m, index})).filter(({m}) => {
+    const sum = computeSummaryFromMovie(m);
+    if (qual !== "ALL") {
+      const target = qual === "4K" ? "2160" : qual.toUpperCase();
+      const qHay = [...sum.qualities, ...varsOf(m).map(v => `${v.version || ""} ${v.resolution || ""}`)].join(" ").toUpperCase();
+      if (!qHay.includes(target) && !(qual === "4K" && qHay.includes("4K"))) return false;
+    }
+    if (ottF !== "ALL") {
+      if (!sum.otts.includes(ottF)) return false;
+    }
+    const hay = [m.id, m.tmdb_id, m.imdb_id, m.clean_name, m.release_name, m.title, m.year, m.kodi_title, m.plot, ...sum.qualities, ...sum.audio_tags, ...sum.available_languages, ...sum.otts].join(" ").toLowerCase();
+    return !q || hay.includes(q);
+  });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (CURRENT_PAGE > totalPages) CURRENT_PAGE = totalPages;
+  if (CURRENT_PAGE < 1) CURRENT_PAGE = 1;
+
+  const startIdx = (CURRENT_PAGE - 1) * PAGE_SIZE;
+  const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+  const dirtyFlag = (DIRTY_SHARDS.size || INDEX_DIRTY) ? " • Unsaved changes" : "";
+
+  $("statusLine").textContent = `Showing ${filtered.length} / ${ACTIVE_LIST.length} movies${dirtyFlag}`;
+  $("pageSummary").textContent = `Showing ${filtered.length ? startIdx + 1 : 0}–${Math.min(startIdx + PAGE_SIZE, filtered.length)} of ${filtered.length}`;
+  $("pageIndicator").textContent = `Page ${CURRENT_PAGE} of ${totalPages}`;
+  $("prevBtn").disabled = CURRENT_PAGE <= 1;
+  $("nextBtn").disabled = CURRENT_PAGE >= totalPages;
+
+  $("grid").innerHTML = pageItems.length ? pageItems.map(({m, index}) => {
+    const img = safeImage(m.poster || m.fanart);
+    const sum = computeSummaryFromMovie(m);
+    const langCode = normLangCode(m.orig_lang);
+    const langLabel = (LANG_SHARDS[langCode] || LANG_SHARDS.other).label;
+    const subParts = [];
+    if (sum.qualities.length) subParts.push(sum.qualities.join(" · "));
+    if (sum.audio_tags.length) subParts.push(sum.audio_tags.join(" · "));
+    if (!subParts.length && sum.available_languages.length) subParts.push(sum.available_languages.join(", "));
+
+    return `<article class="card" onclick="openMovie(${index})">
+      <div class="poster">
+        ${img ? `<img src="${esc(img)}" loading="lazy" alt="" onerror="this.style.display='none'">` : `<div class="poster-fallback">${esc(titleOf(m).slice(0,2).toUpperCase())}</div>`}
+        <span class="year-tag">${esc(m.year || "MOVIE")}</span>
+        <span class="count-tag">${esc(langLabel.toUpperCase())}</span>
+      </div>
+      <div class="card-info">
+        <div class="card-title">${esc(titleOf(m))}${m.year ? ` (${esc(m.year)})` : ""}</div>
+        <div class="card-sub">${esc(subParts.join(" • ") || `${langLabel} • Click for details`)}</div>
+        <div class="badges">
+          <span class="badge">${esc(m.id || "mv-0001")}</span>
+          ${sum.qualities.slice(0, 3).map(qTag => `<span class="badge gold">${esc(qTag)}</span>`).join("")}
+          ${sum.otts.slice(0, 2).map(o => ottBadgeHtml(o)).join("")}
+        </div>
+      </div>
+    </article>`;
+  }).join("") : `<div class="empty" style="grid-column:1/-1">No movies match this filter.</div>`;
+
+  const featured = pageItems[0]?.m || ACTIVE_LIST[0];
+  if (featured) {
+    $("heroTitle").textContent = `${titleOf(featured)}${featured.year ? ` (${featured.year})` : ""}`;
+    $("heroMeta").innerHTML = `<span>${esc(featured.id || "mv-0001")}</span><span>${esc(featured.year || "Year")}</span>${featured.tmdb_id ? `<span>TMDb ${esc(featured.tmdb_id)}</span>` : ""}${featured.imdb_id ? `<span>${esc(featured.imdb_id)}</span>` : ""}`;
+    $("heroPlot").textContent = featured.plot || featured.kodi_title || "Click any movie card to inspect versions from its language JSON shard.";
+    const bg = safeImage(featured.fanart || featured.poster);
+    $("hero").style.setProperty("--hero-img", bg ? `url("${bg}")` : "none");
+  }
+}
+
+async function openMovie(index) {
+  const stub = ACTIVE_LIST[index];
+  if (!stub) return;
+  const code = normLangCode(stub.orig_lang);
+  let m = stub;
+
+  if (!Array.isArray(stub.versions) || !stub.versions.length) {
+    toast(`Loading ${shardFileForLang(code)}…`);
+    const shard = await fetchShard(code);
+    const full = shard.find(x => String(x.id) === String(stub.id) || (stub.tmdb_id && Number(x.tmdb_id) === Number(stub.tmdb_id)) || titleOf(x).toLowerCase() === titleOf(stub).toLowerCase());
+    if (full) m = full;
+  }
+
+  const vs = [...varsOf(m)].sort((a, b) => parseSizeGb(a.size) - parseSizeGb(b.size));
+  const sum = computeSummaryFromMovie(m);
+  $("dTitle").textContent = `${titleOf(m)}${m.year ? ` (${m.year})` : ""}`;
+  const img = safeImage(m.poster || m.fanart);
+
+  $("dBody").innerHTML = `
+    <div class="detail-hero">
+      ${img ? `<img src="${esc(img)}" alt="">` : `<div class="poster-fallback">🎬</div>`}
+      <div>
+        <h3 class="detail-title">${esc(titleOf(m))}${m.year ? ` (${esc(m.year)})` : ""}</h3>
+        ${m.release_name && m.release_name !== titleOf(m) ? `<div style="font-size:12px;color:var(--gold);margin-bottom:6px">Release Name: ${esc(m.release_name)}</div>` : ""}
+        <div class="meta">
+          <span>${esc(m.id || "mv-0001")}</span>
+          <span>${esc((LANG_SHARDS[code] || LANG_SHARDS.other).file)}</span>
+          ${m.tmdb_id ? `<span>TMDb: ${esc(m.tmdb_id)}</span>` : ""}
+          ${m.imdb_id ? `<span>IMDb: ${esc(m.imdb_id)}</span>` : ""}
+        </div>
+        <p class="overview">${esc(m.plot || m.kodi_title || "No overview available.")}</p>
+        <div class="badges">
+          ${sum.qualities.map(qTag => `<span class="badge gold">${esc(qTag)}</span>`).join("")}
+          ${sum.audio_tags.map(aTag => `<span class="badge blue">${esc(aTag)}</span>`).join("")}
+          ${sum.available_languages.map(l => `<span class="badge green">${esc(l)}</span>`).join("")}
+        </div>
+      </div>
+    </div>
+    <h3 style="margin:4px 0">Available Versions (${vs.length}) — Sorted Ascending by GB</h3>
+    ${vs.map((v, i) => {
+      const szBadge = roundedGbBadge(v.size);
+      const audArr = Array.isArray(v.audio) ? v.audio : [];
+      const audTxt = audArr.map(a => [a.codec, a.channels, a.format, a.bitrate_kbps ? `${a.bitrate_kbps} kbps` : ""].filter(Boolean).join(" · ")).join(" | ");
+      return `<section class="version">
+        <div class="version-top">
+          <div>
+            <div class="version-name">${i + 1}. ${esc(v.version || v.resolution || "1080p")} ${szBadge ? `<span class="badge gold">${esc(szBadge)}</span>` : ""}</div>
+            <div style="font-size:12px;color:#cbd5e1;margin-top:4px">${esc([v.resolution, v.codec, v.size].filter(Boolean).join(" • "))}</div>
+          </div>
+          ${v.source_ott ? ottBadgeHtml(v.source_ott) : ""}
+        </div>
+        ${audTxt ? `<div class="audio-box">Audio: <strong>${esc(audTxt)}</strong></div>` : ""}
+        ${Array.isArray(v.available_languages) && v.available_languages.length ? `<div class="badges">${v.available_languages.map(l => `<span class="badge blue">${esc(l)}</span>`).join("")}</div>` : ""}
+        <div class="version-meta">${v.display_name ? `File: ${esc(v.display_name)}` : ""}</div>
+      </section>`;
+    }).join("") || "<div class='empty'>No versions recorded in this shard.</div>"}`;
+  $("detailModal").classList.add("open");
+}
+
+function openAddModal() {
+  $("addOtt").innerHTML = `<option value="">Not specified</option>` + OTT_22.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
+  $("addModal").classList.add("open");
+}
+
+function autoParse() {
+  const s = $("addFilename").value;
+  const y = s.match(/\b(19\d{2}|20\d{2})\b/);
+  const q = s.match(/\b(2160p|1080p|720p|480p)\b/i);
+  const c = s.match(/\b(DV\s*HEVC|HDR\s*HEVC|HEVC|x265|x264|AVC)\b/i);
+  const z = s.match(/(\d+(?:\.\d+)?\s*(?:GB|MB))/i);
+  if (y) $("addYear").value = y[1];
+  if (q) {
+    $("addQual").value = q[1];
+    $("addSlot").value = q[1] === "2160p" ? "pc_tv_4k" : (q[1] === "720p" ? "mobile_720p" : "firestick_1080p");
+  }
+  if (c) $("addCodec").value = c[1].toUpperCase();
+  if (z) $("addSize").value = z[1];
+  if (!$("addReleaseName").value && y) {
+    const t = s.slice(0, y.index).replace(/[._()[\]-]/g, " ").trim();
+    $("addReleaseName").value = t;
+    if (!$("addCleanName").value) $("addCleanName").value = t;
+  }
+  const meta = parseMetadataFromText(s);
+  if (meta.langs.length && !$("addLang").value) $("addLang").value = meta.langs.join(", ");
+  if (meta.ottSuggest) $("addOtt").value = meta.ottSuggest;
+  if (meta.audio[0]) {
+    const a = meta.audio[0];
+    if (a.codec) $("addAudioCodec").value = a.codec;
+    if (a.channels) $("addChannels").value = a.channels;
+    if (a.format) $("addAudioFormat").value = a.format;
+    if (a.bitrate_kbps) $("addBitrate").value = String(a.bitrate_kbps);
+  }
+}
+
+function nextMovieId() {
+  let max = 0;
+  for (const m of INDEX_LIST) {
+    const n = String(m.id || "").match(/^mv-(\d+)$/i);
+    if (n) max = Math.max(max, Number(n[1]));
+  }
+  return `mv-${String(max + 1).padStart(4, "0")}`;
+}
+
+async function githubRequest(url, options = {}) {
+  const t = token();
+  if (!t) throw Error("Add GitHub token in Settings");
+  const r = await fetch(url, {
+    ...options,
+    headers: {Accept: "application/vnd.github+json", Authorization: `Bearer ${t}`, ...(options.headers || {})}
+  });
+  const body = r.status === 204 ? {} : await r.json().catch(() => ({}));
+  if (!r.ok) throw Error(body.message || `GitHub HTTP ${r.status}`);
+  return body;
+}
+
+async function putGitHubJson(relPath, dataObj, message) {
+  const repo = localStorage.getItem("MF_REPO") || "Moinuflix/My-Movies";
+  const url = `https://api.github.com/repos/${repo}/contents/${relPath}`;
+  let sha = null;
+  try { const meta = await githubRequest(url); sha = meta.sha || null; } catch (_) {}
+  const content = btoa(unescape(encodeURIComponent(JSON.stringify(dataObj, null, 2))));
+  const payload = {message, content};
+  if (sha) payload.sha = sha;
+  await githubRequest(url, {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
+}
+
+async function saveMovieToGitHub() {
+  const cleanName = $("addCleanName").value.trim() || $("addReleaseName").value.trim();
+  const releaseName = $("addReleaseName").value.trim() || cleanName;
+  const year = Number($("addYear").value) || null;
+  if (!cleanName) return toast("Movie name is required");
+  const fid = extractGdflixId($("addFileId").value.trim());
+  if (!fid) return toast("GDFlix File ID is required");
+
+  const origLang = normLangCode($("addOrigLang").value);
+  const tmdbId = Number($("addTmdbId").value) || 0;
+  const imdbId = $("addImdbId").value.trim();
+  const slot = $("addSlot").value;
+  const qual = $("addQual").value;
+  const codec = $("addCodec").value.trim() || "HEVC";
+  const size = $("addSize").value.trim();
+  const langArr = $("addLang").value.split(",").map(x => x.trim()).filter(Boolean);
+  const ott = $("addOtt").value;
+  const audioCodec = $("addAudioCodec").value;
+  const channels = $("addChannels").value;
+  const audioFormat = $("addAudioFormat").value;
+  const bitrate = Number($("addBitrate").value) || null;
+
+  const verTag = qual === "2160p" ? "4K UHD" : (slot === "max_1080p" ? "1080p Max" : qual);
+  const disp = `${cleanName}${year ? ` (${year})` : ""} [${qual}] [${codec}]${size ? ` [${size}]` : ""}.mkv`;
+
+  const v = {
+    source: "gdflix",
+    slot,
+    version: verTag,
+    resolution: qual,
+    codec,
+    size,
+    file_id: fid,
+    display_name: disp
+  };
+  if (ott) v.source_ott = ott;
+  if (langArr.length) v.available_languages = langArr;
+  if (audioCodec || channels || audioFormat || bitrate) {
+    const aObj = {};
+    if (audioCodec) aObj.codec = audioCodec;
+    if (channels) aObj.channels = channels;
+    if (audioFormat) aObj.format = audioFormat;
+    if (bitrate) aObj.bitrate_kbps = bitrate;
+    v.audio = [aObj];
+  }
+
+  const shard = await fetchShard(origLang);
+  let movie = shard.find(m => titleOf(m).toLowerCase() === cleanName.toLowerCase() && String(m.year || "") === String(year || ""));
+
+  if (movie) {
+    if (!Array.isArray(movie.versions)) movie.versions = [];
+    movie.versions.push(v);
+    if (tmdbId && !movie.tmdb_id) movie.tmdb_id = tmdbId;
+    if (imdbId && !movie.imdb_id) movie.imdb_id = imdbId;
+    sortVersionsBySize(movie);
+  } else {
+    movie = {
+      id: nextMovieId(),
+      tmdb_id: tmdbId,
+      imdb_id: imdbId,
+      clean_name: cleanName,
+      release_name: releaseName,
+      year,
+      orig_lang: origLang,
+      qualities: [],
+      audio_tags: [],
+      available_languages: [],
+      kodi_title: "",
+      plot: "",
+      poster: "",
+      fanart: "",
+      versions: [v]
+    };
+    shard.unshift(movie);
+  }
+
+  const sum = computeSummaryFromMovie(movie);
+  movie.qualities = sum.qualities;
+  movie.audio_tags = sum.audio_tags;
+  movie.available_languages = sum.available_languages;
+  movie.kodi_title = sum.kodi_title;
+
+  const idxEntry = toIndexEntry(movie);
+  const idxPos = INDEX_LIST.findIndex(x => String(x.id) === String(movie.id));
+  if (idxPos >= 0) INDEX_LIST[idxPos] = idxEntry; else INDEX_LIST.unshift(idxEntry);
+
+  try {
+    await putGitHubJson(`data/${shardFileForLang(origLang)}`, shard, `Add ${cleanName} to ${shardFileForLang(origLang)}`);
+    await putGitHubJson("data/movies_index.json", INDEX_LIST, `Update movies_index.json (${cleanName})`);
+    closeModal("addModal");
+    render();
+    toast(`Saved ${movie.id} to ${shardFileForLang(origLang)} & movies_index.json!`);
+  } catch (e) {
+    toast("Save failed: " + e.message);
+  }
+}
+
+async function sortAndCleanAll() {
+  const lang = $("langBox").value;
+  if (lang === "ALL") return toast("Select a language shard first (e.g. Tamil, Hindi)");
+  const shard = await fetchShard(lang);
+  for (const m of shard) {
+    sortVersionsBySize(m);
+    for (const v of varsOf(m)) {
+      delete v.id;
+      delete v.new_name;
+      delete v.source_verified;
+    }
+    const sum = computeSummaryFromMovie(m);
+    m.qualities = sum.qualities;
+    m.audio_tags = sum.audio_tags;
+    m.available_languages = sum.available_languages;
+    m.kodi_title = sum.kodi_title;
+    const p = INDEX_LIST.findIndex(x => String(x.id) === String(m.id));
+    if (p >= 0) INDEX_LIST[p] = toIndexEntry(m);
+  }
+  DIRTY_SHARDS.add(lang);
+  INDEX_DIRTY = true;
+  render();
+  toast(`Sorted GB & synced summary for ${shardFileForLang(lang)}! Click Push Split JSONs.`);
+}
+
+async function pushEnrichedJson() {
+  if (!DIRTY_SHARDS.size && !INDEX_DIRTY) return toast("No local changes to push");
+  try {
+    for (const code of DIRTY_SHARDS) {
+      const file = shardFileForLang(code);
+      await putGitHubJson(`data/${file}`, SHARD_CACHE[code] || [], `Update data/${file}`);
+    }
+    if (INDEX_DIRTY) {
+      await putGitHubJson("data/movies_index.json", INDEX_LIST, "Update data/movies_index.json");
+    }
+    DIRTY_SHARDS.clear();
+    INDEX_DIRTY = false;
+    render();
+    toast("Pushed updated split JSONs to GitHub!");
+  } catch (e) {
+    toast("Push failed: " + e.message);
+  }
+}
+
+async function triggerWorkflow() {
+  const repo = localStorage.getItem("MF_REPO") || "Moinuflix/My-Movies";
+  const wf = localStorage.getItem("MF_WF") || "movies_sync.yml";
+  $("workflowBox").style.display = "block";
+  $("workflowText").textContent = `Dispatching ${wf}…`;
+  $("workflowCount").textContent = `Index Total: ${INDEX_LIST.length}`;
+  $("workflowProgress").style.width = "15%";
+  try {
+    const base = `https://api.github.com/repos/${repo}`;
+    const before = await githubRequest(`${base}/actions/workflows/${encodeURIComponent(wf)}/runs?per_page=1`);
+    const previous = before.workflow_runs?.[0]?.id || null;
+    await githubRequest(`${base}/actions/workflows/${encodeURIComponent(wf)}/dispatches`, {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ref: "main"})
+    });
+    const start = Date.now();
+    let tries = 0;
+    if (WORKFLOW_TIMER) clearInterval(WORKFLOW_TIMER);
+    WORKFLOW_TIMER = setInterval(async () => {
+      tries++;
+      try {
+        const data = await githubRequest(`${base}/actions/workflows/${encodeURIComponent(wf)}/runs?per_page=10`);
+        const run = (data.workflow_runs || []).find(x => x.id !== previous && new Date(x.created_at).getTime() >= start - 5000);
+        if (run) {
+          $("workflowText").textContent = `Run #${run.run_number}: ${run.status}${run.conclusion ? " • " + run.conclusion : ""}`;
+          $("workflowProgress").style.width = run.status === "completed" ? "100%" : "55%";
+          if (run.status === "completed") {
+            clearInterval(WORKFLOW_TIMER);
+            WORKFLOW_TIMER = null;
+            toast(`Workflow ${run.conclusion || "completed"}`);
+            if (run.conclusion === "success") loadCatalog(true);
+          }
+        }
+      } catch (e) { $("workflowText").textContent = "Check error: " + e.message; }
+      if (tries >= 60 && WORKFLOW_TIMER) { clearInterval(WORKFLOW_TIMER); WORKFLOW_TIMER = null; }
+    }, 4000);
+    toast("Workflow triggered");
+  } catch (e) { $("workflowText").textContent = "Failed: " + e.message; toast(e.message); }
+}
+
+window.addEventListener("beforeunload", e => { if (DIRTY_SHARDS.size || INDEX_DIRTY) { e.preventDefault(); e.returnValue = ""; } });
+$("addOtt").innerHTML = `<option value="">Not specified</option>` + OTT_22.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
+$("ottFilterBox").innerHTML = `<option value="ALL">All 22 OTT Sources</option>` + OTT_22.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
+loadCatalog();
+</script>
+</body>
+</html>
