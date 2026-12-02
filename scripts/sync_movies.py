@@ -480,6 +480,20 @@ def main():
             idx_row["otts"] = otts_found
         index_rows.append(idx_row)
 
-    os.makedirs("data", exist_ok=True)
+        os.makedirs("data", exist_ok=True)
     with open("data/ott_logos.json", "w", encoding="utf-8") as f:
-       
+        json.dump(OTT_LOGOS, f, indent=2, ensure_ascii=False)
+
+    with open("data/movies_index.json", "w", encoding="utf-8") as f:
+        json.dump(index_rows, f, indent=2, ensure_ascii=False)
+
+    for code, path in LANG_FILES.items():
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(buckets[code], f, indent=2, ensure_ascii=False)
+        print(f"Wrote {path}: {len(buckets[code])} movies")
+
+    print(f"Total indexed: {len(index_rows)}, enriched: {enriched_count}, ott_logos: {len(OTT_LOGOS)}")
+
+
+if __name__ == "__main__":
+    main()
