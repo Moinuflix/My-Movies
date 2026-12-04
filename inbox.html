@@ -111,15 +111,6 @@
     }
     .btn-primary { background: #0284c7; color: #ffffff; }
     .btn-secondary { background: #334155; color: #f1f5f9; }
-    .btn-gdflix {
-      width: 100%;
-      margin-top: 10px;
-      background: #1e293b;
-      color: #93c5fd;
-      border: 1px solid #334155;
-      padding: 10px;
-      font-size: 13px;
-    }
     .status {
       margin-top: 14px;
       padding: 12px;
@@ -140,7 +131,6 @@
       color: #94a3b8;
       line-height: 1.5;
     }
-    a { color: #38bdf8; text-decoration: none; }
   </style>
 </head>
 <body>
@@ -148,7 +138,7 @@
     <span class="badge">KV-FREE • CLOUDFLARE D1</span>
     <h1>Moinu Cinema Mobile Login</h1>
     <p class="sub">
-      Bas Google se sign-in karein — ID Token automatically fill hoga aur session D1 (<b>moinu-db</b>) mein encrypt hokar save hoga.
+      Google se sign-in karein — ID Token auto-fill hoga aur D1 (<b>moinu-db</b>) mein session sync/renew hoga (purana active session auto-revoke).
     </p>
 
     <input type="hidden" id="idToken" value="" />
@@ -178,31 +168,27 @@
 
     <div class="step-box">
       <div class="step-title">
-        <span>Step 2: GDFlix Session Sync to D1</span>
+        <span>Step 2: D1 Session Sync (No API Key Needed)</span>
         <span class="pill">Auto-Revoke Old</span>
       </div>
 
-      <button class="btn-gdflix" type="button" onclick="openOfficialGdflix()">
-        Open Official GDFlix (new10.gdflix.io)
-      </button>
+      <label for="gdToken">Optional Token / Marker (Khali chhod sakte hain)</label>
+      <input id="gdToken" type="text" placeholder="Khali chhodein ya koi label/token daalein" autocomplete="off" />
 
-      <label for="gdToken">GDFlix Session / Token</label>
-      <input id="gdToken" type="text" placeholder="Official login ke baad session / token daalein" autocomplete="off" />
-
-      <label for="ttlDays">Validity (Days)</label>
-      <input id="ttlDays" type="number" value="7" min="1" max="30" />
+      <label for="ttlDays">Validity (Days — Jab tak expire na ho)</label>
+      <input id="ttlDays" type="number" value="14" min="1" max="30" />
 
       <div class="btn-row">
         <button id="btnCheck" class="btn-secondary" type="button" onclick="checkD1Session()" disabled>Check D1</button>
-        <button id="btnSave" class="btn-primary" type="button" onclick="saveToD1()" disabled>Save to D1</button>
+        <button id="btnSave" class="btn-primary" type="button" onclick="saveToD1()" disabled>Save / Renew D1</button>
       </div>
     </div>
 
     <div id="statusBox" class="status"></div>
 
     <div class="footer-note">
-      • Pehle <a href="https://new10.gdflix.io" target="_blank" rel="noopener noreferrer">new10.gdflix.io</a> par official login karein.<br />
-      • Naya session save hote hi purana active session D1 mein auto-revoke ho jaata hai.<br />
+      • GDFlix API disabled hone par bhi Google Login + Drive + D1 kaam karta hai.<br />
+      • Naya session save/renew karte hi purana active session D1 mein auto-revoke ho jaata hai.<br />
       • Kodi local mein permanent personal history/session save nahi karta.
     </div>
   </main>
@@ -255,10 +241,6 @@
       box.textContent = msg;
     }
 
-    function openOfficialGdflix() {
-      window.open("https://new10.gdflix.io", "_blank", "noopener,noreferrer");
-    }
-
     async function checkD1Session(silentAuto = false) {
       const idToken = document.getElementById("idToken").value.trim();
       if (!idToken) {
@@ -278,7 +260,7 @@
           if (data.valid) {
             showStatus("D1 Session Active Hai! Kodi playback ke liye ready.", true);
           } else {
-            showStatus("Google login ho gaya (Status: " + (data.status || "missing") + "). Ab Step 2 mein GDFlix session save karein.", true);
+            showStatus("Google login ho gaya (Status: " + (data.status || "missing") + "). Step 2 mein 'Save / Renew D1' dabayein.", true);
           }
         } else {
           showStatus(data.error || "D1 check failed", false);
@@ -290,11 +272,13 @@
 
     async function saveToD1() {
       const idToken = document.getElementById("idToken").value.trim();
-      const gdToken = document.getElementById("gdToken").value.trim();
-      const days = Math.max(1, Math.min(30, Number(document.getElementById("ttlDays").value || 7)));
+      const customVal = document.getElementById("gdToken").value.trim();
+      const days = Math.max(1, Math.min(30, Number(document.getElementById("ttlDays").value || 14)));
 
       if (!idToken) return showStatus("Pehle Step 1 mein Sign in with Google karein.", false);
-      if (!gdToken) return showStatus("GDFlix Session / Token daalein.", false);
+
+      // Agar GDFlix API disabled hai toh Google email marker save ho jaayega
+      const sessionPayload = customVal || "google-verified-session";
 
       try {
         const res = await fetch(WORKER_URL + "/session/save", {
@@ -305,7 +289,7 @@
             "User-Agent": "Kodi-MoinuTV-PrivatePlayer/2.3"
           },
           body: JSON.stringify({
-            token: gdToken,
+            token: sessionPayload,
             ttl_sec: days * 86400
           })
         });
@@ -313,9 +297,10 @@
         if (res.ok && data.ok) {
           document.getElementById("gdToken").value = "";
           showStatus(
-            "Success! Encrypted session D1 (moinu-db) mein save ho gaya.\nPurana active session auto-revoke kar diya gaya hai.",
+            "Success! Encrypted session D1 (moinu-db) mein " + days + " din ke liye save ho gaya.\nPurana active session auto-revoke kar diya gaya hai.",
             true
           );
+          await checkD1Session(true);
         } else {
           showStatus(data.error || "Session save failed", false);
         }
