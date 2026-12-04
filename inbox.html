@@ -75,42 +75,6 @@
       font-weight: 600;
       word-break: break-all;
     }
-    label {
-      display: block;
-      font-size: 13px;
-      color: #cbd5e1;
-      margin: 10px 0 6px;
-      font-weight: 600;
-    }
-    input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: #0b1120;
-      color: #f8fafc;
-      font-size: 14px;
-    }
-    input:focus {
-      outline: none;
-      border-color: #38bdf8;
-    }
-    .btn-row { display: flex; gap: 10px; margin-top: 14px; }
-    button {
-      flex: 1;
-      padding: 12px 14px;
-      border: none;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-    .btn-primary { background: #0284c7; color: #ffffff; }
-    .btn-secondary { background: #334155; color: #f1f5f9; }
     .status {
       margin-top: 14px;
       padding: 12px;
@@ -131,6 +95,8 @@
       color: #94a3b8;
       line-height: 1.5;
     }
+    /* Step 2 card hidden on UI; background auto-sync handles D1 save */
+    #step2Card { display: none; }
   </style>
 </head>
 <body>
@@ -138,14 +104,14 @@
     <span class="badge">KV-FREE • CLOUDFLARE D1</span>
     <h1>Moinu Cinema Mobile Login</h1>
     <p class="sub">
-      Google se sign-in karein — ID Token auto-fill hoga aur D1 (<b>moinu-db</b>) mein session sync/renew hoga (purana active session auto-revoke).
+      Bas Google se sign-in karein — D1 (<b>moinu-db</b>) mein session background mein automatically sync/renew ho jaayega.
     </p>
 
     <input type="hidden" id="idToken" value="" />
 
     <div class="step-box">
       <div class="step-title">
-        <span>Step 1: Google Account Login</span>
+        <span>Google Account Login</span>
         <span id="authBadge" class="pill">Waiting</span>
       </div>
       <div id="g_id_onload"
@@ -166,29 +132,15 @@
       <div id="googleUserInfo" class="user-info"></div>
     </div>
 
-    <div class="step-box">
-      <div class="step-title">
-        <span>Step 2: D1 Session Sync (No API Key Needed)</span>
-        <span class="pill">Auto-Revoke Old</span>
-      </div>
-
-      <label for="gdToken">Optional Token / Marker (Khali chhod sakte hain)</label>
-      <input id="gdToken" type="text" placeholder="Khali chhodein ya koi label/token daalein" autocomplete="off" />
-
-      <label for="ttlDays">Validity (Days — Jab tak expire na ho)</label>
-      <input id="ttlDays" type="number" value="14" min="1" max="30" />
-
-      <div class="btn-row">
-        <button id="btnCheck" class="btn-secondary" type="button" onclick="checkD1Session()" disabled>Check D1</button>
-        <button id="btnSave" class="btn-primary" type="button" onclick="saveToD1()" disabled>Save / Renew D1</button>
-      </div>
+    <div id="step2Card" class="step-box" aria-hidden="true">
+      <input id="gdToken" type="hidden" value="google-verified-session" />
+      <input id="ttlDays" type="hidden" value="14" />
     </div>
 
     <div id="statusBox" class="status"></div>
 
     <div class="footer-note">
-      • GDFlix API disabled hone par bhi Google Login + Drive + D1 kaam karta hai.<br />
-      • Naya session save/renew karte hi purana active session D1 mein auto-revoke ho jaata hai.<br />
+      • Sign-in hote hi D1 session background mein update hota hai (purana active session auto-revoke).<br />
       • Kodi local mein permanent personal history/session save nahi karta.
     </div>
   </main>
@@ -213,72 +165,15 @@
       }
     }
 
-    async function onGoogleCredential(response) {
-      const cred = (response && response.credential) ? response.credential.trim() : "";
-      if (!cred) return;
-
-      document.getElementById("idToken").value = cred;
-
-      const badge = document.getElementById("authBadge");
-      badge.textContent = "Verified";
-      badge.classList.add("ready");
-
-      const payload = decodeJwtPayload(cred);
-      const infoEl = document.getElementById("googleUserInfo");
-      infoEl.textContent = (payload && payload.email)
-        ? "Auto-logged in: " + payload.email
-        : "Google ID Token auto-filled!";
-
-      document.getElementById("btnCheck").disabled = false;
-      document.getElementById("btnSave").disabled = false;
-
-      await checkD1Session(true);
-    }
-
     function showStatus(msg, ok) {
       const box = document.getElementById("statusBox");
       box.className = "status " + (ok ? "ok" : "err");
       box.textContent = msg;
     }
 
-    async function checkD1Session(silentAuto = false) {
-      const idToken = document.getElementById("idToken").value.trim();
-      if (!idToken) {
-        if (!silentAuto) showStatus("Pehle Step 1 mein Sign in with Google karein.", false);
-        return;
-      }
-      try {
-        const res = await fetch(WORKER_URL + "/session/status", {
-          method: "GET",
-          headers: {
-            "Authorization": "Bearer " + idToken,
-            "User-Agent": "Kodi-MoinuTV-PrivatePlayer/2.3"
-          }
-        });
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          if (data.valid) {
-            showStatus("D1 Session Active Hai! Kodi playback ke liye ready.", true);
-          } else {
-            showStatus("Google login ho gaya (Status: " + (data.status || "missing") + "). Step 2 mein 'Save / Renew D1' dabayein.", true);
-          }
-        } else {
-          showStatus(data.error || "D1 check failed", false);
-        }
-      } catch (err) {
-        showStatus("Network error: " + err.message, false);
-      }
-    }
-
-    async function saveToD1() {
-      const idToken = document.getElementById("idToken").value.trim();
-      const customVal = document.getElementById("gdToken").value.trim();
+    async function autoSaveSessionToD1(idToken) {
+      const sessionPayload = (document.getElementById("gdToken").value || "google-verified-session").trim();
       const days = Math.max(1, Math.min(30, Number(document.getElementById("ttlDays").value || 14)));
-
-      if (!idToken) return showStatus("Pehle Step 1 mein Sign in with Google karein.", false);
-
-      // Agar GDFlix API disabled hai toh Google email marker save ho jaayega
-      const sessionPayload = customVal || "google-verified-session";
 
       try {
         const res = await fetch(WORKER_URL + "/session/save", {
@@ -295,18 +190,36 @@
         });
         const data = await res.json();
         if (res.ok && data.ok) {
-          document.getElementById("gdToken").value = "";
           showStatus(
-            "Success! Encrypted session D1 (moinu-db) mein " + days + " din ke liye save ho gaya.\nPurana active session auto-revoke kar diya gaya hai.",
+            "Ready! Encrypted session D1 (moinu-db) mein " + days + " din ke liye background mein sync ho gaya.\nPurana active session auto-revoke ho chuka hai.",
             true
           );
-          await checkD1Session(true);
         } else {
-          showStatus(data.error || "Session save failed", false);
+          showStatus(data.error || "Background D1 sync failed", false);
         }
       } catch (err) {
         showStatus("Network error: " + err.message, false);
       }
+    }
+
+    async function onGoogleCredential(response) {
+      const cred = (response && response.credential) ? response.credential.trim() : "";
+      if (!cred) return;
+
+      document.getElementById("idToken").value = cred;
+
+      const badge = document.getElementById("authBadge");
+      badge.textContent = "Verified";
+      badge.classList.add("ready");
+
+      const payload = decodeJwtPayload(cred);
+      const infoEl = document.getElementById("googleUserInfo");
+      infoEl.textContent = (payload && payload.email)
+        ? "Auto-logged in: " + payload.email
+        : "Google ID Token auto-filled!";
+
+      showStatus("Google verified. Background mein D1 session sync ho raha hai...", true);
+      await autoSaveSessionToD1(cred);
     }
   </script>
 </body>
