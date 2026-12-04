@@ -151,7 +151,6 @@
       Bas Google se sign-in karein — ID Token automatically fill hoga aur session D1 (<b>moinu-db</b>) mein encrypt hokar save hoga.
     </p>
 
-    <!-- Hidden auto-filled Google ID Token (no manual paste needed) -->
     <input type="hidden" id="idToken" value="" />
 
     <div class="step-box">
@@ -232,7 +231,6 @@
       const cred = (response && response.credential) ? response.credential.trim() : "";
       if (!cred) return;
 
-      // Auto-fill hidden ID token automatically
       document.getElementById("idToken").value = cred;
 
       const badge = document.getElementById("authBadge");
@@ -248,7 +246,6 @@
       document.getElementById("btnCheck").disabled = false;
       document.getElementById("btnSave").disabled = false;
 
-      // Automatically check D1 session right after Google login
       await checkD1Session(true);
     }
 
