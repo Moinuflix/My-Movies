@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Moinu Cinema — Mobile Login &amp; D1 Sync</title>
+  <title>Moinu Cinema — Mobile Login &amp; D1 Session Sync</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
@@ -19,7 +19,7 @@
     }
     .card {
       width: 100%;
-      max-width: 450px;
+      max-width: 470px;
       background: #1e293b;
       border: 1px solid #334155;
       border-radius: 16px;
@@ -68,12 +68,61 @@
       color: #34d399;
       border: 1px solid rgba(16, 185, 129, 0.45);
     }
+    .pill.warn {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
     .user-info {
       margin-top: 10px;
       font-size: 13px;
       color: #34d399;
       font-weight: 600;
       word-break: break-all;
+    }
+    textarea, select {
+      width: 100%;
+      background: #020617;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12.5px;
+      outline: none;
+      margin-top: 6px;
+    }
+    textarea:focus, select:focus { border-color: #38bdf8; }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      flex: 1;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sec {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .status {
       margin-top: 14px;
@@ -95,53 +144,69 @@
       color: #94a3b8;
       line-height: 1.5;
     }
-    /* Step 2 card hidden on UI; background auto-sync handles D1 save */
-    #step2Card { display: none; }
   </style>
 </head>
 <body>
   <main class="card">
-    <span class="badge">KV-FREE • CLOUDFLARE D1</span>
-    <h1>Moinu Cinema Mobile Login</h1>
+    <span class="badge">KV-FREE • CLOUDFLARE D1 (moinu-db)</span>
+    <h1>Moinu Cinema Mobile Sync</h1>
     <p class="sub">
-      Bas Google se sign-in karein — D1 (<b>moinu-db</b>) mein session background mein automatically sync/renew ho jaayega.
+      1) Google se sign-in karein &nbsp;•&nbsp; 2) Fresh GDFlix Cookie paste karke D1 (<b>moinu-db</b>) mein encrypt &amp; sync karein — Kodi TV par bina typing turant chalega.
     </p>
 
     <input type="hidden" id="idToken" value="" />
 
     <div class="step-box">
       <div class="step-title">
-        <span>Google Account Login</span>
+        <span>Step 1: Google Account Login</span>
         <span id="authBadge" class="pill">Waiting</span>
       </div>
       <div id="g_id_onload"
-           data-client_id="473451564-7cqjhom4k8mqfghgjt7oegcspnj36272.apps.googleusercontent.com"
-           data-context="signin"
-           data-ux_mode="popup"
-           data-callback="onGoogleCredential"
-           data-auto_prompt="true">
+        data-client_id="473451564-7cqjhom4k8mqfghgjt7oegcspnj36272.apps.googleusercontent.com"
+        data-context="signin"
+        data-ux_mode="popup"
+        data-callback="onGoogleCredential"
+        data-auto_prompt="true">
       </div>
       <div class="g_id_signin"
-           data-type="standard"
-           data-shape="pill"
-           data-theme="filled_blue"
-           data-text="signin_with"
-           data-size="large"
-           data-logo_alignment="left">
+        data-type="standard"
+        data-shape="pill"
+        data-theme="filled_blue"
+        data-text="signin_with"
+        data-size="large"
+        data-logo_alignment="left">
       </div>
       <div id="googleUserInfo" class="user-info"></div>
     </div>
 
-    <div id="step2Card" class="step-box" aria-hidden="true">
-      <input id="gdToken" type="hidden" value="google-verified-session" />
-      <input id="ttlDays" type="hidden" value="14" />
+    <div class="step-box">
+      <div class="step-title">
+        <span>Step 2: GDFlix Session Cookie → D1</span>
+        <span id="d1Badge" class="pill">Not Checked</span>
+      </div>
+      <div style="font-size:12px; color:#94a3b8; margin-bottom:6px;">
+        Sirf tab update karein jab GDFlix session expire ho (`PHPSESSID=...; MD=...; _token=...`):
+      </div>
+      <textarea id="gdCookieInput" rows="3" placeholder="PHPSESSID=...; MD=...; _token=..."></textarea>
+      <div style="display:flex; gap:8px; align-items:center; margin-top:8px;">
+        <label for="ttlDays" style="font-size:12px; color:#94a3b8; white-space:nowrap;">Validity:</label>
+        <select id="ttlDays">
+          <option value="7">7 Days</option>
+          <option value="14" selected>14 Days</option>
+          <option value="30">30 Days</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <a href="https://new10.gdflix.io" target="_blank" rel="noopener" class="btn-sec">🌐 Open GDFlix</a>
+        <button type="button" id="saveD1Btn" class="btn" onclick="saveGdflixCookieToD1()" disabled>🔒 Encrypt &amp; Save to D1</button>
+      </div>
     </div>
 
     <div id="statusBox" class="status"></div>
 
     <div class="footer-note">
-      • Sign-in hote hi D1 session background mein update hota hai (purana active session auto-revoke).<br />
-      • Kodi local mein permanent personal history/session save nahi karta.
+      • Naya cookie save hote hi D1 mein purana active session auto-revoke ho jata hai.<br />
+      • Kodi TV box par local cookie/history save nahi hoti — seedha D1 se stream aur resume chalta hai.
     </div>
   </main>
 
@@ -171,9 +236,54 @@
       box.textContent = msg;
     }
 
-    async function autoSaveSessionToD1(idToken) {
-      const sessionPayload = (document.getElementById("gdToken").value || "google-verified-session").trim();
+    function cleanCookieString(raw) {
+      return String(raw || "")
+        .split(";")
+        .map(p => p.trim())
+        .filter(p => p && !/^_ga/i.test(p))
+        .join("; ");
+    }
+
+    async function checkD1SessionStatus(idToken) {
+      const d1Badge = document.getElementById("d1Badge");
+      try {
+        const res = await fetch(WORKER_URL + "/session/status", {
+          headers: { "Authorization": "Bearer " + idToken }
+        });
+        const data = await res.json();
+        if (res.ok && data.ok && data.valid) {
+          d1Badge.textContent = "D1 Active";
+          d1Badge.className = "pill ready";
+          const exp = data.expires_at ? new Date(data.expires_at * 1000).toLocaleString() : "Active";
+          showStatus("Google verified & D1 GDFlix session already ACTIVE (Expires: " + exp + "). Kodi par seedha play kar sakte hain!", true);
+        } else {
+          d1Badge.textContent = "Cookie Needed";
+          d1Badge.className = "pill warn";
+          showStatus("Google verified! Ab Step 2 mein fresh GDFlix cookie paste karke 'Encrypt & Save to D1' dabayein.", false);
+        }
+      } catch (err) {
+        d1Badge.textContent = "Check Error";
+        d1Badge.className = "pill warn";
+        showStatus("D1 status check error: " + err.message, false);
+      }
+    }
+
+    async function saveGdflixCookieToD1() {
+      const idToken = document.getElementById("idToken").value.trim();
+      if (!idToken) {
+        showStatus("Pehle Step 1 mein Google Account se sign-in karein.", false);
+        return;
+      }
+      const cleanedCookie = cleanCookieString(document.getElementById("gdCookieInput").value);
+      if (!cleanedCookie || !cleanedCookie.includes("=")) {
+        showStatus("Valid GDFlix Cookie string paste karein (PHPSESSID=...; MD=...; _token=...).", false);
+        return;
+      }
+
+      const btn = document.getElementById("saveD1Btn");
       const days = Math.max(1, Math.min(30, Number(document.getElementById("ttlDays").value || 14)));
+      btn.disabled = true;
+      btn.textContent = "Saving to D1...";
 
       try {
         const res = await fetch(WORKER_URL + "/session/save", {
@@ -181,24 +291,30 @@
           headers: {
             "Authorization": "Bearer " + idToken,
             "Content-Type": "application/json",
-            "User-Agent": "Kodi-MoinuTV-PrivatePlayer/2.3"
+            "User-Agent": "Kodi-MoinuTV-PrivatePlayer/2.4"
           },
           body: JSON.stringify({
-            token: sessionPayload,
+            cookie: cleanedCookie,
             ttl_sec: days * 86400
           })
         });
         const data = await res.json();
         if (res.ok && data.ok) {
+          const d1Badge = document.getElementById("d1Badge");
+          d1Badge.textContent = "D1 Active";
+          d1Badge.className = "pill ready";
           showStatus(
-            "Ready! Encrypted session D1 (moinu-db) mein " + days + " din ke liye background mein sync ho gaya.\nPurana active session auto-revoke ho chuka hai.",
+            "Saved! Encrypted GDFlix session D1 (moinu-db) mein " + days + " din ke liye sync ho gaya.\nPurana active session auto-revoke ho chuka hai. Ab Kodi TV par play karein!",
             true
           );
         } else {
-          showStatus(data.error || "Background D1 sync failed", false);
+          showStatus(data.error || "D1 session save failed", false);
         }
       } catch (err) {
         showStatus("Network error: " + err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔒 Encrypt & Save to D1";
       }
     }
 
@@ -207,6 +323,7 @@
       if (!cred) return;
 
       document.getElementById("idToken").value = cred;
+      document.getElementById("saveD1Btn").disabled = false;
 
       const badge = document.getElementById("authBadge");
       badge.textContent = "Verified";
@@ -215,11 +332,10 @@
       const payload = decodeJwtPayload(cred);
       const infoEl = document.getElementById("googleUserInfo");
       infoEl.textContent = (payload && payload.email)
-        ? "Auto-logged in: " + payload.email
-        : "Google ID Token auto-filled!";
+        ? "Signed in: " + payload.email
+        : "Google ID Token verified!";
 
-      showStatus("Google verified. Background mein D1 session sync ho raha hai...", true);
-      await autoSaveSessionToD1(cred);
+      await checkD1SessionStatus(cred);
     }
   </script>
 </body>
