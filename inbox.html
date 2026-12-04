@@ -40,43 +40,62 @@
     }
     h1 { margin: 0 0 6px; font-size: 21px; }
     .sub { margin: 0 0 16px; color: #94a3b8; font-size: 13px; line-height: 1.45; }
-    .gsi-box {
+    .step-box {
       background: #0f172a;
-      border: 1px dashed #475569;
+      border: 1px solid #334155;
       border-radius: 12px;
-      padding: 12px;
+      padding: 14px;
       margin-bottom: 14px;
     }
-    .gsi-label { font-size: 12px; color: #cbd5e1; margin-bottom: 8px; font-weight: 600; }
-    .user-pill {
-      margin-top: 8px;
-      font-size: 12px;
+    .step-title {
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #334155;
+      color: #cbd5e1;
+    }
+    .pill.ready {
+      background: rgba(16, 185, 129, 0.2);
       color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+    .user-info {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #34d399;
+      font-weight: 600;
       word-break: break-all;
     }
     label {
       display: block;
       font-size: 13px;
       color: #cbd5e1;
-      margin: 12px 0 6px;
+      margin: 10px 0 6px;
       font-weight: 600;
     }
-    input, textarea {
+    input {
       width: 100%;
       padding: 11px 12px;
       border-radius: 10px;
       border: 1px solid #475569;
-      background: #0f172a;
+      background: #0b1120;
       color: #f8fafc;
       font-size: 14px;
     }
-    input:focus, textarea:focus {
+    input:focus {
       outline: none;
       border-color: #38bdf8;
     }
-    textarea { min-height: 76px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn-row { display: flex; gap: 10px; margin-top: 16px; }
+    .btn-row { display: flex; gap: 10px; margin-top: 14px; }
     button {
       flex: 1;
       padding: 12px 14px;
@@ -86,16 +105,20 @@
       font-weight: 700;
       cursor: pointer;
     }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
     .btn-primary { background: #0284c7; color: #ffffff; }
     .btn-secondary { background: #334155; color: #f1f5f9; }
-    .btn-small {
-      flex: unset;
-      padding: 8px 12px;
-      font-size: 12px;
+    .btn-gdflix {
+      width: 100%;
+      margin-top: 10px;
       background: #1e293b;
       color: #93c5fd;
       border: 1px solid #334155;
-      margin-top: 8px;
+      padding: 10px;
+      font-size: 13px;
     }
     .status {
       margin-top: 14px;
@@ -125,17 +148,23 @@
     <span class="badge">KV-FREE • CLOUDFLARE D1</span>
     <h1>Moinu Cinema Mobile Login</h1>
     <p class="sub">
-      Mobile se session save karein — D1 (<b>moinu-db</b>) mein encrypt hoga aur purana active session auto-revoke hoga.
+      Bas Google se sign-in karein — ID Token automatically fill hoga aur session D1 (<b>moinu-db</b>) mein encrypt hokar save hoga.
     </p>
 
-    <div class="gsi-box">
-      <div class="gsi-label">1. Google Sign-In (Auto-fill ID Token)</div>
+    <!-- Hidden auto-filled Google ID Token (no manual paste needed) -->
+    <input type="hidden" id="idToken" value="" />
+
+    <div class="step-box">
+      <div class="step-title">
+        <span>Step 1: Google Account Login</span>
+        <span id="authBadge" class="pill">Waiting</span>
+      </div>
       <div id="g_id_onload"
            data-client_id="473451564-7cqjhom4k8mqfghgjt7oegcspnj36272.apps.googleusercontent.com"
            data-context="signin"
            data-ux_mode="popup"
            data-callback="onGoogleCredential"
-           data-auto_prompt="false">
+           data-auto_prompt="true">
       </div>
       <div class="g_id_signin"
            data-type="standard"
@@ -145,43 +174,43 @@
            data-size="large"
            data-logo_alignment="left">
       </div>
-      <div id="googleUserInfo" class="user-pill"></div>
+      <div id="googleUserInfo" class="user-info"></div>
     </div>
 
-    <label for="idToken">Google ID Token (Bearer)</label>
-    <textarea id="idToken" placeholder="Google Sign-In se auto-fill hoga ya yahan paste karein..."></textarea>
-
-    <label for="gdToken">GDFlix Session / Token (Official Login ke baad)</label>
-    <input id="gdToken" type="text" placeholder="Paste GDFlix session / token" autocomplete="off" />
-
-    <div class="grid-2">
-      <div>
-        <label for="ttlDays">Validity (Days)</label>
-        <input id="ttlDays" type="number" value="7" min="1" max="30" />
+    <div class="step-box">
+      <div class="step-title">
+        <span>Step 2: GDFlix Session Sync to D1</span>
+        <span class="pill">Auto-Revoke Old</span>
       </div>
-      <div>
-        <label for="workerBase">Worker URL</label>
-        <input id="workerBase" type="text" value="" placeholder="Same origin (auto)" />
+
+      <button class="btn-gdflix" type="button" onclick="openOfficialGdflix()">
+        Open Official GDFlix (new10.gdflix.io)
+      </button>
+
+      <label for="gdToken">GDFlix Session / Token</label>
+      <input id="gdToken" type="text" placeholder="Official login ke baad session / token daalein" autocomplete="off" />
+
+      <label for="ttlDays">Validity (Days)</label>
+      <input id="ttlDays" type="number" value="7" min="1" max="30" />
+
+      <div class="btn-row">
+        <button id="btnCheck" class="btn-secondary" type="button" onclick="checkD1Session()" disabled>Check D1</button>
+        <button id="btnSave" class="btn-primary" type="button" onclick="saveToD1()" disabled>Save to D1</button>
       </div>
-    </div>
-
-    <button class="btn-small" type="button" onclick="openOfficialGdflix()">Open Official GDFlix (new10.gdflix.io)</button>
-
-    <div class="btn-row">
-      <button class="btn-secondary" type="button" onclick="checkD1Session()">Check D1</button>
-      <button class="btn-primary" type="button" onclick="saveToD1()">Save to D1</button>
     </div>
 
     <div id="statusBox" class="status"></div>
 
     <div class="footer-note">
       • Pehle <a href="https://new10.gdflix.io" target="_blank" rel="noopener noreferrer">new10.gdflix.io</a> par official login karein.<br />
-      • Naya session save karte hi purana active session D1 mein auto-revoke ho jaata hai.<br />
+      • Naya session save hote hi purana active session D1 mein auto-revoke ho jaata hai.<br />
       • Kodi local mein permanent personal history/session save nahi karta.
     </div>
   </main>
 
   <script>
+    const WORKER_URL = "https://gdrive-stream.moinudeentv.workers.dev";
+
     function decodeJwtPayload(token) {
       try {
         const parts = token.split(".");
@@ -199,22 +228,28 @@
       }
     }
 
-    function onGoogleCredential(response) {
+    async function onGoogleCredential(response) {
       const cred = (response && response.credential) ? response.credential.trim() : "";
       if (!cred) return;
+
+      // Auto-fill hidden ID token automatically
       document.getElementById("idToken").value = cred;
+
+      const badge = document.getElementById("authBadge");
+      badge.textContent = "Verified";
+      badge.classList.add("ready");
+
       const payload = decodeJwtPayload(cred);
       const infoEl = document.getElementById("googleUserInfo");
-      if (payload && payload.email) {
-        infoEl.textContent = "Signed in as: " + payload.email;
-      } else {
-        infoEl.textContent = "Google ID Token loaded.";
-      }
-    }
+      infoEl.textContent = (payload && payload.email)
+        ? "Auto-logged in: " + payload.email
+        : "Google ID Token auto-filled!";
 
-    function getBaseUrl() {
-      const custom = document.getElementById("workerBase").value.trim().replace(/\/+$/, "");
-      return custom || window.location.origin;
+      document.getElementById("btnCheck").disabled = false;
+      document.getElementById("btnSave").disabled = false;
+
+      // Automatically check D1 session right after Google login
+      await checkD1Session(true);
     }
 
     function showStatus(msg, ok) {
@@ -227,11 +262,14 @@
       window.open("https://new10.gdflix.io", "_blank", "noopener,noreferrer");
     }
 
-    async function checkD1Session() {
+    async function checkD1Session(silentAuto = false) {
       const idToken = document.getElementById("idToken").value.trim();
-      if (!idToken) return showStatus("Pehle Google Sign-In karein ya Google ID Token daalein.", false);
+      if (!idToken) {
+        if (!silentAuto) showStatus("Pehle Step 1 mein Sign in with Google karein.", false);
+        return;
+      }
       try {
-        const res = await fetch(getBaseUrl() + "/session/status", {
+        const res = await fetch(WORKER_URL + "/session/status", {
           method: "GET",
           headers: {
             "Authorization": "Bearer " + idToken,
@@ -239,9 +277,17 @@
           }
         });
         const data = await res.json();
-        showStatus(JSON.stringify(data, null, 2), res.ok && data.ok);
+        if (res.ok && data.ok) {
+          if (data.valid) {
+            showStatus("D1 Session Active Hai! Kodi playback ke liye ready.", true);
+          } else {
+            showStatus("Google login ho gaya (Status: " + (data.status || "missing") + "). Ab Step 2 mein GDFlix session save karein.", true);
+          }
+        } else {
+          showStatus(data.error || "D1 check failed", false);
+        }
       } catch (err) {
-        showStatus("Request failed: " + err.message, false);
+        showStatus("Network error: " + err.message, false);
       }
     }
 
@@ -250,11 +296,11 @@
       const gdToken = document.getElementById("gdToken").value.trim();
       const days = Math.max(1, Math.min(30, Number(document.getElementById("ttlDays").value || 7)));
 
-      if (!idToken) return showStatus("Google ID Token zaroori hai.", false);
-      if (!gdToken) return showStatus("GDFlix Session / Token zaroori hai.", false);
+      if (!idToken) return showStatus("Pehle Step 1 mein Sign in with Google karein.", false);
+      if (!gdToken) return showStatus("GDFlix Session / Token daalein.", false);
 
       try {
-        const res = await fetch(getBaseUrl() + "/session/save", {
+        const res = await fetch(WORKER_URL + "/session/save", {
           method: "POST",
           headers: {
             "Authorization": "Bearer " + idToken,
@@ -268,15 +314,16 @@
         });
         const data = await res.json();
         if (res.ok && data.ok) {
+          document.getElementById("gdToken").value = "";
           showStatus(
-            "D1 mein encrypted session save ho gaya!\nPurana active session auto-revoke kar diya gaya hai.",
+            "Success! Encrypted session D1 (moinu-db) mein save ho gaya.\nPurana active session auto-revoke kar diya gaya hai.",
             true
           );
         } else {
           showStatus(data.error || "Session save failed", false);
         }
       } catch (err) {
-        showStatus("Request failed: " + err.message, false);
+        showStatus("Network error: " + err.message, false);
       }
     }
   </script>
