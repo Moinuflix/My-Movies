@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-import os, re, sys, json, time, socket, ssl, threading, urllib.request
+import os, re, sys, json, html, time, socket, ssl, threading, urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 _old_gai = socket.getaddrinfo
@@ -15,6 +15,9 @@ HEADERS = {
 }
 SITE_BASE = "https://v1.tamiltvtoons.sbs"
 MIRRORS = ["https://new10.gdflix.io", "https://gdflix.dev"]
+TMDB_KEY = os.environ.get("TMDB_KEY", "051ccf72e026820cb53b8b8531b6a2ba")
+FANART_KEY = os.environ.get("FANART_KEY", "b207628faa5a1fc82f7dc07575c224f7")
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_FILE = os.path.join(BASE_DIR, "data", "movies.json")
 SAVE_LOCK = threading.Lock()
@@ -26,10 +29,16 @@ SLOT_TITLES = {
     "pc_tv_4k": "PC/TV 4K"
 }
 
-def fetch_html(url, retries=2):
+def clean_text(raw):
+    s = html.unescape(re.sub(r"<[^>]+>", "", str(raw or "")))
+    return re.sub(r"\s+", " ", s).strip()
+
+def fetch_html(url, retries=2, delay=0.0):
     last_err = None
     for i in range(retries + 1):
         try:
+            if delay > 0:
+                time.sleep(delay)
             req = urllib.request.Request(url, headers=HEADERS)
             return urllib.request.urlopen(req, context=_ctx, timeout=15).read().decode("utf-8", "ignore")
         except Exception as e:
@@ -38,18 +47,25 @@ def fetch_html(url, retries=2):
                 time.sleep(0.8 * (i + 1))
     raise last_err
 
+def fetch_json(url, timeout=10):
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": HEADERS["User-Agent"]})
+        raw = urllib.request.urlopen(req, context=_ctx, timeout=timeout).read().decode("utf-8", "ignore")
+        return json.loads(raw)
+    except Exception:
+        return {}
+
 def clean_gdflix_filename(raw_name):
-    s = re.sub(r'<[^>]+>', '', str(raw_name or "")).strip()
-    s = re.sub(r'\s+', ' ', s)
-    s = re.sub(r'^@[A-Za-z0-9_.-]+\s*[-–—:]\s*', '', s).strip()
+    s = clean_text(raw_name)
+    s = re.sub(r"^@[A-Za-z0-9_.-]+\s*[-–—:]\s*", "", s).strip()
     return s
 
-def fetch_clean_name(file_id):
+def fetch_clean_name(file_id, delay=0.0):
     fid = str(file_id or "").strip()
     for host in MIRRORS:
         try:
-            html = fetch_html(f"{host}/file/{fid}", retries=1)
-            m = re.search(r'Name\s*:\s*([^<\n\r]+)', html, re.I)
+            html_txt = fetch_html(f"{host}/file/{fid}", retries=1, delay=delay)
+            m = re.search(r"Name\s*:\s*([^<\n\r]+)", html_txt, re.I)
             if m:
                 cleaned = clean_gdflix_filename(m.group(1))
                 if cleaned:
@@ -59,29 +75,28 @@ def fetch_clean_name(file_id):
     return ""
 
 def parse_size_gb(text):
-    m = re.search(r'([\d.]+)\s*(GB|MB)', str(text or ""), re.I)
+    m = re.search(r"([\d.]+)\s*(GB|MB)", str(text or ""), re.I)
     if not m:
         return None
     val = float(m.group(1))
     return round(val if m.group(2).upper() == "GB" else val / 1024.0, 3)
 
 def clean_movie_title(raw_title):
-    t = re.sub(r'<[^>]+>', '', str(raw_title or "")).strip()
-    t = re.sub(r'\s+', ' ', t)
-    m_yr = re.search(r'\((\d{4})\)', t)
+    t = clean_text(raw_title)
+    m_yr = re.search(r"\((\d{4})\)", t)
     year = int(m_yr.group(1)) if m_yr else 0
-    clean = re.split(r'\(\d{4}\)|\b(?:480p|720p|1080p|2160p|4K|WEB-DL|WEBRip|BluRay|HDRip)\b', t, maxsplit=1, flags=re.I)[0]
-    clean = re.sub(r'\s+', ' ', clean).strip(" -|:")
+    clean = re.split(r"\(\d{4}\)|\b(?:480p|720p|1080p|2160p|4K|WEB-DL|WEBRip|BluRay|HDRip)\b", t, maxsplit=1, flags=re.I)[0]
+    clean = re.sub(r"\s+", " ", clean).strip(" -|:")
     return clean or t, year
 
 def pick_best_links_url(movie_html, movie_url):
     slug = movie_url.rstrip("/").split("/")[-1]
-    base_slug = re.sub(r'-in-(?:hindi|tamil|telugu|malayalam|kannada|english)(?:-\d+)?$', '', slug, flags=re.I)
+    base_slug = re.sub(r"-in-(?:hindi|tamil|telugu|malayalam|kannada|english)(?:-\d+)?$", "", slug, flags=re.I)
     candidates = []
     for m in re.finditer(r'<a[^>]*class=["\'][^"\']*plasma-btn[^"\']*["\'][^>]*href=["\'](https?://links\.tamiltvtoons\.[^"\']+)["\']', movie_html, re.I):
-        candidates.append(m.group(1).strip())
+        candidates.append(html.unescape(m.group(1).strip()))
     for m in re.finditer(r'href=["\'](https?://links\.tamiltvtoons\.[^"\']+)["\']', movie_html, re.I):
-        candidates.append(m.group(1).strip())
+        candidates.append(html.unescape(m.group(1).strip()))
 
     skip_words = ("movie-collection", "collection-in-this-site", "/category/", "/tag/", "/page/")
     filtered = [c for c in candidates if not any(w in c.lower() for w in skip_words)]
@@ -106,21 +121,20 @@ def parse_entries(links_html):
             continue
         seen.add(fid)
 
-        chunk = re.sub(r'<[^>]+>', ' ', links_html[max(0, m.start() - 750):min(len(links_html), m.end() + 250)])
-        chunk = re.sub(r'\s+', ' ', chunk).strip()
+        chunk = clean_text(links_html[max(0, m.start() - 750):min(len(links_html), m.end() + 250)])
 
-        q_m = re.search(r'\b(480p|720p|1080p|2160p|4K)\b', chunk, re.I)
+        q_m = re.search(r"\b(480p|720p|1080p|2160p|4K)\b", chunk, re.I)
         qual = q_m.group(1).upper() if q_m else "UNKNOWN"
         if qual == "4K":
             qual = "2160P"
 
-        s_m = re.search(r'([\d.]+)\s*(GB|MB)', chunk, re.I)
+        s_m = re.search(r"([\d.]+)\s*(GB|MB)", chunk, re.I)
         size_str = f"{s_m.group(1)} {s_m.group(2).upper()}" if s_m else ""
         size_gb = parse_size_gb(size_str)
 
-        is_av1 = bool(re.search(r'\bAV1\b', chunk, re.I))
-        codec = "AV1" if is_av1 else ("HEVC" if re.search(r'\b(?:HEVC|x265|H265)\b', chunk, re.I) else ("AVC" if re.search(r'\b(?:AVC|x264|H264)\b', chunk, re.I) else ""))
-        hdr = "DV" if re.search(r'\b(?:DV|DoVi)\b', chunk, re.I) else ("HDR" if re.search(r'\bHDR\b', chunk, re.I) else ("SDR" if re.search(r'\bSDR\b', chunk, re.I) else ""))
+        is_av1 = bool(re.search(r"\bAV1\b", chunk, re.I))
+        codec = "AV1" if is_av1 else ("HEVC" if re.search(r"\b(?:HEVC|x265|H265)\b", chunk, re.I) else ("AVC" if re.search(r"\b(?:AVC|x264|H264)\b", chunk, re.I) else ""))
+        hdr = "DV" if re.search(r"\b(?:DV|DoVi)\b", chunk, re.I) else ("HDR" if re.search(r"\bHDR\b", chunk, re.I) else ("SDR" if re.search(r"\bSDR\b", chunk, re.I) else ""))
 
         entries.append({
             "file_id": fid,
@@ -180,15 +194,55 @@ def select_best_4(entries):
 
     return selected
 
-def discover_movie_urls(max_pages=60):
+def enrich_metadata(tmdb_id, imdb_id):
+    meta = {}
+    if tmdb_id and TMDB_KEY:
+        d = fetch_json(f"https://api.themoviedb.org/3/movie/{tmdb_id}?api_key={TMDB_KEY}")
+        if isinstance(d, dict) and d.get("id"):
+            if d.get("poster_path"):
+                meta["poster"] = f"https://image.tmdb.org/t/p/original{d['poster_path']}"
+            if d.get("backdrop_path"):
+                meta["fanart"] = f"https://image.tmdb.org/t/p/original{d['backdrop_path']}"
+            if d.get("overview"):
+                meta["plot"] = clean_text(d["overview"])
+            if d.get("vote_average"):
+                meta["rating"] = round(float(d["vote_average"]), 1)
+            if not imdb_id and d.get("imdb_id"):
+                imdb_id = d["imdb_id"]
+
+    lookup_id = imdb_id or (str(tmdb_id) if tmdb_id else "")
+    if lookup_id and FANART_KEY:
+        fd = fetch_json(f"https://webservice.fanart.tv/v3/movies/{lookup_id}?api_key={FANART_KEY}")
+        if isinstance(fd, dict):
+            logos = fd.get("hdmovielogo") or fd.get("movielogo") or []
+            if isinstance(logos, list) and logos:
+                best_logo = sorted(logos, key=lambda x: int(x.get("likes") or 0), reverse=True)[0]
+                if best_logo.get("url"):
+                    meta["clearlogo"] = best_logo["url"]
+            if not meta.get("poster"):
+                posters = fd.get("movieposter") or []
+                if isinstance(posters, list) and posters:
+                    best_p = sorted(posters, key=lambda x: int(x.get("likes") or 0), reverse=True)[0]
+                    if best_p.get("url"):
+                        meta["poster"] = best_p["url"]
+            if not meta.get("fanart"):
+                bgs = fd.get("moviebackground") or []
+                if isinstance(bgs, list) and bgs:
+                    best_b = sorted(bgs, key=lambda x: int(x.get("likes") or 0), reverse=True)[0]
+                    if best_b.get("url"):
+                        meta["fanart"] = best_b["url"]
+
+    return meta, imdb_id
+
+def discover_movie_urls(max_pages=60, delay=0.0):
     pages = list(range(1, max_pages + 1))
     page_results = {}
 
     def fetch_page(p):
         page_url = f"{SITE_BASE}/movies/" if p == 1 else f"{SITE_BASE}/movies/page/{p}/"
         try:
-            html = fetch_html(page_url, retries=2)
-            found = re.findall(r'href=["\'](https?://v1\.tamiltvtoons\.sbs/movie/[a-z0-9\-]+/?)["\']', html, re.I)
+            html_txt = fetch_html(page_url, retries=2, delay=delay)
+            found = re.findall(r'href=["\'](https?://v1\.tamiltvtoons\.sbs/movie/[a-z0-9\-]+/?)["\']', html_txt, re.I)
             return p, [u.rstrip("/") + "/" for u in found]
         except Exception:
             return p, []
@@ -215,32 +269,34 @@ def save_json(items):
         with open(OUT_FILE, "w", encoding="utf-8") as f:
             json.dump(items, f, ensure_ascii=False, indent=2)
 
-def process_one(movie_url):
-    m_html = fetch_html(movie_url)
-    h1_m = re.search(r'<h1[^>]*>(.*?)</h1>', m_html, re.I | re.S)
+def process_one(movie_url, delay=0.0):
+    m_html = fetch_html(movie_url, delay=delay)
+    h1_m = re.search(r"<h1[^>]*>(.*?)</h1>", m_html, re.I | re.S)
     raw_t = h1_m.group(1) if h1_m else movie_url.rstrip("/").split("/")[-1]
     clean_name, year = clean_movie_title(raw_t)
 
-    m_tmdb = re.search(r'themoviedb\.org/movie/(\d+)', m_html, re.I) or re.search(r'data-tmdb=["\']?(\d+)', m_html, re.I)
+    m_tmdb = re.search(r"themoviedb\.org/movie/(\d+)", m_html, re.I) or re.search(r'data-tmdb=["\']?(\d+)', m_html, re.I)
     tmdb_id = int(m_tmdb.group(1)) if m_tmdb else 0
 
-    m_imdb = re.search(r'imdb\.com/title/(tt\d+)', m_html, re.I)
+    m_imdb = re.search(r"imdb\.com/title/(tt\d+)", m_html, re.I)
     imdb_id = m_imdb.group(1) if m_imdb else ""
 
-    m_lang = re.search(r'LANGUAGE\s*</span>\s*<[^>]+>([A-Za-z]{2,15})', m_html, re.I)
+    m_lang = re.search(r"LANGUAGE\s*</span>\s*<[^>]+>([A-Za-z]{2,15})", m_html, re.I)
     lang = m_lang.group(1).strip().lower()[:2] if m_lang else "ta"
 
     links_url = pick_best_links_url(m_html, movie_url)
-    l_html = fetch_html(links_url)
+    l_html = fetch_html(links_url, delay=delay)
     entries = parse_entries(l_html)
     best_4 = select_best_4(entries)
     for v in best_4:
-        v["display_name"] = fetch_clean_name(v["file_id"])
+        v["display_name"] = fetch_clean_name(v["file_id"], delay=delay)
 
-    slug = re.sub(r'[^a-z0-9]+', '_', clean_name.lower()).strip('_')
+    meta, imdb_id = enrich_metadata(tmdb_id, imdb_id)
+
+    slug = re.sub(r"[^a-z0-9]+", "_", clean_name.lower()).strip("_")
     mid = f"mv_{tmdb_id}" if tmdb_id else f"mv_{slug}_{year}"
 
-    return {
+    rec = {
         "id": mid,
         "tmdb_id": tmdb_id,
         "imdb_id": imdb_id,
@@ -252,35 +308,65 @@ def process_one(movie_url):
         "links_url": links_url,
         "variants": best_4
     }
+    rec.update(meta)
+    return rec
+
+def normalize_existing_item(m):
+    if not isinstance(m, dict):
+        return None
+    item = dict(m)
+    if item.get("clean_name"):
+        item["clean_name"] = clean_text(item["clean_name"])
+    if item.get("plot"):
+        item["plot"] = clean_text(item["plot"])
+    cleaned_vars = []
+    for v in (item.get("variants") or []):
+        if isinstance(v, dict):
+            nv = dict(v)
+            if nv.get("display_name"):
+                nv["display_name"] = clean_gdflix_filename(nv["display_name"])
+            cleaned_vars.append(nv)
+    item["variants"] = cleaned_vars
+    return item
 
 def main():
+    t_start = time.time()
     max_new = 0
     workers = 12
+    delay = 0.0
     for arg in sys.argv[1:]:
         if arg.startswith("--limit="):
             max_new = int(arg.split("=", 1)[1])
         elif arg.startswith("--workers="):
             workers = max(1, int(arg.split("=", 1)[1]))
+        elif arg.startswith("--delay="):
+            delay = max(0.0, float(arg.split("=", 1)[1]))
 
     existing = []
     if os.path.exists(OUT_FILE):
         with open(OUT_FILE, "r", encoding="utf-8") as f:
             existing = json.load(f)
 
-    by_id = {m.get("id"): m for m in existing if isinstance(m, dict)}
-    known_urls = {m.get("movie_url", "").rstrip("/") + "/" for m in existing if isinstance(m, dict) and m.get("movie_url")}
+    by_id = {}
+    known_urls = set()
+    for m in existing:
+        norm = normalize_existing_item(m)
+        if norm and norm.get("id"):
+            by_id[norm["id"]] = norm
+            if norm.get("movie_url"):
+                known_urls.add(norm["movie_url"].rstrip("/") + "/")
 
-    all_urls = discover_movie_urls(max_pages=60)
+    all_urls = discover_movie_urls(max_pages=60, delay=delay)
     pending_urls = [u for u in all_urls if u not in known_urls]
     if max_new > 0:
         pending_urls = pending_urls[:max_new]
 
-    print(f"[START] Already saved: {len(by_id)} | Pending to fetch: {len(pending_urls)} | Workers: {workers}")
+    print(f"[START] Already saved: {len(by_id)} | Pending: {len(pending_urls)} | Workers: {workers} | Delay: {delay}s")
     added = 0
     done_cnt = 0
 
     with ThreadPoolExecutor(max_workers=workers) as ex:
-        fut_map = {ex.submit(process_one, u): u for u in pending_urls}
+        fut_map = {ex.submit(process_one, u, delay): u for u in pending_urls}
         for fut in as_completed(fut_map):
             u = fut_map[fut]
             done_cnt += 1
@@ -296,7 +382,8 @@ def main():
                 print(f"[{done_cnt}/{len(pending_urls)}] [ERR] {u}: {e}")
 
     save_json(list(by_id.values()))
-    print(f"Done. Total movies: {len(by_id)}, Added this run: {added}")
+    elapsed = round(time.time() - t_start, 2)
+    print(f"Done in {elapsed}s. Total movies: {len(by_id)}, Added this run: {added}")
 
 if __name__ == "__main__":
     main()
