@@ -92,6 +92,18 @@
       margin-top: 6px;
     }
     textarea:focus, select:focus { border-color: #38bdf8; }
+    .helper-code {
+      background: #020617;
+      border: 1px dashed #475569;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: #7dd3fc;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin-top: 6px;
+    }
     .btn-row {
       display: flex;
       gap: 8px;
@@ -185,8 +197,19 @@
         <span id="d1Badge" class="pill">Not Checked</span>
       </div>
       <div style="font-size:12px; color:#94a3b8; margin-bottom:6px;">
-        Sirf tab update karein jab GDFlix session expire ho (`PHPSESSID=...; MD=...; _token=...`):
+        GDFlix tab ke Console mein ye snippet chala kar clean cookie (`PHPSESSID`, `MD`, `_token`, `remember_web`) nikaalein:
       </div>
+      <div id="cookieHelperCode" class="helper-code">(() => {
+  const clean = document.cookie.split(';').map(s => s.trim()).filter(s => /^(PHPSESSID|MD|_token|remember_web)/i.test(s)).join('; ');
+  console.log("COPY THIS:", clean);
+  if (typeof copy === "function") copy(clean);
+  alert("Copied! Ab login.html mein paste karein:\n\n" + clean);
+})();</div>
+      <div class="btn-row">
+        <a href="https://new10.gdflix.io" target="_blank" rel="noopener" class="btn-sec">🌐 Open GDFlix</a>
+        <button type="button" class="btn-sec" onclick="copyHelperSnippet()">📋 Copy Snippet</button>
+      </div>
+
       <textarea id="gdCookieInput" rows="3" placeholder="PHPSESSID=...; MD=...; _token=..."></textarea>
       <div style="display:flex; gap:8px; align-items:center; margin-top:8px;">
         <label for="ttlDays" style="font-size:12px; color:#94a3b8; white-space:nowrap;">Validity:</label>
@@ -197,7 +220,6 @@
         </select>
       </div>
       <div class="btn-row">
-        <a href="https://new10.gdflix.io" target="_blank" rel="noopener" class="btn-sec">🌐 Open GDFlix</a>
         <button type="button" id="saveD1Btn" class="btn" onclick="saveGdflixCookieToD1()" disabled>🔒 Encrypt &amp; Save to D1</button>
       </div>
     </div>
@@ -205,8 +227,8 @@
     <div id="statusBox" class="status"></div>
 
     <div class="footer-note">
-      • Naya cookie save hote hi D1 mein purana active session auto-revoke ho jata hai.<br />
-      • Kodi TV box par local cookie/history save nahi hoti — seedha D1 se stream aur resume chalta hai.
+      - Naya cookie save hote hi D1 mein purana active session auto-revoke ho jata hai.<br />
+      - Kodi TV box par local cookie/history save nahi hoti — seedha D1 se stream aur resume chalta hai.
     </div>
   </main>
 
@@ -240,8 +262,20 @@
       return String(raw || "")
         .split(";")
         .map(p => p.trim())
-        .filter(p => p && !/^_ga/i.test(p))
+        .filter(p => p && /^(PHPSESSID|MD|_token|remember_web)/i.test(p))
         .join("; ");
+    }
+
+    async function copyHelperSnippet() {
+      const snippet = document.getElementById("cookieHelperCode").textContent.trim();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(snippet);
+          showStatus("Console snippet clipboard mein copy ho gaya! GDFlix Console mein paste karke Enter dabayein.", true);
+          return;
+        }
+      } catch {}
+      showStatus("Snippet neeche box mein hai — ise select karke copy kar lein.", true);
     }
 
     async function checkD1SessionStatus(idToken) {
@@ -274,7 +308,8 @@
         showStatus("Pehle Step 1 mein Google Account se sign-in karein.", false);
         return;
       }
-      const cleanedCookie = cleanCookieString(document.getElementById("gdCookieInput").value);
+      const rawInput = document.getElementById("gdCookieInput").value;
+      const cleanedCookie = cleanCookieString(rawInput);
       if (!cleanedCookie || !cleanedCookie.includes("=")) {
         showStatus("Valid GDFlix Cookie string paste karein (PHPSESSID=...; MD=...; _token=...).", false);
         return;
