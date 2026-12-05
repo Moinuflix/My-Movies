@@ -163,7 +163,7 @@
     <span class="badge">KV-FREE • CLOUDFLARE D1 (moinu-db)</span>
     <h1>Moinu Cinema Mobile Sync</h1>
     <p class="sub">
-      1) Google se sign-in karein &nbsp;•&nbsp; 2) Fresh GDFlix Cookie paste karke D1 (<b>moinu-db</b>) mein encrypt &amp; sync karein — Kodi TV par bina typing turant chalega.
+      1) Google se sign-in karein &nbsp;•&nbsp; 2) Fresh GDFlix Cookie paste/auto-fill karke D1 (<b>moinu-db</b>) mein encrypt &amp; sync karein — Kodi TV par bina typing turant chalega.
     </p>
 
     <input type="hidden" id="idToken" value="" />
@@ -197,7 +197,7 @@
         <span id="d1Badge" class="pill">Not Checked</span>
       </div>
       <div style="font-size:12px; color:#94a3b8; margin-bottom:6px;">
-        GDFlix tab ke Console mein ye snippet chala kar clean cookie (`PHPSESSID`, `MD`, `_token`, `remember_web`) nikaalein:
+        GDFlix tab mein login ke baad Bookmarklet chalayein (auto-fill ho jayega) ya Console snippet run karke paste karein:
       </div>
       <div id="cookieHelperCode" class="helper-code">(() => {
   const clean = document.cookie.split(';').map(s => s.trim()).filter(s => /^(PHPSESSID|MD|_token|remember_web)/i.test(s)).join('; ');
@@ -208,9 +208,13 @@
       <div class="btn-row">
         <a href="https://new10.gdflix.io" target="_blank" rel="noopener" class="btn-sec">🌐 Open GDFlix</a>
         <button type="button" class="btn-sec" onclick="copyHelperSnippet()">📋 Copy Snippet</button>
+        <button type="button" class="btn-sec" onclick="copyBookmarklet()">🔖 Copy Bookmarklet</button>
       </div>
 
       <textarea id="gdCookieInput" rows="3" placeholder="PHPSESSID=...; MD=...; _token=..."></textarea>
+      <div class="btn-row" style="margin-top:6px;">
+        <button type="button" class="btn-sec" onclick="pasteCookieFromClipboard()">📥 Paste &amp; Clean Cookie</button>
+      </div>
       <div style="display:flex; gap:8px; align-items:center; margin-top:8px;">
         <label for="ttlDays" style="font-size:12px; color:#94a3b8; white-space:nowrap;">Validity:</label>
         <select id="ttlDays">
@@ -234,6 +238,7 @@
 
   <script>
     const WORKER_URL = "https://gdrive-stream.moinudeentv.workers.dev";
+    const BOOKMARKLET_URL = "javascript:(()=>{const c=document.cookie.split(';').map(s=>s.trim()).filter(s=>/^(PHPSESSID|MD|_token|remember_web)/i.test(s)).join('; ');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(c).catch(()=>{});}window.open('https://moinuflix.github.io/My-Movies/login.html#cookie='+encodeURIComponent(c),'_blank');})();";
 
     function decodeJwtPayload(token) {
       try {
@@ -266,20 +271,73 @@
         .join("; ");
     }
 
+    function applyAutoFilledCookie(rawValue, sourceLabel) {
+      const cleaned = cleanCookieString(rawValue);
+      if (!cleaned || !cleaned.includes("=")) return false;
+      const box = document.getElementById("gdCookieInput");
+      box.value = cleaned;
+      const d1Badge = document.getElementById("d1Badge");
+      d1Badge.textContent = "Auto-Filled";
+      d1Badge.className = "pill ready";
+      showStatus("GDFlix cookie (" + sourceLabel + ") auto-fill ho gayi! Ab Step 1 sign-in karke 'Encrypt & Save to D1' dabayein.", true);
+      return true;
+    }
+
+    function initAutoFillFromTransfer() {
+      // 1. Check URL hash (#cookie=...) from Bookmarklet and immediately scrub hash from address bar
+      if (location.hash && location.hash.includes("cookie=")) {
+        const params = new URLSearchParams(location.hash.slice(1));
+        const fromHash = params.get("cookie") || "";
+        history.replaceState(null, "", location.pathname + location.search);
+        if (applyAutoFilledCookie(fromHash, "Bookmarklet")) return;
+      }
+      // 2. Check window.name (MOINU_GD_COOKIE:...) from Userscript
+      const prefix = "MOINU_GD_COOKIE:";
+      if (window.name && window.name.startsWith(prefix)) {
+        const fromWin = window.name.slice(prefix.length);
+        window.name = "";
+        applyAutoFilledCookie(fromWin, "Userscript");
+      }
+    }
+
+    async function pasteCookieFromClipboard() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const text = await navigator.clipboard.readText();
+          if (applyAutoFilledCookie(text, "Clipboard")) return;
+          showStatus("Clipboard mein valid PHPSESSID / MD / _token cookie nahi mili.", false);
+          return;
+        }
+      } catch {}
+      showStatus("Browser clipboard permission blocked hai — box par tap karke manually Paste karein.", false);
+    }
+
     async function copyHelperSnippet() {
       const snippet = document.getElementById("cookieHelperCode").textContent.trim();
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(snippet);
-          showStatus("Console snippet clipboard mein copy ho gaya! GDFlix Console mein paste karke Enter dabayein.", true);
+          showStatus("Console snippet copy ho gaya! GDFlix Console mein paste karke Enter dabayein.", true);
           return;
         }
       } catch {}
       showStatus("Snippet neeche box mein hai — ise select karke copy kar lein.", true);
     }
 
+    async function copyBookmarklet() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(BOOKMARKLET_URL);
+          showStatus("Bookmarklet URL copy ho gaya! Browser mein naya Bookmark bana kar URL field mein paste karein.", true);
+          return;
+        }
+      } catch {}
+      prompt("Bookmarklet URL copy karein:", BOOKMARKLET_URL);
+    }
+
     async function checkD1SessionStatus(idToken) {
       const d1Badge = document.getElementById("d1Badge");
+      const hasAutoFilled = Boolean(cleanCookieString(document.getElementById("gdCookieInput").value));
       try {
         const res = await fetch(WORKER_URL + "/session/status", {
           headers: { "Authorization": "Bearer " + idToken }
@@ -289,11 +347,20 @@
           d1Badge.textContent = "D1 Active";
           d1Badge.className = "pill ready";
           const exp = data.expires_at ? new Date(data.expires_at * 1000).toLocaleString() : "Active";
-          showStatus("Google verified & D1 GDFlix session already ACTIVE (Expires: " + exp + "). Kodi par seedha play kar sakte hain!", true);
+          if (hasAutoFilled) {
+            showStatus("Google verified & fresh cookie auto-filled hai! Update karne ke liye 'Encrypt & Save to D1' dabayein (Current expires: " + exp + ").", true);
+          } else {
+            showStatus("Google verified & D1 GDFlix session already ACTIVE (Expires: " + exp + "). Kodi par seedha play kar sakte hain!", true);
+          }
         } else {
-          d1Badge.textContent = "Cookie Needed";
-          d1Badge.className = "pill warn";
-          showStatus("Google verified! Ab Step 2 mein fresh GDFlix cookie paste karke 'Encrypt & Save to D1' dabayein.", false);
+          d1Badge.textContent = hasAutoFilled ? "Ready to Save" : "Cookie Needed";
+          d1Badge.className = hasAutoFilled ? "pill ready" : "pill warn";
+          showStatus(
+            hasAutoFilled
+              ? "Google verified & GDFlix cookie auto-filled hai! Ab 'Encrypt & Save to D1' button dabayein."
+              : "Google verified! Ab Step 2 mein fresh GDFlix cookie paste karke 'Encrypt & Save to D1' dabayein.",
+            hasAutoFilled
+          );
         }
       } catch (err) {
         d1Badge.textContent = "Check Error";
@@ -314,6 +381,7 @@
         showStatus("Valid GDFlix Cookie string paste karein (PHPSESSID=...; MD=...; _token=...).", false);
         return;
       }
+      document.getElementById("gdCookieInput").value = cleanedCookie;
 
       const btn = document.getElementById("saveD1Btn");
       const days = Math.max(1, Math.min(30, Number(document.getElementById("ttlDays").value || 14)));
@@ -372,6 +440,8 @@
 
       await checkD1SessionStatus(cred);
     }
+
+    initAutoFillFromTransfer();
   </script>
 </body>
 </html>
