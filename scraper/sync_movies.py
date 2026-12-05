@@ -89,6 +89,15 @@ def clean_movie_title(raw_title):
     clean = re.sub(r"\s+", " ", clean).strip(" -|:")
     return clean or t, year
 
+def is_series_title_or_url(title_str, url_str):
+    t = str(title_str or "")
+    u = str(url_str or "")
+    if re.search(r"/tv-show/|/series/|/season-", u, re.I):
+        return True
+    if re.search(r"\bSeason\s*\d+\b|\bS\d{1,2}E\d{1,3}\b", t, re.I):
+        return True
+    return False
+
 def pick_best_links_url(movie_html, movie_url):
     slug = movie_url.rstrip("/").split("/")[-1]
     base_slug = re.sub(r"-in-(?:hindi|tamil|telugu|malayalam|kannada|english)(?:-\d+)?$", "", slug, flags=re.I)
@@ -234,33 +243,50 @@ def enrich_metadata(tmdb_id, imdb_id):
 
     return meta, imdb_id
 
+def extract_movie_links_from_html(html_txt):
+    found = re.findall(r'href=["\'](https?://v1\.tamiltvtoons\.sbs/movie/[a-z0-9\-]+/?)["\']', html_txt, re.I)
+    out = []
+    seen = set()
+    for u in found:
+        nu = u.rstrip("/") + "/"
+        if nu not in seen and not is_series_title_or_url("", nu):
+            seen.add(nu)
+            out.append(nu)
+    return out
+
 def discover_movie_urls(max_pages=60, delay=0.0):
-    pages = list(range(1, max_pages + 1))
+    seed_targets = [
+        (0, f"{SITE_BASE}/movie/"),
+        (0.5, f"{SITE_BASE}/movies/"),
+    ]
+    for p in range(2, max_pages + 1):
+        seed_targets.append((p, f"{SITE_BASE}/movies/page/{p}/"))
+        if p <= 10:
+            seed_targets.append((p + 0.2, f"{SITE_BASE}/movie/page/{p}/"))
+
     page_results = {}
 
-    def fetch_page(p):
-        page_url = f"{SITE_BASE}/movies/" if p == 1 else f"{SITE_BASE}/movies/page/{p}/"
+    def fetch_target(order_key, page_url):
         try:
             html_txt = fetch_html(page_url, retries=2, delay=delay)
-            found = re.findall(r'href=["\'](https?://v1\.tamiltvtoons\.sbs/movie/[a-z0-9\-]+/?)["\']', html_txt, re.I)
-            return p, [u.rstrip("/") + "/" for u in found]
+            return order_key, extract_movie_links_from_html(html_txt)
         except Exception:
-            return p, []
+            return order_key, []
 
     with ThreadPoolExecutor(max_workers=8) as ex:
-        futs = [ex.submit(fetch_page, p) for p in pages]
+        futs = [ex.submit(fetch_target, k, u) for k, u in seed_targets]
         for fut in as_completed(futs):
-            p, u_list = fut.result()
-            page_results[p] = u_list
+            k, u_list = fut.result()
+            page_results[k] = u_list
 
     urls = []
     seen = set()
-    for p in sorted(page_results.keys()):
-        for u in page_results[p]:
+    for k in sorted(page_results.keys()):
+        for u in page_results[k]:
             if u not in seen:
                 seen.add(u)
                 urls.append(u)
-    print(f"[DISCOVERED] {len(urls)} unique movie URLs across {max_pages} pages")
+    print(f"[DISCOVERED] {len(urls)} unique movie URLs across /movie/ & /movies/ (up to {max_pages} pages)")
     return urls
 
 def save_json(items):
@@ -273,6 +299,9 @@ def process_one(movie_url, delay=0.0):
     m_html = fetch_html(movie_url, delay=delay)
     h1_m = re.search(r"<h1[^>]*>(.*?)</h1>", m_html, re.I | re.S)
     raw_t = h1_m.group(1) if h1_m else movie_url.rstrip("/").split("/")[-1]
+    if is_series_title_or_url(clean_text(raw_t), movie_url):
+        raise ValueError("Skipped series card found on movie listing")
+
     clean_name, year = clean_movie_title(raw_t)
 
     m_tmdb = re.search(r"themoviedb\.org/movie/(\d+)", m_html, re.I) or re.search(r'data-tmdb=["\']?(\d+)', m_html, re.I)
