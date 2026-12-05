@@ -1,0 +1,303 @@
+# -*- coding: utf-8 -*-
+import os, re, json, html, time, socket, ssl, urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+_old_gai = socket.getaddrinfo
+socket.getaddrinfo = lambda *a, **k: [r for r in _old_gai(*a, **k) if r[0] == socket.AF_INET]
+
+_ctx = ssl.create_default_context()
+_ctx.check_hostname = False
+_ctx.verify_mode = ssl.CERT_NONE
+
+TMDB_KEY = os.environ.get("TMDB_KEY", "051ccf72e026820cb53b8b8531b6a2ba")
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.path.join(BASE_DIR, "data")
+MOVIES_FILE = os.path.join(DATA_DIR, "movies.json")
+INDEX_FILE = os.path.join(DATA_DIR, "movies_index.json")
+
+LANG_FILE_MAP = {
+    "en": "movies_en.json",
+    "hi": "movies_hi.json",
+    "ta": "movies_ta.json",
+    "te": "movies_te.json",
+    "ml": "movies_ml.json",
+    "kn": "movies_kn.json",
+    "ko": "movies_ko.json",
+    "ja": "movies_ja.json",
+}
+
+LANG_LABELS = {
+    "en": "English",
+    "hi": "Hindi",
+    "ta": "Tamil",
+    "te": "Telugu",
+    "ml": "Malayalam",
+    "kn": "Kannada",
+    "ko": "Korean",
+    "ja": "Japanese",
+}
+
+_TMDB_CACHE = {}
+
+def clean_str(val):
+    s = html.unescape(re.sub(r"<[^>]+>", "", str(val or "")))
+    return re.sub(r"\s+", " ", s).strip()
+
+def fetch_tmdb_movie(tmdb_id):
+    tid = int(tmdb_id or 0)
+    if not tid or not TMDB_KEY:
+        return {}
+    if tid in _TMDB_CACHE:
+        return _TMDB_CACHE[tid]
+    try:
+        url = f"https://api.themoviedb.org/3/movie/{tid}?api_key={TMDB_KEY}"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        data = json.loads(urllib.request.urlopen(req, context=_ctx, timeout=10).read().decode("utf-8", "ignore"))
+        if isinstance(data, dict) and data.get("id"):
+            _TMDB_CACHE[tid] = data
+            return data
+    except Exception:
+        pass
+    _TMDB_CACHE[tid] = {}
+    return {}
+
+def parse_langs_from_text(text):
+    txt = str(text or "")
+    m = re.search(r"\[([^\]]+)\]", txt)
+    target = m.group(1) if m else txt
+    found = []
+    patterns = [
+        (r"\b(?:Tam|Tamil)\b", "Tamil"),
+        (r"\b(?:Hin|Hindi)\b", "Hindi"),
+        (r"\b(?:Tel|Telugu)\b", "Telugu"),
+        (r"\b(?:Mal|Malayalam)\b", "Malayalam"),
+        (r"\b(?:Kan|Kannada)\b", "Kannada"),
+        (r"\b(?:Eng|English)\b", "English"),
+        (r"\b(?:Kor|Korean)\b", "Korean"),
+        (r"\b(?:Jap|Japanese)\b", "Japanese"),
+    ]
+    for pat, label in patterns:
+        if re.search(pat, target, re.I) and label not in found:
+            found.append(label)
+    return found
+
+def parse_audio_info(text):
+    s = str(text or "")
+    tags = []
+    audio_objs = []
+
+    is_atmos = bool(re.search(r"\bAtmos\b", s, re.I))
+    m_ch = re.search(r"\b(7\.1|5\.1|2\.0)\b", s)
+    ch = m_ch.group(1) if m_ch else ""
+
+    codec = ""
+    if re.search(r"\b(?:DDP|DD\+|E-AC-3)\b", s, re.I):
+        codec = "E-AC-3"
+    elif re.search(r"\bTrueHD\b", s, re.I):
+        codec = "TrueHD"
+    elif re.search(r"\bDTS-HD\s*MA\b", s, re.I):
+        codec = "DTS-HD MA"
+    elif re.search(r"\b(?:DD|AC3|AC-3)\b", s, re.I):
+        codec = "AC-3"
+    elif re.search(r"\bAAC\b", s, re.I):
+        codec = "AAC"
+
+    m_br = re.search(r"(\d{2,4})\s*Kbps", s, re.I)
+    bitrate = int(m_br.group(1)) if m_br else None
+
+    for t in (ch, codec, "Atmos" if is_atmos else ""):
+        if t and t not in tags:
+            tags.append(t)
+
+    audio_item = {}
+    if codec:
+        audio_item["codec"] = codec
+    if ch:
+        audio_item["channels"] = ch
+    if is_atmos:
+        audio_item["format"] = "Atmos"
+    if bitrate:
+        audio_item["bitrate_kbps"] = bitrate
+
+    return tags, ([audio_item] if audio_item else [])
+
+def normalize_version_entry(movie, idx, v):
+    clean_name = clean_str(movie.get("clean_name") or movie.get("title") or "Movie")
+    year = int(movie.get("year") or 0)
+    disp = clean_str(v.get("display_name") or "")
+    slot = clean_str(v.get("slot") or f"slot_{idx + 1}")
+    size_str = clean_str(v.get("size") or "")
+
+    if re.search(r"\b(?:2160p|4K|UHD)\b", disp + " " + str(v.get("version") or ""), re.I):
+        ver = "4K UHD"
+        res = "2160p"
+    elif re.search(r"\b1080p\b", disp + " " + str(v.get("version") or ""), re.I):
+        ver = "1080p Max" if slot == "max_1080p" else "1080p"
+        res = "1080p"
+    elif re.search(r"\b720p\b", disp + " " + str(v.get("version") or ""), re.I):
+        ver = "720p"
+        res = "720p"
+    else:
+        ver = clean_str(v.get("version") or "1080p")
+        res = "1080p"
+
+    codec_parts = []
+    if re.search(r"\b(?:DV|DoVi)\b", disp + " " + str(v.get("version") or ""), re.I):
+        codec_parts.append("DV")
+    elif re.search(r"\bHDR\b", disp + " " + str(v.get("version") or ""), re.I):
+        codec_parts.append("HDR")
+
+    if re.search(r"\b(?:HEVC|x265|H265)\b", disp + " " + str(v.get("version") or ""), re.I):
+        codec_parts.append("HEVC")
+    elif re.search(r"\b(?:AVC|x264|H264)\b", disp + " " + str(v.get("version") or ""), re.I):
+        codec_parts.append("AVC")
+    else:
+        raw_c = clean_str(v.get("codec") or "")
+        if raw_c:
+            codec_parts.append(raw_c)
+
+    codec = " ".join(codec_parts).strip() or "AVC"
+    yr_part = f" ({year})" if year else ""
+    clean_disp = f"{clean_name}{yr_part} [{res}] [{codec}]" + (f" [{size_str}].mkv" if size_str else ".mkv")
+
+    langs = parse_langs_from_text(disp)
+    if not langs and movie.get("lang"):
+        lbl = LANG_LABELS.get(str(movie.get("lang")).lower())
+        if lbl:
+            langs = [lbl]
+
+    _, audio_list = parse_audio_info(disp)
+
+    out_v = {
+        "source": "gdflix",
+        "slot": slot,
+        "version": ver,
+        "resolution": res,
+        "codec": codec,
+        "size": size_str,
+        "file_id": clean_str(v.get("file_id") or ""),
+        "display_name": clean_disp,
+        "available_languages": langs,
+    }
+    if audio_list:
+        out_v["audio"] = audio_list
+    return out_v
+
+def build_category_record(movie, seq_num, tmdb_doc):
+    clean_name = clean_str(movie.get("clean_name") or movie.get("title") or "Movie")
+    release_name = clean_str(movie.get("release_name") or clean_name)
+    year = int(movie.get("year") or tmdb_doc.get("release_date", "")[:4] or 0)
+
+    orig_lang = str(tmdb_doc.get("original_language") or movie.get("orig_lang") or movie.get("lang") or "other").strip().lower()
+    if orig_lang not in LANG_FILE_MAP:
+        orig_lang = "other"
+
+    raw_vars = movie.get("variants") if isinstance(movie.get("variants"), list) else []
+    versions = [normalize_version_entry(movie, i, v) for i, v in enumerate(raw_vars) if isinstance(v, dict) and v.get("file_id")]
+
+    qualities = []
+    audio_tags = []
+    avail_langs = []
+
+    for idx_v, vv in enumerate(versions):
+        q = vv.get("version")
+        if q and q not in qualities:
+            qualities.append(q)
+        raw_disp = ""
+        if idx_v < len(raw_vars) and isinstance(raw_vars[idx_v], dict):
+            raw_disp = raw_vars[idx_v].get("display_name") or ""
+        v_tags, _ = parse_audio_info(raw_disp + " " + vv.get("display_name", ""))
+        for t in v_tags:
+            if t not in audio_tags:
+                audio_tags.append(t)
+        for lg in (vv.get("available_languages") or []):
+            if lg not in avail_langs:
+                avail_langs.append(lg)
+
+    yr_part = f" ({year})" if year else ""
+    q_part = " · ".join(qualities)
+    a_part = " · ".join(audio_tags)
+    kodi_title = f"{clean_name}{yr_part}"
+    if q_part:
+        kodi_title += f" • {q_part}"
+    if a_part:
+        kodi_title += f" • {a_part}"
+
+    plot = clean_str(tmdb_doc.get("overview") or movie.get("plot") or "")
+    poster = clean_str((f"https://image.tmdb.org/t/p/original{tmdb_doc['poster_path']}" if tmdb_doc.get("poster_path") else "") or movie.get("poster") or "")
+    fanart = clean_str((f"https://image.tmdb.org/t/p/original{tmdb_doc['backdrop_path']}" if tmdb_doc.get("backdrop_path") else "") or movie.get("fanart") or "")
+
+    rec = {
+        "id": f"mv-{seq_num:04d}",
+        "tmdb_id": int(movie.get("tmdb_id") or 0),
+        "imdb_id": clean_str(tmdb_doc.get("imdb_id") or movie.get("imdb_id") or ""),
+        "clean_name": clean_name,
+        "release_name": release_name,
+        "year": year,
+        "orig_lang": orig_lang,
+        "qualities": qualities,
+        "audio_tags": audio_tags,
+        "available_languages": avail_langs,
+        "kodi_title": kodi_title,
+        "plot": plot,
+        "poster": poster,
+        "fanart": fanart,
+    }
+    if movie.get("clearlogo"):
+        rec["clearlogo"] = clean_str(movie["clearlogo"])
+    rec["versions"] = versions
+    return rec
+
+def main():
+    t0 = time.time()
+    if not os.path.exists(MOVIES_FILE):
+        print("[SPLIT] data/movies.json not found, skipping split.")
+        return
+
+    with open(MOVIES_FILE, "r", encoding="utf-8") as f:
+        movies = json.load(f)
+
+    if not isinstance(movies, list):
+        print("[SPLIT] Invalid movies.json list.")
+        return
+
+    unique_tmdbs = sorted({int(m.get("tmdb_id") or 0) for m in movies if int(m.get("tmdb_id") or 0) > 0})
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        futs = [ex.submit(fetch_tmdb_movie, tid) for tid in unique_tmdbs]
+        for _ in as_completed(futs):
+            pass
+
+    buckets = {code: [] for code in LANG_FILE_MAP}
+    buckets["other"] = []
+
+    for idx, m in enumerate(movies, start=1):
+        if not isinstance(m, dict):
+            continue
+        tid = int(m.get("tmdb_id") or 0)
+        tdoc = _TMDB_CACHE.get(tid, {}) if tid else {}
+        item = build_category_record(m, idx, tdoc)
+        lang_key = item["orig_lang"] if item["orig_lang"] in buckets else "other"
+        buckets[lang_key].append(item)
+
+    os.makedirs(DATA_DIR, exist_ok=True)
+    index_summary = {
+        "total_movies": len(movies),
+        "updated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "categories": {}
+    }
+
+    for code, items in buckets.items():
+        fname = LANG_FILE_MAP.get(code, "movies_other.json")
+        fpath = os.path.join(DATA_DIR, fname)
+        with open(fpath, "w", encoding="utf-8") as f:
+            json.dump(items, f, ensure_ascii=False, indent=2)
+        index_summary["categories"][code] = {"file": f"data/{fname}", "count": len(items)}
+        print(f"[SPLIT] {fname}: {len(items)} movies")
+
+    with open(INDEX_FILE, "w", encoding="utf-8") as f:
+        json.dump(index_summary, f, ensure_ascii=False, indent=2)
+
+    print(f"[SPLIT DONE] Rebuilt all category files & movies_index.json in {round(time.time() - t0, 2)}s")
+
+if __name__ == "__main__":
+    main()
