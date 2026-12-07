@@ -66,6 +66,23 @@ def fetch_tmdb_movie(tmdb_id):
     return {}
 
 
+def resolve_orig_lang(movie, tmdb_doc):
+    # Strictly use TMDb original_language first so dubbed movies stay in their original language file
+    t_lang = str(tmdb_doc.get("original_language") or "").strip().lower()
+    if t_lang:
+        return t_lang if t_lang in LANG_FILE_MAP else "other"
+
+    m_orig = str(movie.get("orig_lang") or "").strip().lower()
+    if m_orig:
+        return m_orig if m_orig in LANG_FILE_MAP else "other"
+
+    m_lang = str(movie.get("lang") or "").strip().lower()
+    if m_lang:
+        return m_lang if m_lang in LANG_FILE_MAP else "other"
+
+    return "other"
+
+
 def parse_langs_from_text(text):
     txt = str(text or "")
     m = re.search(r"\[([^\]]+)\]", txt)
@@ -210,9 +227,7 @@ def build_category_record(movie, seq_num, tmdb_doc):
     release_name = clean_str(movie.get("release_name") or movie.get("raw_title") or clean_name)
     year = int(movie.get("year") or tmdb_doc.get("release_date", "")[:4] or 0)
 
-    orig_lang = str(tmdb_doc.get("original_language") or movie.get("orig_lang") or movie.get("lang") or "other").strip().lower()
-    if orig_lang not in LANG_FILE_MAP:
-        orig_lang = "other"
+    orig_lang = resolve_orig_lang(movie, tmdb_doc)
 
     raw_vars = movie.get("variants") if isinstance(movie.get("variants"), list) else (
         movie.get("versions") if isinstance(movie.get("versions"), list) else []
