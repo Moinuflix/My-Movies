@@ -19,7 +19,6 @@ HEADERS = {
 SITE_BASE = "https://v1.tamiltvtoons.sbs"
 MIRRORS = ["https://new10.gdflix.io", "https://gdflix.dev"]
 TMDB_KEY = os.environ.get("TMDB_KEY", "051ccf72e026820cb53b8b8531b6a2ba")
-FANART_KEY = os.environ.get("FANART_KEY", "b207628faa5a1fc82f7dc07575c224f7")
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data")
@@ -170,6 +169,42 @@ def pick_best_links_url(page_html, page_url):
         return filtered[0]
     return f"https://links.tamiltvtoons.sbs/{base_slug}/"
 
+def format_version_label(chunk):
+    q_m = re.search(r"\b(480p|540p|576p|720p|1080p|2160p|4K\s*Lite|4K\s*UHD|4K)\b", chunk, re.I)
+    q_raw = q_m.group(1).upper() if q_m else "1080P"
+    if "LITE" in q_raw:
+        base_ver = "4K Lite"
+        q_rank = 3
+    elif q_raw in ("2160P", "4K", "4K UHD"):
+        base_ver = "4K UHD"
+        q_rank = 4
+    elif q_raw == "1080P":
+        base_ver = "1080p"
+        q_rank = 2
+    elif q_raw == "720P":
+        base_ver = "720p"
+        q_rank = 1
+    else:
+        base_ver = q_raw.lower()
+        q_rank = 0
+
+    codec_m = re.search(r"\b(AV1|x265|HEVC|H265|x264|AVC|H264)\b", chunk, re.I)
+    codec = codec_m.group(1).upper() if codec_m else ""
+    if codec == "X264":
+        codec = "x264"
+    elif codec == "X265":
+        codec = "x265"
+
+    hdr_m = re.search(r"\b(DV|DoVi|HDR10\+|HDR10|HDR|SDR)\b", chunk, re.I)
+    hdr = hdr_m.group(1).upper() if hdr_m else ""
+
+    parts = [base_ver]
+    if hdr and hdr != "SDR":
+        parts.append(hdr)
+    if codec:
+        parts.append(codec)
+    return " ".join(parts), q_rank, codec
+
 def parse_episode_entries(links_html, tmdb_id, clean_name, year, raw_title, ep_meta_map, show_poster, show_fanart):
     raw_entries = []
     seen_fids = set()
@@ -184,8 +219,6 @@ def parse_episode_entries(links_html, tmdb_id, clean_name, year, raw_title, ep_m
         seen_fids.add(fid)
 
         chunk = clean_text(links_html[max(0, m.start() - 750):min(len(links_html), m.end() + 260)])
-        if re.search(r"\bAV1\b", chunk, re.I):
-            continue
 
         se_m = re.search(r"\bS(\d{1,2})E(\d{1,3})\b", chunk, re.I)
         if not se_m:
@@ -200,23 +233,7 @@ def parse_episode_entries(links_html, tmdb_id, clean_name, year, raw_title, ep_m
         if ep_num <= 0:
             continue
 
-        q_m = re.search(r"\b(480p|540p|576p|720p|1080p|2160p|4K\s*Lite|4K\s*UHD|4K)\b", chunk, re.I)
-        q_raw = q_m.group(1).upper() if q_m else "1080P"
-        if "LITE" in q_raw:
-            version = "4K Lite"
-            q_rank = 3
-        elif q_raw in ("2160P", "4K", "4K UHD"):
-            version = "4K UHD"
-            q_rank = 4
-        elif q_raw == "1080P":
-            version = "1080p"
-            q_rank = 2
-        elif q_raw == "720P":
-            version = "720p"
-            q_rank = 1
-        else:
-            version = q_raw.lower()
-            q_rank = 0
+        version_str, q_rank, codec = format_version_label(chunk)
 
         s_m = re.search(r"([\d.]+)\s*(GB|MB)", chunk, re.I)
         size_str = f"{s_m.group(1)} {s_m.group(2).upper()}" if s_m else ""
@@ -233,7 +250,8 @@ def parse_episode_entries(links_html, tmdb_id, clean_name, year, raw_title, ep_m
             "tmdb_id": tmdb_id,
             "season": season_num,
             "episode": ep_num,
-            "version": version,
+            "version": version_str,
+            "codec": codec,
             "size": size_str,
             "size_gb": size_gb,
             "q_rank": q_rank,
@@ -244,7 +262,6 @@ def parse_episode_entries(links_html, tmdb_id, clean_name, year, raw_title, ep_m
             "fanart": ep_fanart
         })
 
-    # Keep top 8 non-AV1 variants per (season, episode)
     grouped = {}
     for e in raw_entries:
         grouped.setdefault((e["season"], e["episode"]), []).append(e)
@@ -253,7 +270,7 @@ def parse_episode_entries(links_html, tmdb_id, clean_name, year, raw_title, ep_m
     for key in sorted(grouped.keys()):
         items = grouped[key]
         items.sort(key=lambda x: (-x["q_rank"], -x["size_gb"]))
-        for item in items[:8]:
+        for item in items:
             item.pop("q_rank", None)
             item.pop("size_gb", None)
             final_episodes.append(item)
@@ -409,13 +426,10 @@ def process_one(series_url, delay=0.0):
         rec["is_kids"] = True
     return rec
 
-def filter_non_av1_episodes(eps):
+def clean_episodes_list(eps):
     out = []
     for ep in (eps or []):
         if not isinstance(ep, dict):
-            continue
-        blob = f"{ep.get('new_name', '')} {ep.get('version', '')}"
-        if re.search(r"\bAV1\b", blob, re.I):
             continue
         nep = dict(ep)
         if nep.get("new_name"):
@@ -491,7 +505,7 @@ def main():
     for item in existing:
         if isinstance(item, dict) and item.get("id"):
             clean_it = dict(item)
-            clean_it["episodes"] = filter_non_av1_episodes(clean_it.get("episodes"))
+            clean_it["episodes"] = clean_episodes_list(clean_it.get("episodes"))
             by_id[clean_it["id"]] = clean_it
             if clean_it.get("series_url"):
                 known_urls.add(clean_it["series_url"].rstrip("/") + "/")
