@@ -19,19 +19,16 @@ TMDB_KEY = os.environ.get("TMDB_KEY", "051ccf72e026820cb53b8b8531b6a2ba")
 FANART_KEY = os.environ.get("FANART_KEY", "b207628faa5a1fc82f7dc07575c224f7")
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_FILE = os.path.join(BASE_DIR, "data", "movies.json")
+MOVIES_DIR = os.path.join(BASE_DIR, "data", "movies")
+OUT_FILE = os.path.join(MOVIES_DIR, "movies.json")
+LEGACY_OUT_FILE = os.path.join(BASE_DIR, "data", "movies.json")
 SAVE_LOCK = threading.Lock()
 
-SLOT_TITLES = {
-    "mobile_720p": "Mobile",
-    "firestick_1080p": "FireStick",
-    "max_1080p": "1080p Max",
-    "pc_tv_4k": "PC/TV 4K"
-}
 
 def clean_text(raw):
     s = html.unescape(re.sub(r"<[^>]+>", "", str(raw or "")))
     return re.sub(r"\s+", " ", s).strip()
+
 
 def fetch_html(url, retries=2, delay=0.0):
     last_err = None
@@ -47,6 +44,7 @@ def fetch_html(url, retries=2, delay=0.0):
                 time.sleep(0.8 * (i + 1))
     raise last_err
 
+
 def fetch_json(url, timeout=10):
     try:
         req = urllib.request.Request(url, headers={"User-Agent": HEADERS["User-Agent"]})
@@ -55,13 +53,17 @@ def fetch_json(url, timeout=10):
     except Exception:
         return {}
 
+
 def clean_gdflix_filename(raw_name):
     s = clean_text(raw_name)
     s = re.sub(r"^@[A-Za-z0-9_.-]+\s*[-–—:]\s*", "", s).strip()
     return s
 
+
 def fetch_clean_name(file_id, delay=0.0):
     fid = str(file_id or "").strip()
+    if not fid:
+        return ""
     for host in MIRRORS:
         try:
             html_txt = fetch_html(f"{host}/file/{fid}", retries=1, delay=delay)
@@ -74,6 +76,7 @@ def fetch_clean_name(file_id, delay=0.0):
             continue
     return ""
 
+
 def parse_size_gb(text):
     m = re.search(r"([\d.]+)\s*(GB|MB)", str(text or ""), re.I)
     if not m:
@@ -81,13 +84,18 @@ def parse_size_gb(text):
     val = float(m.group(1))
     return round(val if m.group(2).upper() == "GB" else val / 1024.0, 3)
 
+
 def clean_movie_title(raw_title):
     t = clean_text(raw_title)
     m_yr = re.search(r"\((\d{4})\)", t)
     year = int(m_yr.group(1)) if m_yr else 0
-    clean = re.split(r"\(\d{4}\)|\b(?:480p|720p|1080p|2160p|4K|WEB-DL|WEBRip|BluRay|HDRip)\b", t, maxsplit=1, flags=re.I)[0]
+    clean = re.split(
+        r"\(\d{4}\)|\b(?:480p|720p|1080p|2160p|4K|WEB-DL|WEBRip|BluRay|HDRip)\b",
+        t, maxsplit=1, flags=re.I
+    )[0]
     clean = re.sub(r"\s+", " ", clean).strip(" -|:")
     return clean or t, year
+
 
 def is_series_title_or_url(title_str, url_str):
     t = str(title_str or "")
@@ -97,6 +105,7 @@ def is_series_title_or_url(title_str, url_str):
     if re.search(r"\bSeason\s*\d+\b|\bS\d{1,2}E\d{1,3}\b", t, re.I):
         return True
     return False
+
 
 def pick_best_links_url(movie_html, movie_url):
     slug = movie_url.rstrip("/").split("/")[-1]
@@ -116,6 +125,7 @@ def pick_best_links_url(movie_html, movie_url):
     if filtered:
         return filtered[0]
     return f"https://links.tamiltvtoons.sbs/{base_slug}/"
+
 
 def parse_entries(links_html):
     entries = []
@@ -152,56 +162,51 @@ def parse_entries(links_html):
             "hdr": hdr,
             "is_av1": is_av1,
             "size": size_str,
-            "size_gb": size_gb
+            "size_gb": size_gb,
+            "chunk": chunk
         })
     return entries
 
-def select_best_4(entries):
-    valid = [e for e in entries if not e.get("is_av1")]
-    selected = []
-    used = set()
 
-    def push(slot_name, ver_label, item):
-        if not item or item["file_id"] in used:
-            return
-        used.add(item["file_id"])
-        prefix = SLOT_TITLES.get(slot_name, slot_name)
+def select_all_variants(entries):
+    # Keep ALL available variants without capping to 4
+    sorted_entries = sorted(entries, key=lambda e: (e["size_gb"] if e["size_gb"] is not None else 999999.0))
+    selected = []
+    seen_fids = set()
+
+    for idx, item in enumerate(sorted_entries, start=1):
+        fid = item["file_id"]
+        if not fid or fid in seen_fids:
+            continue
+        seen_fids.add(fid)
+
+        qual = item["qual"]
+        if qual == "2160P":
+            ver_label = f"4K UHD {item['hdr']} {item['codec']}".strip()
+            slot_name = f"variant_4k_{idx}"
+        elif qual == "1080P":
+            ver_label = f"1080p {item['hdr']} {item['codec']}".strip()
+            slot_name = f"variant_1080p_{idx}"
+        elif qual == "720P":
+            ver_label = f"720p {item['hdr']} {item['codec']}".strip()
+            slot_name = f"variant_720p_{idx}"
+        else:
+            ver_label = f"{qual.lower()} {item['codec']}".strip()
+            slot_name = f"variant_{idx}"
+
         sz = item["size"]
-        lbl = f"{prefix} • {ver_label}" + (f" ({sz})" if sz else "")
+        lbl = f"{ver_label}" + (f" ({sz})" if sz else "")
         selected.append({
             "slot": slot_name,
             "label": lbl.strip(),
             "version": ver_label,
             "size": sz,
-            "file_id": item["file_id"],
-            "display_name": ""
+            "file_id": fid,
+            "display_name": item.get("chunk", "")
         })
 
-    c_720 = [e for e in valid if e["qual"] == "720P" and (e["size_gb"] is None or e["size_gb"] <= 5.0)]
-    if c_720:
-        push("mobile_720p", f"720p {c_720[-1]['codec']}".strip(), c_720[-1])
-    else:
-        c_1080_mob = [e for e in valid if e["qual"] == "1080P" and e["size_gb"] is not None and e["size_gb"] <= 3.0]
-        if c_1080_mob:
-            c_1080_mob.sort(key=lambda x: x["size_gb"])
-            push("mobile_720p", f"1080p {c_1080_mob[-1]['codec']}".strip(), c_1080_mob[-1])
-
-    c_1080_15 = [e for e in valid if e["qual"] == "1080P" and e["size_gb"] is not None and e["size_gb"] <= 15.0 and e["file_id"] not in used]
-    if c_1080_15:
-        c_1080_15.sort(key=lambda x: x["size_gb"])
-        push("firestick_1080p", f"1080p {c_1080_15[-1]['codec']}".strip(), c_1080_15[-1])
-
-    c_1080_25 = [e for e in valid if e["qual"] == "1080P" and e["size_gb"] is not None and e["size_gb"] <= 25.0 and e["file_id"] not in used]
-    if c_1080_25:
-        c_1080_25.sort(key=lambda x: x["size_gb"])
-        push("max_1080p", f"1080p {c_1080_25[-1]['codec']}".strip(), c_1080_25[-1])
-
-    c_4k_25 = [e for e in valid if e["qual"] == "2160P" and e["size_gb"] is not None and e["size_gb"] <= 25.0 and e["file_id"] not in used]
-    if c_4k_25:
-        c_4k_25.sort(key=lambda x: x["size_gb"])
-        push("pc_tv_4k", f"4K UHD {c_4k_25[-1]['hdr']} {c_4k_25[-1]['codec']}".strip(), c_4k_25[-1])
-
     return selected
+
 
 def enrich_metadata(tmdb_id, imdb_id):
     meta = {}
@@ -243,6 +248,7 @@ def enrich_metadata(tmdb_id, imdb_id):
 
     return meta, imdb_id
 
+
 def extract_movie_links_from_html(html_txt):
     found = re.findall(r'href=["\'](https?://v1\.tamiltvtoons\.sbs/movie/[a-z0-9\-]+/?)["\']', html_txt, re.I)
     out = []
@@ -253,6 +259,7 @@ def extract_movie_links_from_html(html_txt):
             seen.add(nu)
             out.append(nu)
     return out
+
 
 def discover_movie_urls(max_pages=60, delay=0.0):
     seed_targets = [
@@ -289,11 +296,13 @@ def discover_movie_urls(max_pages=60, delay=0.0):
     print(f"[DISCOVERED] {len(urls)} unique movie URLs across /movie/ & /movies/ (up to {max_pages} pages)")
     return urls
 
+
 def save_json(items):
     with SAVE_LOCK:
-        os.makedirs(os.path.dirname(OUT_FILE), exist_ok=True)
+        os.makedirs(MOVIES_DIR, exist_ok=True)
         with open(OUT_FILE, "w", encoding="utf-8") as f:
-            json.dump(items, f, ensure_ascii=False, indent=2)
+            json.dump(items, f, ensure_ascii=False)
+
 
 def process_one(movie_url, delay=0.0):
     m_html = fetch_html(movie_url, delay=delay)
@@ -316,9 +325,11 @@ def process_one(movie_url, delay=0.0):
     links_url = pick_best_links_url(m_html, movie_url)
     l_html = fetch_html(links_url, delay=delay)
     entries = parse_entries(l_html)
-    best_4 = select_best_4(entries)
-    for v in best_4:
-        v["display_name"] = fetch_clean_name(v["file_id"], delay=delay)
+    all_vars = select_all_variants(entries)
+    for v in all_vars:
+        fetched_nm = fetch_clean_name(v["file_id"], delay=delay)
+        if fetched_nm:
+            v["display_name"] = fetched_nm
 
     meta, imdb_id = enrich_metadata(tmdb_id, imdb_id)
 
@@ -331,14 +342,16 @@ def process_one(movie_url, delay=0.0):
         "imdb_id": imdb_id,
         "cat": "MOVIE",
         "clean_name": clean_name,
+        "release_name": clean_text(raw_t),
         "year": year,
         "lang": lang,
         "movie_url": movie_url,
         "links_url": links_url,
-        "variants": best_4
+        "variants": all_vars
     }
     rec.update(meta)
     return rec
+
 
 def normalize_existing_item(m):
     if not isinstance(m, dict):
@@ -358,6 +371,7 @@ def normalize_existing_item(m):
     item["variants"] = cleaned_vars
     return item
 
+
 def main():
     t_start = time.time()
     max_new = 0
@@ -372,8 +386,9 @@ def main():
             delay = max(0.0, float(arg.split("=", 1)[1]))
 
     existing = []
-    if os.path.exists(OUT_FILE):
-        with open(OUT_FILE, "r", encoding="utf-8") as f:
+    src_file = OUT_FILE if os.path.exists(OUT_FILE) else LEGACY_OUT_FILE
+    if os.path.exists(src_file):
+        with open(src_file, "r", encoding="utf-8") as f:
             existing = json.load(f)
 
     by_id = {}
@@ -413,6 +428,7 @@ def main():
     save_json(list(by_id.values()))
     elapsed = round(time.time() - t_start, 2)
     print(f"Done in {elapsed}s. Total movies: {len(by_id)}, Added this run: {added}")
+
 
 if __name__ == "__main__":
     main()
