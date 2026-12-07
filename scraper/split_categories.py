@@ -207,14 +207,16 @@ def build_full_kodi_title(clean_name, release_name, year, qualities, audio_tags,
 
 def build_category_record(movie, seq_num, tmdb_doc):
     clean_name = clean_str(movie.get("clean_name") or movie.get("title") or "Movie")
-    release_name = clean_str(movie.get("release_name") or clean_name)
+    release_name = clean_str(movie.get("release_name") or movie.get("raw_title") or clean_name)
     year = int(movie.get("year") or tmdb_doc.get("release_date", "")[:4] or 0)
 
     orig_lang = str(tmdb_doc.get("original_language") or movie.get("orig_lang") or movie.get("lang") or "other").strip().lower()
     if orig_lang not in LANG_FILE_MAP:
         orig_lang = "other"
 
-    raw_vars = movie.get("variants") if isinstance(movie.get("variants"), list) else []
+    raw_vars = movie.get("variants") if isinstance(movie.get("variants"), list) else (
+        movie.get("versions") if isinstance(movie.get("versions"), list) else []
+    )
     versions = [normalize_version_entry(movie, i, v) for i, v in enumerate(raw_vars) if isinstance(v, dict) and v.get("file_id")]
 
     qualities = []
@@ -227,7 +229,7 @@ def build_category_record(movie, seq_num, tmdb_doc):
             qualities.append(q)
         raw_disp = ""
         if idx_v < len(raw_vars) and isinstance(raw_vars[idx_v], dict):
-            raw_disp = raw_vars[idx_v].get("display_name") or ""
+            raw_disp = raw_vars[idx_v].get("display_name") or raw_vars[idx_v].get("new_name") or ""
         v_tags, _ = parse_audio_info(raw_disp + " " + vv.get("display_name", ""))
         for t in v_tags:
             if t not in audio_tags:
@@ -262,6 +264,34 @@ def build_category_record(movie, seq_num, tmdb_doc):
         rec["clearlogo"] = clean_str(movie["clearlogo"])
     rec["versions"] = versions
     return rec
+
+
+def dump_movies_compact_versions(items):
+    lines = ["["]
+    for i, item in enumerate(items):
+        item_copy = dict(item)
+        vers = item_copy.pop("versions", [])
+        body = json.dumps(item_copy, ensure_ascii=False, indent=2)
+        closing_idx = body.rfind("}")
+        if closing_idx != -1:
+            prefix = body[:closing_idx].rstrip()
+            if not prefix.endswith("{"):
+                prefix += ","
+            ver_lines = []
+            for vi, v in enumerate(vers):
+                v_one_line = json.dumps(v, ensure_ascii=False, separators=(",", ": "))
+                comma = "," if vi < len(vers) - 1 else ""
+                ver_lines.append(f"    {v_one_line}{comma}")
+            ver_block = '  "versions": [\n' + "\n".join(ver_lines) + "\n  ]"
+            entry_str = f"{prefix}\n{ver_block}\n}}"
+        else:
+            entry_str = json.dumps(item, ensure_ascii=False, indent=2)
+
+        if i < len(items) - 1:
+            entry_str += ","
+        lines.append(entry_str)
+    lines.append("]")
+    return "\n".join(lines) + "\n"
 
 
 def main():
@@ -307,12 +337,12 @@ def main():
         fname = LANG_FILE_MAP.get(code, "movies_other.json")
         fpath = os.path.join(MOVIES_DIR, fname)
         with open(fpath, "w", encoding="utf-8") as f:
-            json.dump(items, f, ensure_ascii=False)
+            f.write(dump_movies_compact_versions(items))
         index_summary["categories"][code] = {"file": f"data/movies/{fname}", "count": len(items)}
         print(f"[SPLIT] data/movies/{fname}: {len(items)} movies")
 
     with open(INDEX_FILE, "w", encoding="utf-8") as f:
-        json.dump(index_summary, f, ensure_ascii=False)
+        json.dump(index_summary, f, ensure_ascii=False, indent=2)
 
     print(f"[SPLIT DONE] Rebuilt all category files & data/movies/movies_index.json in {round(time.time() - t0, 2)}s")
 
