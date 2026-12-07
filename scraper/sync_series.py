@@ -24,22 +24,19 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 SERIES_DIR = os.path.join(DATA_DIR, "series")
 TVSHOWS_DIR = os.path.join(DATA_DIR, "tvshows")
+KIDS_DIR = os.path.join(DATA_DIR, "kids")
+ANIMES_DIR = os.path.join(DATA_DIR, "animes")
 
 SERIES_OUT = os.path.join(SERIES_DIR, "series.json")
-SERIES_INDEX_OUT = os.path.join(SERIES_DIR, "series_index.json")
-TV_INDEX_OUT = os.path.join(TVSHOWS_DIR, "tvshows_index.json")
 LEGACY_SERIES_OUT = os.path.join(DATA_DIR, "series.json")
 SAVE_LOCK = threading.Lock()
 
 LANG_CODES = ("ta", "hi", "te", "ml", "kn", "en", "ja", "ko", "other")
 
-SERIES_LANG_FILES = {
-    code: os.path.join(SERIES_DIR, f"series_{code}.json") for code in LANG_CODES
-}
-
-TV_LANG_FILES = {
-    code: os.path.join(TVSHOWS_DIR, f"tvshows_{code}.json") for code in LANG_CODES
-}
+SERIES_LANG_FILES = {code: os.path.join(SERIES_DIR, f"series_{code}.json") for code in LANG_CODES}
+TV_LANG_FILES = {code: os.path.join(TVSHOWS_DIR, f"tvshows_{code}.json") for code in LANG_CODES}
+KIDS_LANG_FILES = {code: os.path.join(KIDS_DIR, f"kids_{code}.json") for code in LANG_CODES}
+ANIMES_LANG_FILES = {code: os.path.join(ANIMES_DIR, f"animes_{code}.json") for code in LANG_CODES}
 
 LANG_ALIASES = {
     "tamil": "ta", "ta": "ta",
@@ -52,14 +49,26 @@ LANG_ALIASES = {
     "korean": "ko", "ko": "ko",
 }
 
+KIDS_KEYWORDS_RE = re.compile(
+    r"\b(?:chhota\s*bheem|motu\s*patlu|doraemon|nobita|shinchan|pokemon|ben\s*10|oggy|peppa\s*pig|"
+    r"tom\s*(?:and|&)\s*jerry|toy\s*story|cars|frozen|moana|coco|encanto|minions|despicable\s*me|"
+    r"kung\s*fu\s*panda|shrek|lion\s*king|ice\s*age|kids|cartoon)\b",
+    re.I
+)
+
+ANIME_KEYWORDS_RE = re.compile(r"\b(?:anime|anilist|myanimelist|crunchyroll)\b", re.I)
+
+
 def clean_text(raw):
     s = html.unescape(re.sub(r"<[^>]+>", "", str(raw or "")))
     return re.sub(r"\s+", " ", s).strip()
+
 
 def clean_gdflix_filename(raw_name):
     s = clean_text(raw_name)
     s = re.sub(r"^@[A-Za-z0-9_.-]+\s*[-–—:]\s*", "", s).strip()
     return s
+
 
 def fetch_html(url, retries=2, delay=0.0):
     last_err = None
@@ -75,6 +84,7 @@ def fetch_html(url, retries=2, delay=0.0):
                 time.sleep(0.8 * (i + 1))
     raise last_err
 
+
 def fetch_json(url, timeout=10):
     try:
         req = urllib.request.Request(url, headers={"User-Agent": HEADERS["User-Agent"]})
@@ -82,6 +92,7 @@ def fetch_json(url, timeout=10):
         return json.loads(raw)
     except Exception:
         return {}
+
 
 def fetch_clean_name(file_id, delay=0.0):
     fid = str(file_id or "").strip()
@@ -99,12 +110,14 @@ def fetch_clean_name(file_id, delay=0.0):
             continue
     return ""
 
+
 def parse_size_gb(text):
     m = re.search(r"([\d.]+)\s*(GB|MB)", str(text or ""), re.I)
     if not m:
         return None
     val = float(m.group(1))
     return round(val if m.group(2).upper() == "GB" else val / 1024.0, 3)
+
 
 def detect_lang_code(item):
     raw_lang = str(item.get("orig_lang") or item.get("lang") or "").strip().lower()
@@ -116,19 +129,27 @@ def detect_lang_code(item):
             return code
     return "other"
 
-def is_tvshow_or_kids(item):
-    if item.get("is_kids") is True:
-        return True
-    cat = str(item.get("cat") or "").upper()
-    if cat in ("KIDS", "TV", "TVSHOW", "TV SHOW"):
-        return True
-    genres = [str(g).lower() for g in (item.get("genres") or [])]
-    if any(g in ("reality", "talk", "kids", "family", "news", "soap") for g in genres):
-        return True
+
+def classify_show_bucket(item):
+    genres = {str(g).strip().lower() for g in (item.get("genres") or []) if g}
+    orig_lang = str(item.get("orig_lang") or "").strip().lower()
     blob = f"{item.get('clean_name', '')} {item.get('raw_title', '')}".lower()
-    if re.search(r"\b(chhota bheem|motu patlu|doraemon|shinchan|pokemon|master chef|bigg boss|podcast)\b", blob):
-        return True
-    return False
+    cat = str(item.get("cat") or "").strip().upper()
+
+    if item.get("is_kids") is True or cat == "KIDS" or "kids" in genres or KIDS_KEYWORDS_RE.search(blob):
+        return "kids"
+
+    if cat == "ANIME" or "anime" in genres or ANIME_KEYWORDS_RE.search(blob) or (orig_lang == "ja" and "animation" in genres):
+        return "animes"
+
+    if cat in ("TV", "TVSHOW", "TV SHOW") or any(g in genres for g in ("reality", "talk", "news", "soap")):
+        return "tvshows"
+
+    if re.search(r"\b(master chef|bigg boss|podcast)\b", blob):
+        return "tvshows"
+
+    return "series"
+
 
 def clean_series_title(raw_title):
     t = clean_text(raw_title)
@@ -140,6 +161,7 @@ def clean_series_title(raw_title):
     )[0]
     clean = re.sub(r"\s+", " ", clean).strip(" -|:")
     return clean or t, year
+
 
 def pick_best_links_url(page_html, page_url):
     slug = page_url.rstrip("/").split("/")[-1]
@@ -158,6 +180,7 @@ def pick_best_links_url(page_html, page_url):
     if filtered:
         return filtered[0]
     return f"https://links.tamiltvtoons.sbs/{base_slug}/"
+
 
 def format_version_label(chunk):
     q_m = re.search(r"\b(480p|540p|576p|720p|1080p|2160p|4K\s*Lite|4K\s*UHD|4K)\b", chunk, re.I)
@@ -194,6 +217,7 @@ def format_version_label(chunk):
     if codec:
         parts.append(codec)
     return " ".join(parts), q_rank, codec
+
 
 def parse_episode_entries(links_html, tmdb_id, clean_name, year, raw_title, ep_meta_map, show_poster, show_fanart):
     raw_entries = []
@@ -266,6 +290,7 @@ def parse_episode_entries(links_html, tmdb_id, clean_name, year, raw_title, ep_m
             final_episodes.append(item)
     return final_episodes
 
+
 def enrich_tv_metadata(tmdb_id):
     meta = {"episodes_map": {}}
     if not tmdb_id or not TMDB_KEY:
@@ -313,6 +338,7 @@ def enrich_tv_metadata(tmdb_id):
             }
     return meta
 
+
 def discover_series_urls(max_pages=40, delay=0.0):
     seed_targets = [
         (0, f"{SITE_BASE}/series/"),
@@ -355,6 +381,7 @@ def discover_series_urls(max_pages=40, delay=0.0):
     print(f"[DISCOVERED] {len(urls)} unique series/TV URLs across /series/ & /")
     return urls
 
+
 def process_one(series_url, delay=0.0):
     s_html = fetch_html(series_url, delay=delay)
     h1_m = re.search(r"<h1[^>]*>(.*?)</h1>", s_html, re.I | re.S)
@@ -390,6 +417,7 @@ def process_one(series_url, delay=0.0):
         "id": sid,
         "tmdb_id": tmdb_id,
         "cat": "SERIES",
+        "media_type": "episode",
         "is_kids": False,
         "clean_name": clean_name,
         "title": clean_name,
@@ -411,10 +439,16 @@ def process_one(series_url, delay=0.0):
     if meta.get("fanart_source"):
         rec["fanart_source"] = meta["fanart_source"]
 
-    if is_tvshow_or_kids(rec):
+    bucket = classify_show_bucket(rec)
+    if bucket == "kids":
         rec["cat"] = "KIDS"
         rec["is_kids"] = True
+    elif bucket == "animes":
+        rec["cat"] = "ANIME"
+    elif bucket == "tvshows":
+        rec["cat"] = "TVSHOW"
     return rec
+
 
 def clean_episodes_list(eps):
     out = []
@@ -427,52 +461,77 @@ def clean_episodes_list(eps):
         out.append(nep)
     return out
 
+
+def dump_compact_episodes(items):
+    lines = ["["]
+    for i, item in enumerate(items):
+        item_copy = dict(item)
+        eps = item_copy.pop("episodes", [])
+        body = json.dumps(item_copy, ensure_ascii=False, indent=2)
+        closing_idx = body.rfind("}")
+        if closing_idx != -1:
+            prefix = body[:closing_idx].rstrip()
+            if not prefix.endswith("{"):
+                prefix += ","
+            ep_lines = []
+            for ei, ep in enumerate(eps):
+                ep_one_line = json.dumps(ep, ensure_ascii=False, separators=(",", ": "))
+                comma = "," if ei < len(eps) - 1 else ""
+                ep_lines.append(f"    {ep_one_line}{comma}")
+            ep_block = '  "episodes": [\n' + "\n".join(ep_lines) + "\n  ]"
+            entry_str = f"{prefix}\n{ep_block}\n}}"
+        else:
+            entry_str = json.dumps(item, ensure_ascii=False, indent=2)
+        if i < len(items) - 1:
+            entry_str += ","
+        lines.append(entry_str)
+    lines.append("]")
+    return "\n".join(lines) + "\n"
+
+
 def write_split_outputs(all_items):
     os.makedirs(SERIES_DIR, exist_ok=True)
     os.makedirs(TVSHOWS_DIR, exist_ok=True)
+    os.makedirs(KIDS_DIR, exist_ok=True)
+    os.makedirs(ANIMES_DIR, exist_ok=True)
 
     with open(SERIES_OUT, "w", encoding="utf-8") as f:
-        json.dump(all_items, f, ensure_ascii=False, indent=2)
+        f.write(dump_compact_episodes(all_items))
 
-    series_buckets = {k: [] for k in SERIES_LANG_FILES}
-    tv_buckets = {k: [] for k in TV_LANG_FILES}
+    buckets_by_folder = {
+        "series": {k: [] for k in SERIES_LANG_FILES},
+        "tvshows": {k: [] for k in TV_LANG_FILES},
+        "kids": {k: [] for k in KIDS_LANG_FILES},
+        "animes": {k: [] for k in ANIMES_LANG_FILES},
+    }
 
     for item in all_items:
         lang_code = detect_lang_code(item)
-        if is_tvshow_or_kids(item):
-            tv_buckets[lang_code].append(item)
-        else:
-            series_buckets[lang_code].append(item)
+        bucket = classify_show_bucket(item)
+        rec = dict(item)
+        rec.setdefault("media_type", "episode")
+        if bucket == "kids":
+            rec["cat"] = "KIDS"
+            rec["is_kids"] = True
+        elif bucket == "animes":
+            rec["cat"] = "ANIME"
+        elif bucket == "tvshows":
+            rec["cat"] = "TVSHOW"
+        buckets_by_folder[bucket][lang_code].append(rec)
 
-    series_counts = {}
-    for code, path in SERIES_LANG_FILES.items():
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(series_buckets[code], f, ensure_ascii=False, indent=2)
-        series_counts[code] = len(series_buckets[code])
-        print(f"[SPLIT_SERIES] data/series/{os.path.basename(path)}: {len(series_buckets[code])} shows")
+    file_maps = {
+        "series": SERIES_LANG_FILES,
+        "tvshows": TV_LANG_FILES,
+        "kids": KIDS_LANG_FILES,
+        "animes": ANIMES_LANG_FILES,
+    }
 
-    tv_counts = {}
-    for code, path in TV_LANG_FILES.items():
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(tv_buckets[code], f, ensure_ascii=False, indent=2)
-        tv_counts[code] = len(tv_buckets[code])
-        print(f"[SPLIT_TV] data/tvshows/{os.path.basename(path)}: {len(tv_buckets[code])} shows")
+    for folder_name, fmap in file_maps.items():
+        for code, path in fmap.items():
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(dump_compact_episodes(buckets_by_folder[folder_name][code]))
+            print(f"[SPLIT_{folder_name.upper()}] data/{folder_name}/{os.path.basename(path)}: {len(buckets_by_folder[folder_name][code])} items")
 
-    with open(SERIES_INDEX_OUT, "w", encoding="utf-8") as f:
-        json.dump({
-            "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "total": sum(series_counts.values()),
-            "languages": series_counts,
-            "files": {k: f"data/series/series_{k}.json" for k in SERIES_LANG_FILES}
-        }, f, ensure_ascii=False, indent=2)
-
-    with open(TV_INDEX_OUT, "w", encoding="utf-8") as f:
-        json.dump({
-            "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "total": sum(tv_counts.values()),
-            "languages": tv_counts,
-            "files": {k: f"data/tvshows/tvshows_{k}.json" for k in TV_LANG_FILES}
-        }, f, ensure_ascii=False, indent=2)
 
 def main():
     t_start = time.time()
@@ -532,6 +591,7 @@ def main():
     write_split_outputs(list(by_id.values()))
     elapsed = round(time.time() - t_start, 2)
     print(f"Done in {elapsed}s. Total shows: {len(by_id)}, Added this run: {added}")
+
 
 if __name__ == "__main__":
     main()
