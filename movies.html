@@ -70,10 +70,10 @@ main{max-width:1600px;margin:auto;padding:20px clamp(12px,3vw,34px) 70px}
 
 <section class="hero" id="hero">
  <div class="hero-content">
-  <div class="eyebrow">MoinuFlix Synced Catalog • mv-0001 Schema • 22 OTT Logos • 10 Per Page</div>
+  <div class="eyebrow">MoinuFlix Synced Catalog • data/movies/ • All Qualities • 22 OTT Logos</div>
   <h1 id="heroTitle">Your Movie Library</h1>
   <div class="meta" id="heroMeta"><span>Loading movies_index.json</span></div>
-  <p id="heroPlot">Synced with movies_index.json, 22 ott_logos.json, and per-language shards.</p>
+  <p id="heroPlot">Synced with data/movies/movies_index.json, ott_logos.json, and per-language shards.</p>
  </div>
 </section>
 
@@ -94,7 +94,7 @@ main{max-width:1600px;margin:auto;padding:20px clamp(12px,3vw,34px) 70px}
   </select>
   <select id="qualBox" onchange="resetPageAndRender()"><option value="ALL">All Qualities</option><option value="4K">4K UHD / 2160p</option><option value="1080p">1080p</option><option value="720p">720p</option></select>
   <select id="ottFilterBox" onchange="resetPageAndRender()"><option value="ALL">All 22 OTT Sources</option></select>
-  <div class="status" id="statusLine">Loading data/movies_index.json…</div>
+  <div class="status" id="statusLine">Loading data/movies/movies_index.json…</div>
  </div>
 
  <div id="workflowBox" style="display:none;background:#151722;border:1px solid var(--line);padding:13px;border-radius:12px;margin-bottom:18px">
@@ -170,7 +170,10 @@ main{max-width:1600px;margin:auto;padding:20px clamp(12px,3vw,34px) 70px}
 <div class="toast" id="toast"></div>
 
 <script>
-const RAW_BASE = "https://raw.githubusercontent.com/Moinuflix/My-Movies/main/data";
+const RAW_BASES = [
+  "https://raw.githubusercontent.com/Moinuflix/My-Movies/main/data/movies",
+  "https://raw.githubusercontent.com/Moinuflix/My-Movies/main/data"
+];
 const LANG_SHARDS = {
   ta: {label: "Tamil", file: "movies_ta.json"},
   hi: {label: "Hindi", file: "movies_hi.json"},
@@ -359,11 +362,12 @@ function computeSummaryFromMovie(m) {
 
   const base = `${titleOf(m)}${m.year ? ` (${m.year})` : ""}`;
   const parts = [base];
-  if (quals.length) parts.push(quals.slice(0, 4).join(" · "));
+  if (quals.length) parts.push(quals.join(" · "));
   if (auds.length) parts.push(auds.join(" · "));
+  if (langs.length) parts.push(langs.join(" + "));
 
   return {
-    qualities: quals.slice(0, 4),
+    qualities: quals,
     audio_tags: auds,
     available_languages: langs,
     otts,
@@ -394,10 +398,14 @@ function toIndexEntry(m) {
 }
 
 async function fetchJsonSafe(filename, force = false) {
-  const url = `${RAW_BASE}/${filename}${force ? "?t=" + Date.now() : ""}`;
-  const r = await fetch(url);
-  if (!r.ok) return null;
-  return await r.json();
+  const qs = force ? `?t=${Date.now()}` : "";
+  for (const base of RAW_BASES) {
+    try {
+      const r = await fetch(`${base}/${filename}${qs}`);
+      if (r.ok) return await r.json();
+    } catch (_) {}
+  }
+  return null;
 }
 
 async function fetchShard(code, force = false) {
@@ -416,14 +424,14 @@ async function fetchShard(code, force = false) {
 
 async function loadCatalog(force = false) {
   if ((DIRTY_SHARDS.size || INDEX_DIRTY) && !confirm("You have unsaved changes. Reload and discard?")) return;
-  $("statusLine").textContent = "Loading ott_logos.json & movies_index.json…";
+  $("statusLine").textContent = "Loading data/movies/movies_index.json…";
   try {
     const [logos, idxData] = await Promise.all([
       fetchJsonSafe("ott_logos.json", force),
       fetchJsonSafe("movies_index.json", force)
     ]);
     if (logos && typeof logos === "object" && !Array.isArray(logos)) OTT_LOGOS = logos;
-    if (!Array.isArray(idxData)) throw Error("data/movies_index.json not found");
+    if (!Array.isArray(idxData)) throw Error("data/movies/movies_index.json not found");
     INDEX_LIST = idxData;
     if (force) SHARD_CACHE = {};
     DIRTY_SHARDS.clear();
@@ -441,12 +449,12 @@ async function onLanguageChange(force = false) {
   const lang = $("langBox").value;
   if (lang === "ALL") {
     ACTIVE_LIST = INDEX_LIST;
-    $("sectionHeading").textContent = "All Movies (movies_index.json)";
+    $("sectionHeading").textContent = "All Movies (data/movies/movies_index.json)";
   } else {
     const info = LANG_SHARDS[lang] || LANG_SHARDS.other;
-    $("statusLine").textContent = `Loading data/${info.file}…`;
+    $("statusLine").textContent = `Loading data/movies/${info.file}…`;
     ACTIVE_LIST = await fetchShard(lang, force);
-    $("sectionHeading").textContent = `${info.label} Movies (${info.file})`;
+    $("sectionHeading").textContent = `${info.label} Movies (data/movies/${info.file})`;
   }
   render();
 }
@@ -508,8 +516,8 @@ function render() {
         <div class="card-sub">${esc(subParts.join(" • ") || `${langLabel} • Click for details`)}</div>
         <div class="badges">
           <span class="badge">${esc(m.id || "mv-0001")}</span>
-          ${sum.qualities.slice(0, 3).map(qTag => `<span class="badge gold">${esc(qTag)}</span>`).join("")}
-          ${sum.otts.slice(0, 2).map(o => ottBadgeHtml(o)).join("")}
+          ${sum.qualities.map(qTag => `<span class="badge gold">${esc(qTag)}</span>`).join("")}
+          ${sum.otts.map(o => ottBadgeHtml(o)).join("")}
         </div>
       </div>
     </article>`;
@@ -519,7 +527,7 @@ function render() {
   if (featured) {
     $("heroTitle").textContent = `${titleOf(featured)}${featured.year ? ` (${featured.year})` : ""}`;
     $("heroMeta").innerHTML = `<span>${esc(featured.id || "mv-0001")}</span><span>${esc(featured.year || "Year")}</span>${featured.tmdb_id ? `<span>TMDb ${esc(featured.tmdb_id)}</span>` : ""}${featured.imdb_id ? `<span>${esc(featured.imdb_id)}</span>` : ""}`;
-    $("heroPlot").textContent = featured.plot || featured.kodi_title || "Click any movie card to inspect versions from its language JSON shard.";
+    $("heroPlot").textContent = featured.kodi_title || featured.plot || "Click any movie card to inspect versions from its language JSON shard.";
     const bg = safeImage(featured.fanart || featured.poster);
     $("hero").style.setProperty("--hero-img", bg ? `url("${bg}")` : "none");
   }
@@ -532,7 +540,7 @@ async function openMovie(index) {
   let m = stub;
 
   if (!Array.isArray(stub.versions) || !stub.versions.length) {
-    toast(`Loading ${shardFileForLang(code)}…`);
+    toast(`Loading data/movies/${shardFileForLang(code)}…`);
     const shard = await fetchShard(code);
     const full = shard.find(x => String(x.id) === String(stub.id) || (stub.tmdb_id && Number(x.tmdb_id) === Number(stub.tmdb_id)) || titleOf(x).toLowerCase() === titleOf(stub).toLowerCase());
     if (full) m = full;
@@ -548,14 +556,15 @@ async function openMovie(index) {
       ${img ? `<img src="${esc(img)}" alt="">` : `<div class="poster-fallback">🎬</div>`}
       <div>
         <h3 class="detail-title">${esc(titleOf(m))}${m.year ? ` (${esc(m.year)})` : ""}</h3>
+        ${m.kodi_title ? `<div style="font-size:12px;color:var(--cyan);margin-bottom:6px;word-break:break-word">${esc(m.kodi_title)}</div>` : ""}
         ${m.release_name && m.release_name !== titleOf(m) ? `<div style="font-size:12px;color:var(--gold);margin-bottom:6px">Release Name: ${esc(m.release_name)}</div>` : ""}
         <div class="meta">
           <span>${esc(m.id || "mv-0001")}</span>
-          <span>${esc((LANG_SHARDS[code] || LANG_SHARDS.other).file)}</span>
+          <span>data/movies/${esc((LANG_SHARDS[code] || LANG_SHARDS.other).file)}</span>
           ${m.tmdb_id ? `<span>TMDb: ${esc(m.tmdb_id)}</span>` : ""}
           ${m.imdb_id ? `<span>IMDb: ${esc(m.imdb_id)}</span>` : ""}
         </div>
-        <p class="overview">${esc(m.plot || m.kodi_title || "No overview available.")}</p>
+        <p class="overview">${esc(m.plot || "No overview available.")}</p>
         <div class="badges">
           ${sum.qualities.map(qTag => `<span class="badge gold">${esc(qTag)}</span>`).join("")}
           ${sum.audio_tags.map(aTag => `<span class="badge blue">${esc(aTag)}</span>`).join("")}
@@ -738,11 +747,12 @@ async function saveMovieToGitHub() {
   if (idxPos >= 0) INDEX_LIST[idxPos] = idxEntry; else INDEX_LIST.unshift(idxEntry);
 
   try {
-    await putGitHubJson(`data/${shardFileForLang(origLang)}`, shard, `Add ${cleanName} to ${shardFileForLang(origLang)}`);
-    await putGitHubJson("data/movies_index.json", INDEX_LIST, `Update movies_index.json (${cleanName})`);
+    const file = shardFileForLang(origLang);
+    await putGitHubJson(`data/movies/${file}`, shard, `Add ${cleanName} to data/movies/${file}`);
+    await putGitHubJson("data/movies/movies_index.json", INDEX_LIST, `Update data/movies/movies_index.json (${cleanName})`);
     closeModal("addModal");
     render();
-    toast(`Saved ${movie.id} to ${shardFileForLang(origLang)} & movies_index.json!`);
+    toast(`Saved ${movie.id} to data/movies/${file} & movies_index.json!`);
   } catch (e) {
     toast("Save failed: " + e.message);
   }
@@ -770,7 +780,7 @@ async function sortAndCleanAll() {
   DIRTY_SHARDS.add(lang);
   INDEX_DIRTY = true;
   render();
-  toast(`Sorted GB & synced summary for ${shardFileForLang(lang)}! Click Push Split JSONs.`);
+  toast(`Sorted GB & synced summary for data/movies/${shardFileForLang(lang)}! Click Push Split JSONs.`);
 }
 
 async function pushEnrichedJson() {
@@ -778,10 +788,10 @@ async function pushEnrichedJson() {
   try {
     for (const code of DIRTY_SHARDS) {
       const file = shardFileForLang(code);
-      await putGitHubJson(`data/${file}`, SHARD_CACHE[code] || [], `Update data/${file}`);
+      await putGitHubJson(`data/movies/${file}`, SHARD_CACHE[code] || [], `Update data/movies/${file}`);
     }
     if (INDEX_DIRTY) {
-      await putGitHubJson("data/movies_index.json", INDEX_LIST, "Update data/movies_index.json");
+      await putGitHubJson("data/movies/movies_index.json", INDEX_LIST, "Update data/movies/movies_index.json");
     }
     DIRTY_SHARDS.clear();
     INDEX_DIRTY = false;
