@@ -75,6 +75,10 @@ def clean_text(raw):
     return re.sub(r"\s+", " ", s).strip()
 
 
+def clean_str(val):
+    return clean_text(val)
+
+
 def clean_gdflix_filename(raw_name):
     s = clean_text(raw_name)
     s = re.sub(r"^@[A-Za-z0-9_.-]+\s*[-–—:]\s*", "", s).strip()
