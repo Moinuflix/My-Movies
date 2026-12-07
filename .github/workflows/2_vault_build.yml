@@ -1,0 +1,51 @@
+name: 2 Vault Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      workers:
+        description: "Parallel TMDb workers"
+        required: false
+        default: "10"
+      refresh_tmdb:
+        description: "Re-fetch TMDb metadata for all items (true/false)"
+        required: false
+        default: "true"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run vault_build.py
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+          FANART_KEY: ${{ secrets.FANART_KEY }}
+        run: |
+          WORKERS="${{ github.event.inputs.workers || '10' }}"
+          REFRESH="${{ github.event.inputs.refresh_tmdb || 'true' }}"
+          python scraper/vault_build.py --workers="$WORKERS" --refresh-tmdb="$REFRESH"
+
+      - name: Commit and push built packs and hub feed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add store/
+          if git diff --staged --quiet; then
+            echo "No built pack changes to commit."
+          else
+            git commit -m "chore: vault build packs & hub feed ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git push
+          fi
