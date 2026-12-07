@@ -1,0 +1,59 @@
+name: Sync Series & TV Shows JSON
+
+on:
+  schedule:
+    # 07:15 AM IST (01:45 UTC) & 05:15 PM IST (11:45 UTC)
+    - cron: '45 1 * * *'
+    - cron: '45 11 * * *'
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Max new series to fetch (0 = all)'
+        required: false
+        default: '0'
+      workers:
+        description: 'Parallel workers'
+        required: false
+        default: '8'
+      delay:
+        description: 'Delay between requests in seconds'
+        required: false
+        default: '0.2'
+
+permissions:
+  contents: write
+
+jobs:
+  sync-series:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run series & TV shows sync + language split
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+          FANART_KEY: ${{ secrets.FANART_KEY }}
+        run: |
+          LIMIT="${{ github.event.inputs.limit || '0' }}"
+          WORKERS="${{ github.event.inputs.workers || '8' }}"
+          DELAY="${{ github.event.inputs.delay || '0.2' }}"
+          python3 scraper/sync_series.py --limit="$LIMIT" --workers="$WORKERS" --delay="$DELAY"
+
+      - name: Commit updated series & TV shows JSONs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/series.json data/series_*.json data/tvshows_*.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Auto-sync series & TV shows language JSONs ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git pull --rebase origin main
+            git push origin main
+          fi
