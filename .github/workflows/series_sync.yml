@@ -38,7 +38,6 @@ jobs:
       - name: Run series & TV shows sync + language split
         env:
           TMDB_KEY: ${{ secrets.TMDB_KEY }}
-          FANART_KEY: ${{ secrets.FANART_KEY }}
         run: |
           LIMIT="${{ github.event.inputs.limit || '0' }}"
           WORKERS="${{ github.event.inputs.workers || '8' }}"
@@ -49,11 +48,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/series.json data/series_*.json data/tvshows_*.json
+          git add data/series/ data/tvshows/
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "Auto-sync series & TV shows language JSONs ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git commit -m "Auto-sync data/series & data/tvshows JSONs ($(date -u +'%Y-%m-%d %H:%M UTC'))"
             git pull --rebase origin main
             git push origin main
           fi
