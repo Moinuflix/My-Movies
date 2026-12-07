@@ -1,0 +1,616 @@
+# -*- coding: utf-8 -*-
+import os, re, sys, json, html, time, socket, ssl, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+_old_gai = socket.getaddrinfo
+socket.getaddrinfo = lambda *a, **k: [r for r in _old_gai(*a, **k) if r[0] == socket.AF_INET]
+
+_ctx = ssl.create_default_context()
+_ctx.check_hostname = False
+_ctx.verify_mode = ssl.CERT_NONE
+
+TMDB_KEY = os.environ.get("TMDB_KEY", "051ccf72e026820cb53b8b8531b6a2ba")
+FANART_KEY = os.environ.get("FANART_KEY", "b207628faa5a1fc82f7dc07575c224f7")
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STORE_DIR = os.path.join(BASE_DIR, "store")
+CORE_DIR = os.path.join(STORE_DIR, "_core")
+SEED_FILE = os.path.join(CORE_DIR, "vault_seed.json")
+HUB_FILE = os.path.join(STORE_DIR, "hub_feed.json")
+
+PACK_DIRS = {
+    "movies": (os.path.join(STORE_DIR, "m_pack"), "m", "versions"),
+    "series": (os.path.join(STORE_DIR, "s_pack"), "s", "episodes"),
+    "tvshows": (os.path.join(STORE_DIR, "b_pack"), "b", "episodes"),
+    "kids": (os.path.join(STORE_DIR, "k_pack"), "k", "versions"),
+    "animes": (os.path.join(STORE_DIR, "a_pack"), "a", "versions"),
+}
+
+LANG_CODES = ("ta", "hi", "te", "ml", "kn", "en", "ja", "ko", "z0")
+
+LANG_LABELS = {
+    "ta": "Tamil",
+    "hi": "Hindi",
+    "te": "Telugu",
+    "ml": "Malayalam",
+    "kn": "Kannada",
+    "en": "English",
+    "ja": "Japanese",
+    "ko": "Korean",
+}
+
+LANG_ALIASES = {
+    "tamil": "ta", "ta": "ta",
+    "hindi": "hi", "hi": "hi",
+    "telugu": "te", "te": "te",
+    "malayalam": "ml", "ml": "ml",
+    "kannada": "kn", "kn": "kn",
+    "english": "en", "en": "en",
+    "japanese": "ja", "ja": "ja",
+    "korean": "ko", "ko": "ko",
+}
+
+KIDS_RE = re.compile(
+    r"\b(?:chhota\s*bheem|motu\s*patlu|doraemon|nobita|shinchan|pokemon|ben\s*10|oggy|peppa\s*pig|"
+    r"tom\s*(?:and|&)\s*jerry|toy\s*story|cars|frozen|moana|coco|encanto|minions|despicable\s*me|"
+    r"kung\s*fu\s*panda|shrek|lion\s*king|ice\s*age|kids|cartoon)\b",
+    re.I
+)
+ANIME_RE = re.compile(r"\b(?:anime|anilist|myanimelist|crunchyroll)\b", re.I)
+TVSHOW_RE = re.compile(r"\b(?:master\s*chef|bigg\s*boss|podcast)\b", re.I)
+
+_TMDB_MOVIE_CACHE = {}
+_TMDB_TV_CACHE = {}
+_FANART_MOVIE_CACHE = {}
+
+
+def clean_str(val):
+    s = html.unescape(re.sub(r"<[^>]+>", "", str(val or "")))
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def fetch_json(url, timeout=10):
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        raw = urllib.request.urlopen(req, context=_ctx, timeout=timeout).read().decode("utf-8", "ignore")
+        return json.loads(raw)
+    except Exception:
+        return {}
+
+
+def to_pack_lang_code(orig_lang):
+    code = str(orig_lang or "").strip().lower()
+    if code in LANG_ALIASES:
+        mapped = LANG_ALIASES[code]
+        return mapped if mapped in LANG_CODES else "z0"
+    return code if code in LANG_CODES else "z0"
+
+
+def fetch_tmdb_movie(tmdb_id, imdb_id="", title="", year=0):
+    tid = int(tmdb_id or 0)
+    key = f"mv:{tid}:{imdb_id}:{title}:{year}"
+    if key in _TMDB_MOVIE_CACHE:
+        return _TMDB_MOVIE_CACHE[key]
+
+    doc = {}
+    if tid and TMDB_KEY:
+        d = fetch_json(f"https://api.themoviedb.org/3/movie/{tid}?api_key={TMDB_KEY}")
+        if isinstance(d, dict) and d.get("id"):
+            doc = d
+    elif imdb_id and TMDB_KEY:
+        fnd = fetch_json(f"https://api.themoviedb.org/3/find/{imdb_id}?api_key={TMDB_KEY}&external_source=imdb_id")
+        res = (fnd.get("movie_results") or []) if isinstance(fnd, dict) else []
+        if res and res[0].get("id"):
+            doc = fetch_tmdb_movie(res[0]["id"])
+    elif title and TMDB_KEY:
+        q = urllib.parse.quote(title)
+        yr_q = f"&year={int(year)}" if int(year or 0) > 1900 else ""
+        srch = fetch_json(f"https://api.themoviedb.org/3/search/movie?api_key={TMDB_KEY}&query={q}{yr_q}")
+        res = (srch.get("results") or []) if isinstance(srch, dict) else []
+        if res and res[0].get("id"):
+            doc = fetch_tmdb_movie(res[0]["id"])
+
+    _TMDB_MOVIE_CACHE[key] = doc
+    return doc
+
+
+def fetch_tmdb_tv(tmdb_id, imdb_id="", title="", year=0):
+    tid = int(tmdb_id or 0)
+    key = f"tv:{tid}:{imdb_id}:{title}:{year}"
+    if key in _TMDB_TV_CACHE:
+        return _TMDB_TV_CACHE[key]
+
+    out = {"doc": {}, "imdb_id": imdb_id, "episodes_map": {}}
+    doc = {}
+    if tid and TMDB_KEY:
+        d = fetch_json(f"https://api.themoviedb.org/3/tv/{tid}?api_key={TMDB_KEY}")
+        if isinstance(d, dict) and d.get("id"):
+            doc = d
+    elif imdb_id and TMDB_KEY:
+        fnd = fetch_json(f"https://api.themoviedb.org/3/find/{imdb_id}?api_key={TMDB_KEY}&external_source=imdb_id")
+        res = (fnd.get("tv_results") or []) if isinstance(fnd, dict) else []
+        if res and res[0].get("id"):
+            doc = fetch_tmdb_tv(res[0]["id"]).get("doc") or {}
+    elif title and TMDB_KEY:
+        q = urllib.parse.quote(title)
+        yr_q = f"&first_air_date_year={int(year)}" if int(year or 0) > 1900 else ""
+        srch = fetch_json(f"https://api.themoviedb.org/3/search/tv?api_key={TMDB_KEY}&query={q}{yr_q}")
+        res = (srch.get("results") or []) if isinstance(srch, dict) else []
+        if res and res[0].get("id"):
+            doc = fetch_tmdb_tv(res[0]["id"]).get("doc") or {}
+
+    if not doc:
+        _TMDB_TV_CACHE[key] = out
+        return out
+
+    real_tid = int(doc["id"])
+    out["doc"] = doc
+    if not out["imdb_id"] and TMDB_KEY:
+        ext = fetch_json(f"https://api.themoviedb.org/3/tv/{real_tid}/external_ids?api_key={TMDB_KEY}")
+        if isinstance(ext, dict) and ext.get("imdb_id"):
+            out["imdb_id"] = clean_str(ext["imdb_id"])
+
+    ep_map = {}
+    if TMDB_KEY:
+        for s in (doc.get("seasons") or []):
+            s_num = int(s.get("season_number") or 0)
+            if s_num <= 0:
+                continue
+            sd = fetch_json(f"https://api.themoviedb.org/3/tv/{real_tid}/season/{s_num}?api_key={TMDB_KEY}")
+            for ep in (sd.get("episodes") or []):
+                e_num = int(ep.get("episode_number") or 0)
+                if e_num <= 0:
+                    continue
+                still = f"https://image.tmdb.org/t/p/original{ep['still_path']}" if ep.get("still_path") else ""
+                ep_map[(s_num, e_num)] = {
+                    "title": clean_str(ep.get("name")) or f"Episode {e_num:02d}",
+                    "thumb": still,
+                    "fanart": still,
+                }
+    out["episodes_map"] = ep_map
+    _TMDB_TV_CACHE[key] = out
+    return out
+
+
+def fetch_movie_clearlogo(tmdb_id, imdb_id):
+    lookup_id = clean_str(imdb_id) or (str(int(tmdb_id)) if int(tmdb_id or 0) > 0 else "")
+    if not lookup_id or not FANART_KEY:
+        return ""
+    if lookup_id in _FANART_MOVIE_CACHE:
+        return _FANART_MOVIE_CACHE[lookup_id]
+    fd = fetch_json(f"https://webservice.fanart.tv/v3/movies/{lookup_id}?api_key={FANART_KEY}")
+    logo = ""
+    if isinstance(fd, dict):
+        logos = fd.get("hdmovielogo") or fd.get("movielogo") or []
+        if isinstance(logos, list) and logos:
+            best = sorted(logos, key=lambda x: int(x.get("likes") or 0), reverse=True)[0]
+            logo = clean_str(best.get("url") or "")
+    _FANART_MOVIE_CACHE[lookup_id] = logo
+    return logo
+
+
+def parse_langs_from_text(text, fallback_lang=""):
+    txt = str(text or "")
+    m = re.search(r"\[([^\]]+)\]", txt)
+    target = m.group(1) if m else txt
+    found = []
+    patterns = [
+        (r"\b(?:Tam|Tamil)\b", "Tamil"),
+        (r"\b(?:Hin|Hindi)\b", "Hindi"),
+        (r"\b(?:Tel|Telugu)\b", "Telugu"),
+        (r"\b(?:Mal|Malayalam)\b", "Malayalam"),
+        (r"\b(?:Kan|Kannada)\b", "Kannada"),
+        (r"\b(?:Eng|English)\b", "English"),
+        (r"\b(?:Kor|Korean)\b", "Korean"),
+        (r"\b(?:Jap|Japanese)\b", "Japanese"),
+    ]
+    for pat, label in patterns:
+        if re.search(pat, target, re.I) and label not in found:
+            found.append(label)
+    if not found and fallback_lang:
+        lbl = LANG_LABELS.get(to_pack_lang_code(fallback_lang))
+        if lbl:
+            found.append(lbl)
+    return found
+
+
+def parse_audio_info(text):
+    s = str(text or "")
+    tags = []
+    is_atmos = bool(re.search(r"\bAtmos\b", s, re.I))
+    m_ch = re.search(r"\b(7\.1|5\.1|2\.0)\b", s)
+    ch = m_ch.group(1) if m_ch else ""
+
+    codec = ""
+    if re.search(r"\b(?:DDP|DD\+|E-AC-3)\b", s, re.I):
+        codec = "E-AC-3"
+    elif re.search(r"\bTrueHD\b", s, re.I):
+        codec = "TrueHD"
+    elif re.search(r"\bDTS-HD\s*MA\b", s, re.I):
+        codec = "DTS-HD MA"
+    elif re.search(r"\b(?:DD|AC3|AC-3)\b", s, re.I):
+        codec = "AC-3"
+    elif re.search(r"\bAAC\b", s, re.I):
+        codec = "AAC"
+
+    m_br = re.search(r"(\d{2,4})\s*Kbps", s, re.I)
+    bitrate = int(m_br.group(1)) if m_br else None
+
+    for t in (ch, codec, "Atmos" if is_atmos else ""):
+        if t and t not in tags:
+            tags.append(t)
+
+    audio_item = {}
+    if codec:
+        audio_item["codec"] = codec
+    if ch:
+        audio_item["channels"] = ch
+    if is_atmos:
+        audio_item["format"] = "Atmos"
+    if bitrate:
+        audio_item["bitrate_kbps"] = bitrate
+
+    return tags, ([audio_item] if audio_item else [])
+
+
+def build_kodi_title(clean_name, release_name, year, qualities, audio_tags, avail_langs):
+    yr_part = f" ({year})" if year else ""
+    base_full = release_name if (release_name and release_name.lower() != clean_name.lower()) else f"{clean_name}{yr_part}"
+    if year and str(year) not in base_full:
+        base_full = f"{base_full} ({year})"
+    parts = [base_full]
+    if qualities:
+        parts.append(" · ".join(qualities))
+    if audio_tags:
+        parts.append(" · ".join(audio_tags))
+    if avail_langs:
+        parts.append(" + ".join(avail_langs))
+    return " • ".join(parts)
+
+
+def choose_pack_bucket(kind, clean_name, release_name, orig_lang, genres):
+    g_set = {str(g).strip().lower() for g in (genres or []) if g}
+    blob = f"{clean_name} {release_name}".lower()
+    if KIDS_RE.search(blob) or ("animation" in g_set and "family" in g_set and orig_lang != "ja"):
+        return "kids"
+    if ANIME_RE.search(blob) or (orig_lang == "ja" and "animation" in g_set):
+        return "animes"
+    if kind == "show":
+        if any(g in g_set for g in ("reality", "talk", "news", "soap")) or TVSHOW_RE.search(blob):
+            return "tvshows"
+        return "series"
+    return "movies"
+
+
+def build_movie_record(seed_item, seq_num):
+    raw_tmdb = int(seed_item.get("tmdb_id") or 0)
+    raw_imdb = clean_str(seed_item.get("imdb_id") or "")
+    clean_name = clean_str(seed_item.get("clean_name") or seed_item.get("release_name") or "Title")
+    release_name = clean_str(seed_item.get("release_name") or clean_name)
+    year = int(seed_item.get("year") or 0)
+    scraped_lang = clean_str(seed_item.get("scraped_lang") or "")
+
+    tdoc = fetch_tmdb_movie(raw_tmdb, imdb_id=raw_imdb, title=clean_name, year=year)
+    tmdb_id = int(tdoc.get("id") or raw_tmdb or 0)
+    imdb_id = clean_str(tdoc.get("imdb_id") or raw_imdb)
+
+    if tdoc.get("title"):
+        clean_name = clean_str(tdoc["title"])
+    if tdoc.get("release_date") and len(str(tdoc["release_date"])) >= 4:
+        year = int(str(tdoc["release_date"])[:4])
+
+    orig_lang = to_pack_lang_code(tdoc.get("original_language") or scraped_lang)
+    genres = [g["name"] for g in (tdoc.get("genres") or []) if g.get("name")]
+    pack = choose_pack_bucket("movie", clean_name, release_name, orig_lang, genres)
+
+    poster = f"https://image.tmdb.org/t/p/original{tdoc['poster_path']}" if tdoc.get("poster_path") else ""
+    fanart = f"https://image.tmdb.org/t/p/original{tdoc['backdrop_path']}" if tmdb_id and tdoc.get("backdrop_path") else ""
+    plot = clean_str(tdoc.get("overview") or release_name)
+    clearlogo = fetch_movie_clearlogo(tmdb_id, imdb_id)
+
+    yr_part = f" ({year})" if year else ""
+    qualities, audio_tags, avail_langs, versions = [], [], [], []
+
+    for idx, v in enumerate(seed_item.get("variants") or [], start=1):
+        if not isinstance(v, dict) or not v.get("file_id"):
+            continue
+        raw_desc = clean_str(v.get("raw_desc") or v.get("display_name") or "")
+        ver = clean_str(v.get("version") or "1080p")
+        res = clean_str(v.get("resolution") or "1080p")
+        codec = clean_str(v.get("codec") or "AVC")
+        sz = clean_str(v.get("size") or "")
+        slot = clean_str(v.get("slot") or f"variant_{idx}")
+
+        langs = parse_langs_from_text(raw_desc, fallback_lang=scraped_lang)
+        v_tags, audio_list = parse_audio_info(raw_desc)
+
+        if ver and ver not in qualities:
+            qualities.append(ver)
+        for t in v_tags:
+            if t not in audio_tags:
+                audio_tags.append(t)
+        for lg in langs:
+            if lg not in avail_langs:
+                avail_langs.append(lg)
+
+        disp = f"{clean_name}{yr_part} [{res}] [{codec}]" + (f" [{sz}].mkv" if sz else ".mkv")
+        v_rec = {
+            "source": "gdflix",
+            "slot": slot,
+            "version": ver,
+            "resolution": res,
+            "codec": codec,
+            "size": sz,
+            "file_id": clean_str(v["file_id"]),
+            "display_name": disp,
+            "available_languages": langs,
+        }
+        if audio_list:
+            v_rec["audio"] = audio_list
+        versions.append(v_rec)
+
+    _, prefix_id, _ = PACK_DIRS[pack]
+    rec = {
+        "id": f"{prefix_id}-{seq_num:04d}",
+        "tmdb_id": tmdb_id,
+        "imdb_id": imdb_id,
+        "media_type": "movie",
+        "clean_name": clean_name,
+        "release_name": release_name,
+        "year": year,
+        "orig_lang": orig_lang,
+        "qualities": qualities,
+        "audio_tags": audio_tags,
+        "available_languages": avail_langs,
+        "kodi_title": build_kodi_title(clean_name, release_name, year, qualities, audio_tags, avail_langs),
+        "plot": plot,
+        "poster": poster,
+        "fanart": fanart,
+        "source_url": clean_str(seed_item.get("source_url") or ""),
+        "versions": versions,
+    }
+    if clearlogo:
+        rec["clearlogo"] = clearlogo
+    return pack, rec
+
+
+def build_show_record(seed_item, seq_num):
+    raw_tmdb = int(seed_item.get("tmdb_id") or 0)
+    raw_imdb = clean_str(seed_item.get("imdb_id") or "")
+    clean_name = clean_str(seed_item.get("clean_name") or seed_item.get("release_name") or "Show")
+    release_name = clean_str(seed_item.get("release_name") or clean_name)
+    year = int(seed_item.get("year") or 0)
+    scraped_lang = clean_str(seed_item.get("scraped_lang") or "")
+
+    tv_pack = fetch_tmdb_tv(raw_tmdb, imdb_id=raw_imdb, title=clean_name, year=year)
+    tdoc = tv_pack.get("doc") or {}
+    ep_map = tv_pack.get("episodes_map") or {}
+    tmdb_id = int(tdoc.get("id") or raw_tmdb or 0)
+    imdb_id = clean_str(tv_pack.get("imdb_id") or raw_imdb)
+
+    if tdoc.get("name"):
+        clean_name = clean_str(tdoc["name"])
+    if tdoc.get("first_air_date") and len(str(tdoc["first_air_date"])) >= 4:
+        year = int(str(tdoc["first_air_date"])[:4])
+
+    orig_lang = to_pack_lang_code(tdoc.get("original_language") or scraped_lang)
+    genres = [g["name"] for g in (tdoc.get("genres") or []) if g.get("name")]
+    pack = choose_pack_bucket("show", clean_name, release_name, orig_lang, genres)
+
+    poster = f"https://image.tmdb.org/t/p/original{tdoc['poster_path']}" if tdoc.get("poster_path") else ""
+    fanart = f"https://image.tmdb.org/t/p/original{tdoc['backdrop_path']}" if tdoc.get("backdrop_path") else ""
+    plot = clean_str(tdoc.get("overview") or release_name)
+
+    episodes = []
+    quals = []
+    for ep in (seed_item.get("episodes") or []):
+        if not isinstance(ep, dict) or not ep.get("file_id"):
+            continue
+        s_num = int(ep.get("season") or 1)
+        e_num = int(ep.get("episode") or 0)
+        ver = clean_str(ep.get("version") or "1080p")
+        if ver and ver not in quals:
+            quals.append(ver)
+        meta_ep = ep_map.get((s_num, e_num), {})
+        episodes.append({
+            "file_id": clean_str(ep["file_id"]),
+            "source": "gdflix",
+            "tmdb_id": tmdb_id,
+            "season": s_num,
+            "episode": e_num,
+            "version": ver,
+            "codec": clean_str(ep.get("codec") or ""),
+            "size": clean_str(ep.get("size") or ""),
+            "title": meta_ep.get("title") or clean_str(ep.get("title") or f"Episode {e_num:02d}"),
+            "new_name": clean_str(ep.get("new_name") or ""),
+            "plot": clean_str(ep.get("plot") or release_name),
+            "thumb": meta_ep.get("thumb") or poster,
+            "fanart": meta_ep.get("fanart") or fanart,
+        })
+
+    _, prefix_id, _ = PACK_DIRS[pack]
+    rec = {
+        "id": f"{prefix_id}-{seq_num:04d}",
+        "tmdb_id": tmdb_id,
+        "imdb_id": imdb_id,
+        "media_type": "episode",
+        "clean_name": clean_name,
+        "release_name": release_name,
+        "year": year,
+        "orig_lang": orig_lang,
+        "qualities": quals,
+        "kodi_title": f"{clean_name} ({year}) • {len(episodes)} Episodes" if year else f"{clean_name} • {len(episodes)} Episodes",
+        "plot": plot,
+        "poster": poster,
+        "fanart": fanart,
+        "source_url": clean_str(seed_item.get("source_url") or ""),
+        "episodes": episodes,
+    }
+    return pack, rec
+
+
+def dump_compact_children(items, child_key):
+    lines = ["["]
+    for i, item in enumerate(items):
+        item_copy = dict(item)
+        children = item_copy.pop(child_key, [])
+        body = json.dumps(item_copy, ensure_ascii=False, indent=2)
+        closing_idx = body.rfind("}")
+        if closing_idx != -1:
+            prefix = body[:closing_idx].rstrip()
+            if not prefix.endswith("{"):
+                prefix += ","
+            c_lines = []
+            for ci, ch in enumerate(children):
+                ch_one_line = json.dumps(ch, ensure_ascii=False, separators=(",", ": "))
+                comma = "," if ci < len(children) - 1 else ""
+                c_lines.append(f"    {ch_one_line}{comma}")
+            c_block = f'  "{child_key}": [\n' + "\n".join(c_lines) + "\n  ]"
+            entry_str = f"{prefix}\n{c_block}\n}}"
+        else:
+            entry_str = json.dumps(item, ensure_ascii=False, indent=2)
+        if i < len(items) - 1:
+            entry_str += ","
+        lines.append(entry_str)
+    lines.append("]")
+    return "\n".join(lines) + "\n"
+
+
+def build_group_hub_list(all_items, fresh_ids, limit=8, fresh_slots=5, recent_slots=3):
+    out = []
+    seen = set()
+
+    def make_hub_card(it, tag):
+        return {
+            "id": it.get("id", ""),
+            "feed_tag": tag,
+            "media_type": it.get("media_type", "movie"),
+            "clean_name": it.get("clean_name", ""),
+            "release_name": it.get("release_name", ""),
+            "year": it.get("year", 0),
+            "orig_lang": it.get("orig_lang", "z0"),
+            "kodi_title": it.get("kodi_title", ""),
+            "poster": it.get("poster", ""),
+            "fanart": it.get("fanart", ""),
+        }
+
+    for it in reversed(all_items):
+        if len(out) >= min(limit, fresh_slots):
+            break
+        iid = str(it.get("id") or "")
+        if iid and iid in fresh_ids and iid not in seen:
+            seen.add(iid)
+            out.append(make_hub_card(it, "NEW"))
+
+    for it in reversed(all_items):
+        if len(out) >= limit:
+            break
+        iid = str(it.get("id") or "")
+        if iid and iid not in seen:
+            seen.add(iid)
+            tag = "NEW" if len(out) < fresh_slots else "RECENTLY ADDED"
+            out.append(make_hub_card(it, tag))
+
+    return out[:limit]
+
+
+def main():
+    t0 = time.time()
+    workers = 10
+    refresh_tmdb = True
+    for arg in sys.argv[1:]:
+        if arg.startswith("--workers="):
+            workers = max(1, int(arg.split("=", 1)[1]))
+        elif arg.startswith("--refresh-tmdb="):
+            refresh_tmdb = arg.split("=", 1)[1].strip().lower() in ("1", "true", "yes")
+
+    if not os.path.exists(SEED_FILE):
+        print(f"[BUILD] Seed file missing: {SEED_FILE}")
+        return
+
+    with open(SEED_FILE, "r", encoding="utf-8") as f:
+        loaded = json.load(f)
+
+    seed_items = loaded.get("items", []) if isinstance(loaded, dict) else (loaded if isinstance(loaded, list) else [])
+    if not seed_items:
+        print("[BUILD] No items in vault_seed.json")
+        return
+
+    if refresh_tmdb and TMDB_KEY:
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            futs = []
+            for row in seed_items:
+                if not isinstance(row, dict):
+                    continue
+                if row.get("kind") == "show":
+                    futs.append(ex.submit(
+                        fetch_tmdb_tv,
+                        row.get("tmdb_id"),
+                        row.get("imdb_id", ""),
+                        row.get("clean_name", ""),
+                        row.get("year", 0),
+                    ))
+                else:
+                    futs.append(ex.submit(
+                        fetch_tmdb_movie,
+                        row.get("tmdb_id"),
+                        row.get("imdb_id", ""),
+                        row.get("clean_name", ""),
+                        row.get("year", 0),
+                    ))
+            for fut in as_completed(futs):
+                try:
+                    fut.result()
+                except Exception:
+                    pass
+
+    grouped = {k: [] for k in PACK_DIRS}
+    for seq, row in enumerate(seed_items, start=1):
+        if not isinstance(row, dict):
+            continue
+        if row.get("kind") == "show":
+            if not row.get("episodes"):
+                continue
+            pack, rec = build_show_record(row, seq)
+        else:
+            pack, rec = build_movie_record(row, seq)
+        grouped[pack].append(rec)
+
+    fresh_ids = {
+        f"{PACK_DIRS[choose_pack_bucket('show' if r.get('kind')=='show' else 'movie', r.get('clean_name',''), r.get('release_name',''), to_pack_lang_code(r.get('scraped_lang','')), [])][1]}-{idx:04d}"
+        for idx, r in enumerate(seed_items[-25:], start=max(1, len(seed_items) - 24))
+        if isinstance(r, dict)
+    }
+
+    hub_groups = {}
+    for pack, (p_dir, prefix, child_key) in PACK_DIRS.items():
+        os.makedirs(p_dir, exist_ok=True)
+        lang_buckets = {lc: [] for lc in LANG_CODES}
+        for rec in grouped[pack]:
+            lc = to_pack_lang_code(rec.get("orig_lang"))
+            lang_buckets[lc].append(rec)
+
+        for lc in LANG_CODES:
+            fpath = os.path.join(p_dir, f"{prefix}_{lc}.json")
+            with open(fpath, "w", encoding="utf-8") as f:
+                f.write(dump_compact_children(lang_buckets[lc], child_key))
+
+        hub_groups[pack] = build_group_hub_list(grouped[pack], fresh_ids, limit=8, fresh_slots=5, recent_slots=3)
+        print(f"[BUILD {pack}] total={len(grouped[pack])} | hub={len(hub_groups[pack])}")
+
+    os.makedirs(STORE_DIR, exist_ok=True)
+    with open(HUB_FILE, "w", encoding="utf-8") as f:
+        json.dump({
+            "updated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "per_group_limit": 8,
+            "fresh_slots": 5,
+            "recent_slots": 3,
+            "groups": hub_groups,
+        }, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+    print(f"[BUILD DONE] Completed in {round(time.time() - t0, 2)}s -> {HUB_FILE}")
+
+
+if __name__ == "__main__":
+    main()
