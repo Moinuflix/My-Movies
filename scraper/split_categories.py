@@ -12,8 +12,10 @@ _ctx.verify_mode = ssl.CERT_NONE
 TMDB_KEY = os.environ.get("TMDB_KEY", "051ccf72e026820cb53b8b8531b6a2ba")
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data")
-MOVIES_FILE = os.path.join(DATA_DIR, "movies.json")
-INDEX_FILE = os.path.join(DATA_DIR, "movies_index.json")
+MOVIES_DIR = os.path.join(DATA_DIR, "movies")
+MOVIES_FILE = os.path.join(MOVIES_DIR, "movies.json")
+LEGACY_MOVIES_FILE = os.path.join(DATA_DIR, "movies.json")
+INDEX_FILE = os.path.join(MOVIES_DIR, "movies_index.json")
 
 LANG_FILE_MAP = {
     "en": "movies_en.json",
@@ -39,9 +41,11 @@ LANG_LABELS = {
 
 _TMDB_CACHE = {}
 
+
 def clean_str(val):
     s = html.unescape(re.sub(r"<[^>]+>", "", str(val or "")))
     return re.sub(r"\s+", " ", s).strip()
+
 
 def fetch_tmdb_movie(tmdb_id):
     tid = int(tmdb_id or 0)
@@ -60,6 +64,7 @@ def fetch_tmdb_movie(tmdb_id):
         pass
     _TMDB_CACHE[tid] = {}
     return {}
+
 
 def parse_langs_from_text(text):
     txt = str(text or "")
@@ -81,10 +86,10 @@ def parse_langs_from_text(text):
             found.append(label)
     return found
 
+
 def parse_audio_info(text):
     s = str(text or "")
     tags = []
-    audio_objs = []
 
     is_atmos = bool(re.search(r"\bAtmos\b", s, re.I))
     m_ch = re.search(r"\b(7\.1|5\.1|2\.0)\b", s)
@@ -120,6 +125,7 @@ def parse_audio_info(text):
         audio_item["bitrate_kbps"] = bitrate
 
     return tags, ([audio_item] if audio_item else [])
+
 
 def normalize_version_entry(movie, idx, v):
     clean_name = clean_str(movie.get("clean_name") or movie.get("title") or "Movie")
@@ -183,6 +189,22 @@ def normalize_version_entry(movie, idx, v):
         out_v["audio"] = audio_list
     return out_v
 
+
+def build_full_kodi_title(clean_name, release_name, year, qualities, audio_tags, avail_langs):
+    yr_part = f" ({year})" if year else ""
+    base_full = release_name if (release_name and release_name.lower() != clean_name.lower()) else f"{clean_name}{yr_part}"
+    if year and str(year) not in base_full:
+        base_full = f"{base_full} ({year})"
+    parts = [base_full]
+    if qualities:
+        parts.append(" · ".join(qualities))
+    if audio_tags:
+        parts.append(" · ".join(audio_tags))
+    if avail_langs:
+        parts.append(" + ".join(avail_langs))
+    return " • ".join(parts)
+
+
 def build_category_record(movie, seq_num, tmdb_doc):
     clean_name = clean_str(movie.get("clean_name") or movie.get("title") or "Movie")
     release_name = clean_str(movie.get("release_name") or clean_name)
@@ -214,14 +236,7 @@ def build_category_record(movie, seq_num, tmdb_doc):
             if lg not in avail_langs:
                 avail_langs.append(lg)
 
-    yr_part = f" ({year})" if year else ""
-    q_part = " · ".join(qualities)
-    a_part = " · ".join(audio_tags)
-    kodi_title = f"{clean_name}{yr_part}"
-    if q_part:
-        kodi_title += f" • {q_part}"
-    if a_part:
-        kodi_title += f" • {a_part}"
+    kodi_title = build_full_kodi_title(clean_name, release_name, year, qualities, audio_tags, avail_langs)
 
     plot = clean_str(tmdb_doc.get("overview") or movie.get("plot") or "")
     poster = clean_str((f"https://image.tmdb.org/t/p/original{tmdb_doc['poster_path']}" if tmdb_doc.get("poster_path") else "") or movie.get("poster") or "")
@@ -248,13 +263,15 @@ def build_category_record(movie, seq_num, tmdb_doc):
     rec["versions"] = versions
     return rec
 
+
 def main():
     t0 = time.time()
-    if not os.path.exists(MOVIES_FILE):
-        print("[SPLIT] data/movies.json not found, skipping split.")
+    src_file = MOVIES_FILE if os.path.exists(MOVIES_FILE) else LEGACY_MOVIES_FILE
+    if not os.path.exists(src_file):
+        print("[SPLIT] movies.json not found in data/movies/ or data/, skipping split.")
         return
 
-    with open(MOVIES_FILE, "r", encoding="utf-8") as f:
+    with open(src_file, "r", encoding="utf-8") as f:
         movies = json.load(f)
 
     if not isinstance(movies, list):
@@ -279,7 +296,7 @@ def main():
         lang_key = item["orig_lang"] if item["orig_lang"] in buckets else "other"
         buckets[lang_key].append(item)
 
-    os.makedirs(DATA_DIR, exist_ok=True)
+    os.makedirs(MOVIES_DIR, exist_ok=True)
     index_summary = {
         "total_movies": len(movies),
         "updated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -288,16 +305,17 @@ def main():
 
     for code, items in buckets.items():
         fname = LANG_FILE_MAP.get(code, "movies_other.json")
-        fpath = os.path.join(DATA_DIR, fname)
+        fpath = os.path.join(MOVIES_DIR, fname)
         with open(fpath, "w", encoding="utf-8") as f:
-            json.dump(items, f, ensure_ascii=False, indent=2)
-        index_summary["categories"][code] = {"file": f"data/{fname}", "count": len(items)}
-        print(f"[SPLIT] {fname}: {len(items)} movies")
+            json.dump(items, f, ensure_ascii=False)
+        index_summary["categories"][code] = {"file": f"data/movies/{fname}", "count": len(items)}
+        print(f"[SPLIT] data/movies/{fname}: {len(items)} movies")
 
     with open(INDEX_FILE, "w", encoding="utf-8") as f:
-        json.dump(index_summary, f, ensure_ascii=False, indent=2)
+        json.dump(index_summary, f, ensure_ascii=False)
 
-    print(f"[SPLIT DONE] Rebuilt all category files & movies_index.json in {round(time.time() - t0, 2)}s")
+    print(f"[SPLIT DONE] Rebuilt all category files & data/movies/movies_index.json in {round(time.time() - t0, 2)}s")
+
 
 if __name__ == "__main__":
     main()
