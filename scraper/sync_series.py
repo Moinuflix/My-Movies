@@ -22,33 +22,23 @@ TMDB_KEY = os.environ.get("TMDB_KEY", "051ccf72e026820cb53b8b8531b6a2ba")
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data")
-SERIES_OUT = os.path.join(DATA_DIR, "series.json")
-SERIES_INDEX_OUT = os.path.join(DATA_DIR, "series_index.json")
-TV_INDEX_OUT = os.path.join(DATA_DIR, "tvshows_index.json")
+SERIES_DIR = os.path.join(DATA_DIR, "series")
+TVSHOWS_DIR = os.path.join(DATA_DIR, "tvshows")
+
+SERIES_OUT = os.path.join(SERIES_DIR, "series.json")
+SERIES_INDEX_OUT = os.path.join(SERIES_DIR, "series_index.json")
+TV_INDEX_OUT = os.path.join(TVSHOWS_DIR, "tvshows_index.json")
+LEGACY_SERIES_OUT = os.path.join(DATA_DIR, "series.json")
 SAVE_LOCK = threading.Lock()
 
+LANG_CODES = ("ta", "hi", "te", "ml", "kn", "en", "ja", "ko", "other")
+
 SERIES_LANG_FILES = {
-    "ta": os.path.join(DATA_DIR, "series_ta.json"),
-    "hi": os.path.join(DATA_DIR, "series_hi.json"),
-    "te": os.path.join(DATA_DIR, "series_te.json"),
-    "ml": os.path.join(DATA_DIR, "series_ml.json"),
-    "kn": os.path.join(DATA_DIR, "series_kn.json"),
-    "en": os.path.join(DATA_DIR, "series_en.json"),
-    "ja": os.path.join(DATA_DIR, "series_ja.json"),
-    "ko": os.path.join(DATA_DIR, "series_ko.json"),
-    "other": os.path.join(DATA_DIR, "series_other.json"),
+    code: os.path.join(SERIES_DIR, f"series_{code}.json") for code in LANG_CODES
 }
 
 TV_LANG_FILES = {
-    "ta": os.path.join(DATA_DIR, "tvshows_ta.json"),
-    "hi": os.path.join(DATA_DIR, "tvshows_hi.json"),
-    "te": os.path.join(DATA_DIR, "tvshows_te.json"),
-    "ml": os.path.join(DATA_DIR, "tvshows_ml.json"),
-    "kn": os.path.join(DATA_DIR, "tvshows_kn.json"),
-    "en": os.path.join(DATA_DIR, "tvshows_en.json"),
-    "ja": os.path.join(DATA_DIR, "tvshows_ja.json"),
-    "ko": os.path.join(DATA_DIR, "tvshows_ko.json"),
-    "other": os.path.join(DATA_DIR, "tvshows_other.json"),
+    code: os.path.join(TVSHOWS_DIR, f"tvshows_{code}.json") for code in LANG_CODES
 }
 
 LANG_ALIASES = {
@@ -438,7 +428,9 @@ def clean_episodes_list(eps):
     return out
 
 def write_split_outputs(all_items):
-    os.makedirs(DATA_DIR, exist_ok=True)
+    os.makedirs(SERIES_DIR, exist_ok=True)
+    os.makedirs(TVSHOWS_DIR, exist_ok=True)
+
     with open(SERIES_OUT, "w", encoding="utf-8") as f:
         json.dump(all_items, f, ensure_ascii=False, indent=2)
 
@@ -457,21 +449,21 @@ def write_split_outputs(all_items):
         with open(path, "w", encoding="utf-8") as f:
             json.dump(series_buckets[code], f, ensure_ascii=False, indent=2)
         series_counts[code] = len(series_buckets[code])
-        print(f"[SPLIT_SERIES] {os.path.basename(path)}: {len(series_buckets[code])} shows")
+        print(f"[SPLIT_SERIES] data/series/{os.path.basename(path)}: {len(series_buckets[code])} shows")
 
     tv_counts = {}
     for code, path in TV_LANG_FILES.items():
         with open(path, "w", encoding="utf-8") as f:
             json.dump(tv_buckets[code], f, ensure_ascii=False, indent=2)
         tv_counts[code] = len(tv_buckets[code])
-        print(f"[SPLIT_TV] {os.path.basename(path)}: {len(tv_buckets[code])} shows")
+        print(f"[SPLIT_TV] data/tvshows/{os.path.basename(path)}: {len(tv_buckets[code])} shows")
 
     with open(SERIES_INDEX_OUT, "w", encoding="utf-8") as f:
         json.dump({
             "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "total": sum(series_counts.values()),
             "languages": series_counts,
-            "files": {k: f"data/series_{k}.json" for k in SERIES_LANG_FILES}
+            "files": {k: f"data/series/series_{k}.json" for k in SERIES_LANG_FILES}
         }, f, ensure_ascii=False, indent=2)
 
     with open(TV_INDEX_OUT, "w", encoding="utf-8") as f:
@@ -479,7 +471,7 @@ def write_split_outputs(all_items):
             "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "total": sum(tv_counts.values()),
             "languages": tv_counts,
-            "files": {k: f"data/tvshows_{k}.json" for k in TV_LANG_FILES}
+            "files": {k: f"data/tvshows/tvshows_{k}.json" for k in TV_LANG_FILES}
         }, f, ensure_ascii=False, indent=2)
 
 def main():
@@ -496,8 +488,9 @@ def main():
             delay = max(0.0, float(arg.split("=", 1)[1]))
 
     existing = []
-    if os.path.exists(SERIES_OUT):
-        with open(SERIES_OUT, "r", encoding="utf-8") as f:
+    source_existing = SERIES_OUT if os.path.exists(SERIES_OUT) else LEGACY_SERIES_OUT
+    if os.path.exists(source_existing):
+        with open(source_existing, "r", encoding="utf-8") as f:
             existing = json.load(f)
 
     by_id = {}
