@@ -1,0 +1,47 @@
+name: Step 2 - Route Existing Sources
+
+on:
+  workflow_dispatch:
+    inputs:
+      workers:
+        description: "Parallel TMDb workers"
+        required: false
+        default: "10"
+
+permissions:
+  contents: write
+
+jobs:
+  route-store:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run vault_route.py on existing _sources
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+          FANART_KEY: ${{ secrets.FANART_KEY }}
+          OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
+        run: |
+          WORKERS="${{ github.event.inputs.workers || '10' }}"
+          python scraper/vault_route.py --workers="$WORKERS"
+
+      - name: Commit and push routed store
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add store/
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: route store packs via TMDb ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git push
+          fi
