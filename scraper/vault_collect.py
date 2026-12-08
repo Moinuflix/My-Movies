@@ -152,12 +152,11 @@ def is_series_url_or_title(title_str, url_str):
     return False
 
 
-def discover_movie_urls(site_base, max_pages=60, delay=0.0):
-    seed_targets = [(0, f"{site_base}/movie/"), (0.5, f"{site_base}/movies/")]
+def discover_movie_urls(site_base, max_pages=516, delay=0.0):
+    seed_targets = [(0, f"{site_base}/"), (0.2, f"{site_base}/movie/"), (0.5, f"{site_base}/movies/")]
     for p in range(2, max_pages + 1):
-        seed_targets.append((p, f"{site_base}/movies/page/{p}/"))
-        if p <= 10:
-            seed_targets.append((p + 0.2, f"{site_base}/movie/page/{p}/"))
+        seed_targets.append((p, f"{site_base}/page/{p}/"))
+        seed_targets.append((p + 0.3, f"{site_base}/movies/page/{p}/"))
 
     page_results = {}
     escaped_base = re.escape(site_base)
@@ -176,7 +175,7 @@ def discover_movie_urls(site_base, max_pages=60, delay=0.0):
         except Exception:
             return order_key, []
 
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=10) as ex:
         futs = [ex.submit(fetch_target, k, u) for k, u in seed_targets]
         for fut in as_completed(futs):
             k, u_list = fut.result()
@@ -188,14 +187,15 @@ def discover_movie_urls(site_base, max_pages=60, delay=0.0):
             if u not in seen:
                 seen.add(u)
                 urls.append(u)
-    print(f"[DISCOVER MOVIES] {len(urls)} URLs")
+    print(f"[DISCOVER MOVIES] {len(urls)} URLs (up to {max_pages} pages)")
     return urls
 
 
-def discover_show_urls(site_base, max_pages=40, delay=0.0):
+def discover_show_urls(site_base, max_pages=516, delay=0.0):
     seed_targets = [(0, f"{site_base}/series/"), (0.5, f"{site_base}/")]
     for p in range(2, max_pages + 1):
-        seed_targets.append((p, f"{site_base}/series/page/{p}/"))
+        seed_targets.append((p, f"{site_base}/page/{p}/"))
+        seed_targets.append((p + 0.3, f"{site_base}/series/page/{p}/"))
 
     page_results = {}
 
@@ -214,7 +214,7 @@ def discover_show_urls(site_base, max_pages=40, delay=0.0):
         except Exception:
             return order_key, []
 
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=10) as ex:
         futs = [ex.submit(fetch_target, k, u) for k, u in seed_targets]
         for fut in as_completed(futs):
             k, u_list = fut.result()
@@ -226,7 +226,7 @@ def discover_show_urls(site_base, max_pages=40, delay=0.0):
             if u not in seen:
                 seen.add(u)
                 urls.append(u)
-    print(f"[DISCOVER SHOWS] {len(urls)} URLs")
+    print(f"[DISCOVER SHOWS] {len(urls)} URLs (up to {max_pages} pages)")
     return urls
 
 
@@ -499,6 +499,7 @@ def main():
     t0 = time.time()
     source_name = "tvtoon"
     max_new = 0
+    max_pages = 516
     workers = 8
     delay = 0.1
 
@@ -507,6 +508,8 @@ def main():
             source_name = arg.split("=", 1)[1].strip().lower()
         elif arg.startswith("--limit="):
             max_new = int(arg.split("=", 1)[1])
+        elif arg.startswith("--max-pages="):
+            max_pages = max(1, int(arg.split("=", 1)[1]))
         elif arg.startswith("--workers="):
             workers = max(1, int(arg.split("=", 1)[1]))
         elif arg.startswith("--delay="):
@@ -536,10 +539,10 @@ def main():
 
     added = 0
 
-    m_urls = [u for u in discover_movie_urls(site_base, max_pages=60, delay=delay) if u not in by_url]
+    m_urls = [u for u in discover_movie_urls(site_base, max_pages=max_pages, delay=delay) if u not in by_url]
     if max_new > 0:
         m_urls = m_urls[:max_new]
-    print(f"[{source_name.upper()} MOVIES] Pending: {len(m_urls)} | Workers: {workers}")
+    print(f"[{source_name.upper()} MOVIES] Pending: {len(m_urls)} | Pages: {max_pages} | Workers: {workers}")
     with ThreadPoolExecutor(max_workers=workers) as ex:
         futs = {ex.submit(collect_one_movie, u, source_name, site_base, delay): u for u in m_urls}
         for fut in as_completed(futs):
@@ -553,10 +556,10 @@ def main():
             except Exception as e:
                 print(f"[MOVIE ERR] {u}: {e}")
 
-    s_urls = [u for u in discover_show_urls(site_base, max_pages=40, delay=delay) if u not in by_url]
+    s_urls = [u for u in discover_show_urls(site_base, max_pages=max_pages, delay=delay) if u not in by_url]
     if max_new > 0:
         s_urls = s_urls[:max_new]
-    print(f"[{source_name.upper()} SHOWS] Pending: {len(s_urls)} | Workers: {workers}")
+    print(f"[{source_name.upper()} SHOWS] Pending: {len(s_urls)} | Pages: {max_pages} | Workers: {workers}")
     with ThreadPoolExecutor(max_workers=workers) as ex:
         futs = {ex.submit(collect_one_show, u, source_name, site_base, delay): u for u in s_urls}
         for fut in as_completed(futs):
