@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090d">
+<title>MoinuFlix — Admin Studio (store/m_pack Sync & Telegram Bulk Parser)</title>
+<style>
+:root{--bg:#08090d;--panel:#11131b;--panel2:#191c27;--line:#292d3a;--text:#f5f5f7;--muted:#a3a6b2;--pink:#e83d9b;--gold:#f2bd57;--cyan:#6dd6ed;--green:#54d49b;--danger:#ff6b78}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:30;background:#090a0fee;backdrop-filter:blur(16px);border-bottom:1px solid #ffffff12;padding:12px clamp(12px,3vw,34px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:19px;font-weight:900;letter-spacing:-.5px}.brand span{color:var(--pink)}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,select,textarea{min-width:0;background:#151722;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--pink);box-shadow:0 0 0 3px #e83d9b1c}
+button,.btn{border:1px solid var(--line);background:#171a24;color:var(--text);border-radius:10px;padding:10px 13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{border-color:#e83d9b88;background:#202330}
+.primary{background:var(--pink);border-color:var(--pink);color:white}.primary:hover{background:#ce2e86}
+.green-btn{background:#54d49b1e;border-color:#54d49b66;color:#7ef0be}
+.gold-btn{background:#f2bd5720;border-color:#f2bd5766;color:#f7d18a}
+.danger-btn{background:#ff6b781e;border-color:#ff6b7866;color:#ff9ba4}
+main{max-width:1600px;margin:auto;padding:20px clamp(12px,3vw,34px) 70px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}.toolbar #searchBox{flex:1;min-width:180px}.status{font-size:12px;color:var(--muted);margin-left:auto}
+.section-title{font-size:19px;font-weight:850;margin:18px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.section-left{display:flex;align-items:center;gap:10px}.section-left:before{content:"";width:4px;height:20px;background:var(--pink);border-radius:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:15px}
+.card{min-width:0;border:1px solid #ffffff12;background:#11131b;border-radius:13px;overflow:hidden;cursor:pointer;transition:.18s transform,.18s border-color}
+.card:hover{transform:translateY(-3px);border-color:#e83d9b99}
+.poster{height:255px;position:relative;background:linear-gradient(140deg,#252938,#11131b);overflow:hidden}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}.poster-fallback{height:100%;display:grid;place-items:center;color:#777;font-weight:900;font-size:36px}
+.year-tag,.count-tag{position:absolute;top:9px;background:#08090ddc;border:1px solid #ffffff25;border-radius:6px;padding:5px 7px;font-size:11px;font-weight:800}.year-tag{left:9px}.count-tag{right:9px;color:var(--cyan)}
+.card-info{padding:12px}.card-title{font-size:14px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card-sub{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.45;min-height:32px}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;align-items:center}.badge{font-size:10px;font-weight:800;padding:4px 7px;border-radius:5px;background:#e83d9b1c;border:1px solid #e83d9b4a;color:#ff9bcf}.badge.blue{background:#6dd6ed18;border-color:#6dd6ed44;color:#8ee5f5}.badge.gold{background:#f2bd5718;border-color:#f2bd5744;color:#f7d18a}.badge.green{background:#54d49b18;border-color:#54d49b44;color:#7ef0be}
+.pager{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:26px;padding:14px;background:#11131b;border:1px solid #ffffff12;border-radius:14px}
+.pager-info{font-size:13px;font-weight:800;color:var(--gold);padding:0 10px}
+.empty{padding:45px 15px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.backdrop{position:fixed;inset:0;z-index:60;background:#000d;display:none;align-items:center;justify-content:center;padding:14px}.backdrop.open{display:flex}
+.modal{width:min(900px,100%);max-height:92dvh;overflow:auto;background:#10121a;border:1px solid #ffffff20;border-radius:16px;box-shadow:0 20px 80px #000b}
+.modal-head{position:sticky;top:0;z-index:2;background:#10121af2;backdrop-filter:blur(10px);padding:15px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modal-head h2{font-size:18px;margin:0}.modal-body{padding:18px;display:grid;gap:14px}
+.mode-tabs{display:flex;gap:8px;flex-wrap:wrap;background:#151722;padding:6px;border-radius:12px;border:1px solid var(--line)}
+.mode-tab{flex:1;justify-content:center;border:none;background:transparent;color:var(--muted);padding:9px 12px;border-radius:8px;font-weight:800}
+.mode-tab.active{background:var(--pink);color:#fff}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-size:11px;color:var(--muted);font-weight:800;margin:0 0 6px}.field input,.field select,.field textarea{width:100%}.field.full{grid-column:1/-1}.help{font-size:11px;color:var(--muted);line-height:1.5}
+.parsed-box{background:#151722;border:1px solid #6dd6ed44;border-radius:12px;padding:12px;display:grid;gap:8px}
+.parsed-item{background:#10121a;border:1px solid var(--line);border-radius:9px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+.version{background:#171a24;border:1px solid var(--line);border-radius:12px;padding:13px;display:grid;gap:8px}
+.toast{position:fixed;z-index:100;bottom:18px;left:50%;transform:translateX(-50%);background:#f2bd57;color:#151515;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:850;display:none;max-width:calc(100% - 24px);box-shadow:0 8px 30px #0008}
+.progress{height:8px;border-radius:20px;background:#252938;overflow:hidden}.progress>i{display:block;height:100%;width:0;background:var(--pink);transition:width .25s}
+@media(max-width:700px){.topbar{align-items:flex-start}.brand{width:100%}.actions{width:100%}.actions button,.actions .btn{flex:1;justify-content:center}.toolbar{display:grid;grid-template-columns:1fr 1fr}.toolbar #searchBox{grid-column:1/-1}.status{grid-column:1/-1;margin:0}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.poster{height:clamp(170px,58vw,240px)}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">🛠 MOINU<span>FLIX</span> <small style="font-size:10px;color:#9da0ad">ADMIN STUDIO (store/m_pack)</small></div>
+  <div class="actions">
+    <a class="btn" href="movies.html">🎬 Movies Viewer</a>
+    <button onclick="openSettings()">⚙ GitHub Settings</button>
+    <button class="green-btn" onclick="sortAndCleanShard()">🧹 Sort GB &amp; Clean</button>
+    <button class="gold-btn" onclick="pushDirtyShards()">💾 Push store/m_pack</button>
+    <button onclick="openTriggerModal()">⚡ Trigger Workflow</button>
+    <button class="primary" onclick="openAddModal()">＋ Paste Post / Add Movie</button>
+    <button onclick="loadAllShards(true)" aria-label="Refresh">↻</button>
+  </div>
+</header>
+
+<main>
+ <div class="toolbar">
+  <input id="searchBox" type="search" placeholder="Search movie, ID (m-0010), TMDb/IMDb, OTT tag..." oninput="resetPageAndRender()">
+  <select id="langBox" onchange="onLanguageChange()">
+    <option value="ALL">All Languages (store/m_pack/*)</option>
+    <option value="ta">Tamil (m_ta.json)</option>
+    <option value="hi">Hindi (m_hi.json)</option>
+    <option value="te">Telugu (m_te.json)</option>
+    <option value="ml">Malayalam (m_ml.json)</option>
+    <option value="kn">Kannada (m_kn.json)</option>
+    <option value="en">English (m_en.json)</option>
+    <option value="ja">Japanese (m_ja.json)</option>
+    <option value="ko">Korean (m_ko.json)</option>
+    <option value="z0">Other (m_z0.json)</option>
+  </select>
+  <select id="qualBox" onchange="resetPageAndRender()">
+    <option value="ALL">All Qualities</option>
+    <option value="4K">4K UHD / 2160p</option>
+    <option value="1080p">1080p</option>
+    <option value="720p">720p</option>
+  </select>
+  <div class="status" id="statusLine">Loading store/m_pack/…</div>
+ </div>
+
+ <div id="workflowBox" style="display:none;background:#151722;border:1px solid var(--line);padding:13px;border-radius:12px;margin-bottom:18px">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;font-weight:700">
+    <span id="workflowText" style="color:var(--gold)">Workflow status</span>
+    <span id="workflowCount" style="color:var(--cyan)">Ready</span>
+  </div>
+  <div class="progress"><i id="workflowProgress"></i></div>
+ </div>
+
+ <div class="section-title">
+   <div class="section-left" id="sectionHeading">All Movies (store/m_pack/)</div>
+   <div style="font-size:12px;color:var(--muted)" id="pageSummary">Page 1</div>
+ </div>
+ <div class="grid" id="grid"></div>
+
+ <div class="pager" id="pagerBar">
+   <button id="prevBtn" onclick="changePage(-1)">◀ Prev 12</button>
+   <span class="pager-info" id="pageIndicator">Page 1 of 1</span>
+   <button id="nextBtn" onclick="changePage(1)">Next 12 ▶</button>
+ </div>
+</main>
+
+<!-- Add / Paste Post Modal -->
+<div class="backdrop" id="addModal" onclick="if(event.target===this)closeModal('addModal')">
+ <div class="modal">
+  <div class="modal-head"><h2>Add Movie / Paste Telegram Links (store/m_pack)</h2><button onclick="closeModal('addModal')">✕</button></div>
+  <div class="modal-body">
+
+   <div class="mode-tabs">
+     <button type="button" class="mode-tab active" id="tabNew" onclick="setAddMode('new')">＋ Nayi Movie (New Movie)</button>
+     <button type="button" class="mode-tab" id="tabExisting" onclick="setAddMode('existing')">📂 Existing Movie Select Karein</button>
+   </div>
+
+   <div id="existingPickerBox" style="display:none;background:#151722;border:1px solid var(--line);padding:12px;border-radius:12px">
+     <div class="form-grid">
+       <div class="field">
+         <label>Filter Existing Movies</label>
+         <input id="existingFilterInput" placeholder="Type movie name (e.g. Dragon, American Beauty)..." oninput="populateExistingMovieDropdown()">
+       </div>
+       <div class="field">
+         <label>Select Movie from Catalog (Variants will be added inside this movie)</label>
+         <select id="existingMovieSelect" onchange="onSelectExistingMovie()"></select>
+       </div>
+     </div>
+   </div>
+
+   <div class="field full">
+     <label>Paste Telegram / CineFlix Post OR Single Release Line (Auto-extracts Movie, Year, Languages &amp; All GDFlix Links)</label>
+     <textarea id="pastePostBox" rows="6" placeholder="Paste full Telegram post here (e.g. American Beauty (1999) with multiple .mkv files and https://gdflix.dev/file/... links)..." oninput="parsePastedPost()"></textarea>
+     <div class="help">Sirf movie details aur GDFlix links extract honge — donate/channel promo text automatically ignore ho jayega.</div>
+   </div>
+
+   <div id="parsedVariantsPreview" class="parsed-box" style="display:none"></div>
+
+   <div class="form-grid">
+     <div class="field"><label>Movie Name (clean_name)</label><input id="addCleanName" placeholder="American Beauty"></div>
+     <div class="field"><label>Release Title (release_name)</label><input id="addReleaseName" placeholder="American Beauty (1999) – 1080p BluRay | Dual Audio"></div>
+     <div class="field"><label>Release Year</label><input id="addYear" type="number" min="1888" max="2100" placeholder="1999"></div>
+     <div class="field"><label>Target Pack Shard (orig_lang)</label>
+       <select id="addOrigLang">
+         <option value="ta">Tamil (m_ta.json)</option>
+         <option value="hi">Hindi (m_hi.json)</option>
+         <option value="te">Telugu (m_te.json)</option>
+         <option value="ml">Malayalam (m_ml.json)</option>
+         <option value="kn">Kannada (m_kn.json)</option>
+         <option value="en">English (m_en.json)</option>
+         <option value="ja">Japanese (m_ja.json)</option>
+         <option value="ko">Korean (m_ko.json)</option>
+         <option value="z0">Other (m_z0.json)</option>
+       </select>
+     </div>
+     <div class="field"><label>OTT / Source Tag (ott_tag, e.g. BLURAY, NF, AMZN, SUNXT)</label><input id="addOttTag" placeholder="BLURAY"></div>
+     <div class="field"><label>Languages (comma separated)</label><input id="addLangs" placeholder="Tamil, English"></div>
+     <div class="field"><label>TMDb ID (Optional — auto-fetched if blank &amp; TMDb key set)</label><input id="addTmdbId" type="number" placeholder="14"></div>
+     <div class="field"><label>IMDb ID (Optional)</label><input id="addImdbId" placeholder="tt0169547"></div>
+   </div>
+
+   <details style="background:#151722;border:1px solid var(--line);border-radius:12px;padding:11px">
+     <summary style="cursor:pointer;font-weight:800;font-size:12px;color:var(--cyan)">＋ Manual Single Link Entry (If not using Paste Box above)</summary>
+     <div class="form-grid" style="margin-top:12px">
+       <div class="field"><label>Version / Quality (e.g. 1080p BluRay REMUX)</label><input id="manVersion" placeholder="1080p"></div>
+       <div class="field"><label>Codec (AVC / HEVC)</label><input id="manCodec" placeholder="HEVC"></div>
+       <div class="field"><label>Size (e.g. 4.36 GB)</label><input id="manSize" placeholder="4.36 GB"></div>
+       <div class="field"><label>GDFlix File ID or URL</label><input id="manFileId" placeholder="Q35QxS6fjlaAmPp"></div>
+     </div>
+   </details>
+
+   <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
+     <button onclick="closeModal('addModal')">Cancel</button>
+     <button class="primary" onclick="saveParsedMovieToStore()">💾 Save to store/m_pack/</button>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- Movie Detail & Delete/Manage Modal -->
+<div class="backdrop" id="detailModal" onclick="if(event.target===this)closeModal('detailModal')">
+ <div class="modal">
+   <div class="modal-head"><h2 id="dTitle">Movie Details</h2><button onclick="closeModal('detailModal')">✕</button></div>
+   <div class="modal-body" id="dBody"></div>
+ </div>
+</div>
+
+<!-- Custom Workflow Trigger Modal -->
+<div class="backdrop" id="triggerModal" onclick="if(event.target===this)closeModal('triggerModal')">
+ <div class="modal" style="max-width:540px">
+  <div class="modal-head"><h2>⚡ Trigger GitHub Workflow</h2><button onclick="closeModal('triggerModal')">✕</button></div>
+  <div class="modal-body">
+   <div class="field"><label>Workflow File</label><input id="wfFileInput" value="setup_and_run.yml"></div>
+   <div class="form-grid">
+     <div class="field"><label>Step</label>
+       <select id="wfStepInput">
+         <option value="all" selected>all (Collect + Route store/)</option>
+         <option value="collect_only">collect_only (Scrape only)</option>
+         <option value="build_only">build_only (Route existing sources)</option>
+       </select>
+     </div>
+     <div class="field"><label>Source</label>
+       <select id="wfSourceInput">
+         <option value="tvtoon" selected>tvtoon</option>
+         <option value="all">all</option>
+       </select>
+     </div>
+     <div class="field"><label>Max Pages</label><input id="wfPagesInput" type="number" value="5"></div>
+     <div class="field"><label>Workers</label><input id="wfWorkersInput" type="number" value="8"></div>
+   </div>
+   <div style="display:flex;justify-content:flex-end;gap:8px">
+     <button onclick="closeModal('triggerModal')">Cancel</button>
+     <button class="primary" onclick="dispatchCustomWorkflow()">🚀 Run Workflow Now</button>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- GitHub & TMDb Settings Modal -->
+<div class="backdrop" id="settingsModal" onclick="if(event.target===this)closeModal('settingsModal')">
+ <div class="modal" style="max-width:540px"><div class="modal-head"><h2>⚙ GitHub &amp; TMDb Settings</h2><button onclick="closeModal('settingsModal')">✕</button></div>
+  <div class="modal-body">
+   <div class="field"><label>Repository (owner/repo)</label><input id="cfgRepo" value="Moinuflix/My-Movies"></div>
+   <div class="field"><label>GitHub Personal Access Token (Required for Push &amp; Trigger)</label><input id="cfgGh" type="password" autocomplete="off" placeholder="ghp_…"></div>
+   <div class="field"><label>TMDb v3 API Key (Optional — auto-fetches poster, fanart, plot)</label><input id="cfgTmdb" value="051ccf72e026820cb53b8b8531b6a2ba"></div>
+   <div class="field"><label>Default Workflow File</label><input id="cfgWf" value="setup_and_run.yml"></div>
+   <button class="primary" onclick="saveCfg()">Save Settings</button>
+  </div>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE_MPACK_BASE = "https://raw.githubusercontent.com/Moinuflix/My-Movies/main/store/m_pack";
+const LANG_SHARDS = {
+  ta: {label: "Tamil", file: "m_ta.json"},
+  hi: {label: "Hindi", file: "m_hi.json"},
+  te: {label: "Telugu", file: "m_te.json"},
+  ml: {label: "Malayalam", file: "m_ml.json"},
+  kn: {label: "Kannada", file: "m_kn.json"},
+  en: {label: "English", file: "m_en.json"},
+  ja: {label: "Japanese", file: "m_ja.json"},
+  ko: {label: "Korean", file: "m_ko.json"},
+  z0: {label: "Other", file: "m_z0.json"}
+};
+
+const PAGE_SIZE = 12;
+let SHARD_CACHE = {};
+let ACTIVE_LIST = [];
+let DIRTY_SHARDS = new Set();
+let CURRENT_PAGE = 1;
+let ADD_MODE = "new";
+let PARSED_VERSIONS = [];
+let WORKFLOW_TIMER = null;
+
+const $ = id => document.getElementById(id);
+const token = () => sessionStorage.getItem("MF_GH") || localStorage.getItem("MF_GH_PERSIST") || "";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeImage = s => {
+  if (!s) return "";
+  const fixed = String(s).trim().replace(/^http:\/\//i, "https://");
+  try { const u = new URL(fixed); return u.protocol === "https:" ? u.href : ""; } catch { return ""; }
+};
+const varsOf = m => Array.isArray(m.versions) ? m.versions : [];
+const titleOf = m => m.clean_name || m.title || m.release_name || "Untitled";
+
+function normLangCode(raw) {
+  const s = String(raw || "").trim().toLowerCase();
+  const map = {tamil:"ta",ta:"ta",hindi:"hi",hi:"hi",telugu:"te",te:"te",malayalam:"ml",ml:"ml",kannada:"kn",kn:"kn",english:"en",en:"en",japanese:"ja",ja:"ja",korean:"ko",ko:"ko",other:"z0",z0:"z0"};
+  return LANG_SHARDS[map[s] || s] ? (map[s] || s) : "z0";
+}
+function shardFileForLang(code) { return (LANG_SHARDS[normLangCode(code)] || LANG_SHARDS.z0).file; }
+function toast(s) { $("toast").textContent = s; $("toast").style.display = "block"; clearTimeout(window.__toast); window.__toast = setTimeout(() => $("toast").style.display = "none", 3400); }
+function closeModal(id) { $(id).classList.remove("open"); }
+
+function openSettings() {
+  $("cfgRepo").value = localStorage.getItem("MF_REPO") || "Moinuflix/My-Movies";
+  $("cfgWf").value = localStorage.getItem("MF_WF") || "setup_and_run.yml";
+  $("cfgTmdb").value = localStorage.getItem("MF_TMDB") || "051ccf72e026820cb53b8b8531b6a2ba";
+  $("cfgGh").value = token();
+  $("settingsModal").classList.add("open");
+}
+function saveCfg() {
+  const repo = $("cfgRepo").value.trim();
+  const wf = $("cfgWf").value.trim();
+  const gh = $("cfgGh").value.trim();
+  const tmdb = $("cfgTmdb").value.trim();
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return toast("Repository must be owner/repo");
+  localStorage.setItem("MF_REPO", repo);
+  localStorage.setItem("MF_WF", wf || "setup_and_run.yml");
+  if (tmdb) localStorage.setItem("MF_TMDB", tmdb);
+  if (gh) {
+    sessionStorage.setItem("MF_GH", gh);
+    localStorage.setItem("MF_GH_PERSIST", gh);
+  } else {
+    sessionStorage.removeItem("MF_GH");
+    localStorage.removeItem("MF_GH_PERSIST");
+  }
+  closeModal("settingsModal");
+  toast("Settings saved!");
+}
+
+function parseSizeGb(sizeStr) {
+  const raw = String(sizeStr || "").replace(",", ".").trim();
+  const m = raw.match(/(\d+(?:\.\d+)?)\s*(TB|GB|MB|KB)?/i);
+  if (!m) return Number.MAX_SAFE_INTEGER;
+  const val = parseFloat(m[1]);
+  const u = (m[2] || "GB").toUpperCase();
+  if (u === "TB") return val * 1024;
+  if (u === "MB") return val / 1024;
+  if (u === "KB") return val / (1024 * 1024);
+  return val;
+}
+
+function extractGdflixId(raw) {
+  const s = String(raw || "").trim();
+  const m = s.match(/(?:file\/|id=)([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : s;
+}
+
+function detectLanguagesInText(text) {
+  const s = String(text || "");
+  const out = [];
+  const rules = [
+    [/\b(tamil|tam)\b/i, "Tamil"],
+    [/\b(hindi|hin)\b/i, "Hindi"],
+    [/\b(telugu|tel)\b/i, "Telugu"],
+    [/\b(malayalam|mal)\b/i, "Malayalam"],
+    [/\b(kannada|kan)\b/i, "Kannada"],
+    [/\b(english|eng)\b/i, "English"],
+    [/\b(japanese|jap)\b/i, "Japanese"],
+    [/\b(korean|kor)\b/i, "Korean"],
+    [/\b(french|fre)\b/i, "French"]
+  ];
+  for (const [rx, lbl] of rules) {
+    if (rx.test(s) && !out.includes(lbl)) out.push(lbl);
+  }
+  return out;
+}
+
+function parseAudioListFromLine(line) {
+  const list = [];
+  // Match bracketed audio blocks like [Tamil MP3 2.0 + English DTS-HD MA 5.1]
+  const bracketM = line.match(/\[([^\]]*(?:MP3|AAC|DD|AC3|E-AC-3|EAC3|DTS|TrueHD|FLAC|Atmos|2\.0|5\.1|7\.1)[^\]]*)\]/i);
+  const target = bracketM ? bracketM[1] : line;
+  const parts = target.split(/\+|\/|,/);
+  for (const part of parts) {
+    let codec = "";
+    if (/DTS-HD\s*MA/i.test(part)) codec = "DTS-HD MA";
+    else if (/\bDTS\b/i.test(part)) codec = "DTS";
+    else if (/\bTrueHD\b/i.test(part)) codec = "TrueHD";
+    else if (/\b(?:E-?AC-?3|DDP)\b/i.test(part)) codec = "E-AC-3";
+    else if (/\b(?:AC-?3|DD)\b/i.test(part)) codec = "AC-3";
+    else if (/\bMP3\b/i.test(part)) codec = "MP3";
+    else if (/\bAAC\b/i.test(part)) codec = "AAC";
+    else if (/\bFLAC\b/i.test(part)) codec = "FLAC";
+
+    let ch = "";
+    const chM = part.match(/\b(7\.1|5\.1|2\.1|2\.0)\b/);
+    if (chM) ch = chM[1];
+
+    const item = {};
+    if (codec) item.codec = codec;
+    if (ch) item.channels = ch;
+    if (/\bAtmos\b/i.test(part)) item.format = "Atmos";
+    if (Object.keys(item).length) list.push(item);
+  }
+  return list;
+}
+
+// Smart Telegram / CineFlix Post Parser: extracts ONLY movie info + mkv/gdflix links
+function parsePastedPost() {
+  const raw = $("pastePostBox").value || "";
+  if (!raw.trim()) {
+    PARSED_VERSIONS = [];
+    $("parsedVariantsPreview").style.display = "none";
+    return;
+  }
+
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+  // 1. Extract Movie Name & Year from header or DESCRIPTION block
+  let movieName = "";
+  let year = "";
+  let releaseTitle = "";
+
+  for (const l of lines) {
+    if (/^🎬\s*Movie\s*:/i.test(l)) {
+      movieName = l.replace(/^🎬\s*Movie\s*:/i, "").trim();
+    } else if (/^📅\s*Year\s*:/i.test(l)) {
+      const ym = l.match(/(19\d{2}|20\d{2})/);
+      if (ym) year = ym[1];
+    } else if (!releaseTitle && /^🎬\s*/.test(l) && !/^🎬\s*Movie\s*:/i.test(l)) {
+      releaseTitle = l.replace(/^🎬\s*/, "").trim();
+      const hm = releaseTitle.match(/^(.+?)\s*\((19\d{2}|20\d{2})\)/);
+      if (hm) {
+        if (!movieName) movieName = hm[1].trim();
+        if (!year) year = hm[2];
+      }
+    }
+  }
+
+  // Fallback from first .mkv line if header wasn't present
+  if (!movieName || !year) {
+    for (const l of lines) {
+      const mkvM = l.match(/^(.+?)\s*\((19\d{2}|20\d{2})\).*\.mkv/i);
+      if (mkvM) {
+        if (!movieName) movieName = mkvM[1].trim();
+        if (!year) year = mkvM[2];
+        break;
+      }
+    }
+  }
+
+  // 2. Extract Languages & OTT tag
+  let langs = [];
+  for (const l of lines) {
+    if (/^🌐\s*Languages\s*:/i.test(l)) {
+      langs = detectLanguagesInText(l);
+      break;
+    }
+  }
+  if (!langs.length) langs = detectLanguagesInText(raw.slice(0, 600));
+
+  let ottTag = "";
+  if (/\bBluRay\b/i.test(raw)) ottTag = "BLURAY";
+  else if (/\bNF\b|\bNetflix\b/i.test(raw)) ottTag = "NF";
+  else if (/\bAMZN\b|\bPrime\b/i.test(raw)) ottTag = "AMZN";
+  else if (/\bDSNP\b|\bJioHotstar\b|\bHotstar\b/i.test(raw)) ottTag = "DSNP";
+  else if (/\bSUNXT\b|\bSun\s*NXT\b/i.test(raw)) ottTag = "SUNXT";
+  else if (/\bZEE5\b/i.test(raw)) ottTag = "ZEE5";
+
+  // 3. Pair each .mkv filename line with its following gdflix URL
+  const foundVersions = [];
+  let pendingFileLine = "";
+
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    // Ignore promo / telegram channel lines
+    if (/t\.me\/|CineFlixSupportBot|SUPPORT CINEFLIX|Voluntary donations/i.test(l)) continue;
+
+    if (/\.mkv\b/i.test(l)) {
+      pendingFileLine = l;
+    }
+
+    const urlM = l.match(/https?:\/\/[^\s]*gdflix[^\s]*\/(?:file\/|download\.php\?id=)([A-Za-z0-9_-]+)/i);
+    if (urlM) {
+      const fileId = urlM[1];
+      const srcLine = pendingFileLine || l;
+      const cleanDisp = srcLine.replace(/\s*-\s*\[\s*[\d.]+\s*(?:GB|MB)\s*\]\s*$/i, "").trim();
+      const szM = srcLine.match(/\[\s*([\d.]+\s*(?:GB|MB))\s*\]/i) || srcLine.match(/\b([\d.]+\s*(?:GB|MB))\b/i);
+      const sizeStr = szM ? szM[1].toUpperCase() : "";
+
+      let res = "1080p";
+      if (/\b(2160p|4K)\b/i.test(srcLine)) res = "2160p";
+      else if (/\b720p\b/i.test(srcLine)) res = "720p";
+      else if (/\b480p\b/i.test(srcLine)) res = "480p";
+
+      let verLabel = res === "2160p" ? "4K UHD" : res;
+      if (/\bREMUX\b/i.test(srcLine)) verLabel = `${res} REMUX`;
+      else if (/\b10Bit\b/i.test(srcLine)) verLabel = `${res} 10Bit`;
+
+      let codec = "AVC";
+      if (/\b(HEVC|x265)\b/i.test(srcLine)) codec = "HEVC";
+      else if (/\bAV1\b/i.test(srcLine)) codec = "AV1";
+
+      const lineLangs = detectLanguagesInText(srcLine);
+      const audArr = parseAudioListFromLine(srcLine);
+
+      foundVersions.push({
+        source: "gdflix",
+        slot: `variant_${res.toLowerCase()}_${foundVersions.length + 1}`,
+        version: verLabel,
+        resolution: res,
+        codec: codec,
+        size: sizeStr,
+        file_id: fileId,
+        display_name: cleanDisp || `${movieName || "Movie"} (${year || ""}) [${res}] [${codec}].mkv`,
+        available_languages: lineLangs.length ? lineLangs : langs,
+        audio: audArr
+      });
+      pendingFileLine = "";
+    }
+  }
+
+  PARSED_VERSIONS = foundVersions;
+
+  if (ADD_MODE === "new") {
+    if (movieName && !$("addCleanName").value) $("addCleanName").value = movieName;
+    if (releaseTitle && !$("addReleaseName").value) $("addReleaseName").value = releaseTitle;
+    if (year && !$("addYear").value) $("addYear").value = year;
+    if (ottTag && !$("addOttTag").value) $("addOttTag").value = ottTag;
+    if (langs.length && !$("addLangs").value) $("addLangs").value = langs.join(", ");
+    if (langs.includes("Tamil") && $("addOrigLang").value === "ta") {
+      // Keep Tamil shard if Tamil dubbed/dual-audio is primary, or user can switch to English (m_en.json)
+    }
+  }
+
+  const box = $("parsedVariantsPreview");
+  if (foundVersions.length) {
+    box.style.display = "grid";
+    box.innerHTML = `<div style="font-weight:850;color:var(--green);font-size:13px">✅ Detected ${foundVersions.length} Movie Link(s) Ready to Add:</div>` +
+      foundVersions.map((v, idx) => `<div class="parsed-item">
+        <div>
+          <strong>${idx + 1}. [${esc(v.version)}] ${esc(v.codec)} • ${esc(v.size || "Size N/A")}</strong>
+          <div style="color:var(--muted);font-size:11px;margin-top:2px">${esc(v.display_name)}</div>
+        </div>
+        <span class="badge blue">ID: ${esc(v.file_id)}</span>
+      </div>`).join("");
+  } else {
+    box.style.display = "none";
+  }
+}
+
+function setAddMode(mode) {
+  ADD_MODE = mode;
+  $("tabNew").classList.toggle("active", mode === "new");
+  $("tabExisting").classList.toggle("active", mode === "existing");
+  $("existingPickerBox").style.display = mode === "existing" ? "block" : "none";
+  if (mode === "existing") {
+    populateExistingMovieDropdown();
+  }
+}
+
+function populateExistingMovieDropdown() {
+  const q = ($("existingFilterInput").value || "").trim().toLowerCase();
+  const rows = ACTIVE_LIST.filter(m => {
+    if (!q) return true;
+    return `${titleOf(m)} ${m.year || ""} ${m.id || ""}`.toLowerCase().includes(q);
+  });
+  $("existingMovieSelect").innerHTML = rows.map(m => {
+    const code = normLangCode(m.orig_lang);
+    return `<option value="${esc(code)}::${esc(m.id)}">${esc(titleOf(m))}${m.year ? ` (${m.year})` : ""} [${m.id} • ${shardFileForLang(code)}]</option>`;
+  }).join("") || `<option value="">No matching movies found</option>`;
+  onSelectExistingMovie();
+}
+
+function onSelectExistingMovie() {
+  const val = $("existingMovieSelect").value || "";
+  const [code, id] = val.split("::");
+  if (!code || !id) return;
+  const m = (SHARD_CACHE[code] || []).find(x => String(x.id) === String(id));
+  if (!m) return;
+  $("addCleanName").value = m.clean_name || titleOf(m);
+  $("addReleaseName").value = m.release_name || titleOf(m);
+  $("addYear").value = m.year || "";
+  $("addOrigLang").value = code;
+  $("addOttTag").value = m.ott_tag || "";
+  $("addLangs").value = (m.available_languages || []).join(", ");
+  $("addTmdbId").value = m.tmdb_id || "";
+  $("addImdbId").value = m.imdb_id || "";
+}
+
+async function fetchJsonSafe(url) {
+  try {
+    const r = await fetch(url);
+    if (r.ok) return await r.json();
+  } catch (_) {}
+  return null;
+}
+
+async function fetchShard(code, force = false) {
+  const c = normLangCode(code);
+  if (!force && SHARD_CACHE[c]) return SHARD_CACHE[c];
+  const file = shardFileForLang(c);
+  const qs = force ? `?t=${Date.now()}` : "";
+  const data = await fetchJsonSafe(`${STORE_MPACK_BASE}/${file}${qs}`);
+  const rows = Array.isArray(data) ? data : (Array.isArray(data?.items) ? data.items : []);
+  rows.forEach(m => {
+    if (Array.isArray(m.versions)) m.versions.sort((a, b) => parseSizeGb(a.size) - parseSizeGb(b.size));
+  });
+  SHARD_CACHE[c] = rows;
+  return rows;
+}
+
+async function loadAllShards(force = false) {
+  if (DIRTY_SHARDS.size && !confirm("You have unsaved changes. Reload and discard?")) return;
+  $("statusLine").textContent = "Loading store/m_pack/…";
+  if (force) SHARD_CACHE = {};
+  DIRTY_SHARDS.clear();
+  await onLanguageChange(force);
+  toast(`Loaded ${ACTIVE_LIST.length} movies from store/m_pack/`);
+}
+
+async function onLanguageChange(force = false) {
+  CURRENT_PAGE = 1;
+  const lang = $("langBox").value;
+  if (lang === "ALL") {
+    const chunks = await Promise.all(Object.keys(LANG_SHARDS).map(c => fetchShard(c, force)));
+    const seen = new Set();
+    const merged = [];
+    for (const ch of chunks) {
+      for (const m of ch) {
+        const k = String(m.id || "") || `${titleOf(m).toLowerCase()}_${m.year || ""}`;
+        if (k && seen.has(k)) continue;
+        if (k) seen.add(k);
+        merged.push(m);
+      }
+    }
+    ACTIVE_LIST = merged;
+    $("sectionHeading").textContent = "All Movies (store/m_pack/ merged)";
+  } else {
+    const info = LANG_SHARDS[lang] || LANG_SHARDS.z0;
+    ACTIVE_LIST = await fetchShard(lang, force);
+    $("sectionHeading").textContent = `${info.label} Movies (store/m_pack/${info.file})`;
+  }
+  render();
+}
+
+function resetPageAndRender() { CURRENT_PAGE = 1; render(); }
+function changePage(delta) { CURRENT_PAGE += delta; render(); window.scrollTo({top: 0, behavior: "smooth"}); }
+
+function render() {
+  const q = $("searchBox").value.trim().toLowerCase();
+  const qual = $("qualBox").value;
+
+  const filtered = ACTIVE_LIST.map((m, index) => ({m, index})).filter(({m}) => {
+    if (qual !== "ALL") {
+      const target = qual === "4K" ? "2160" : qual.toUpperCase();
+      const qHay = [...(m.qualities || []), ...varsOf(m).map(v => `${v.version || ""} ${v.resolution || ""}`)].join(" ").toUpperCase();
+      if (!qHay.includes(target) && !(qual === "4K" && qHay.includes("4K"))) return false;
+    }
+    const hay = [m.id, m.tmdb_id, m.imdb_id, m.clean_name, m.release_name, m.year, m.ott_tag, ...(m.available_languages || [])].join(" ").toLowerCase();
+    return !q || hay.includes(q);
+  });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (CURRENT_PAGE > totalPages) CURRENT_PAGE = totalPages;
+  if (CURRENT_PAGE < 1) CURRENT_PAGE = 1;
+
+  const startIdx = (CURRENT_PAGE - 1) * PAGE_SIZE;
+  const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+  const dirtyFlag = DIRTY_SHARDS.size ? ` • Unsaved (${[...DIRTY_SHARDS].map(shardFileForLang).join(", ")})` : "";
+
+  $("statusLine").textContent = `Showing ${filtered.length} / ${ACTIVE_LIST.length} movies${dirtyFlag}`;
+  $("pageSummary").textContent = `Showing ${filtered.length ? startIdx + 1 : 0}–${Math.min(startIdx + PAGE_SIZE, filtered.length)} of ${filtered.length}`;
+  $("pageIndicator").textContent = `Page ${CURRENT_PAGE} of ${totalPages}`;
+  $("prevBtn").disabled = CURRENT_PAGE <= 1;
+  $("nextBtn").disabled = CURRENT_PAGE >= totalPages;
+
+  $("grid").innerHTML = pageItems.length ? pageItems.map(({m, index}) => {
+    const img = safeImage(m.poster || m.fanart);
+    const code = normLangCode(m.orig_lang);
+    const langLabel = (LANG_SHARDS[code] || LANG_SHARDS.z0).label;
+    return `<article class="card" onclick="openMovieManage(${index})">
+      <div class="poster">
+        ${img ? `<img src="${esc(img)}" loading="lazy" alt="" onerror="this.style.display='none'">` : `<div class="poster-fallback">${esc(titleOf(m).slice(0,2).toUpperCase())}</div>`}
+        <span class="year-tag">${esc(m.year || "MOVIE")}</span>
+        <span class="count-tag">${esc(langLabel.toUpperCase())} • ${varsOf(m).length} Files</span>
+      </div>
+      <div class="card-info">
+        <div class="card-title">${esc(titleOf(m))}${m.year ? ` (${esc(m.year)})` : ""}</div>
+        <div class="card-sub">${esc((m.qualities || []).join(" · ") || `${varsOf(m).length} variants`)}</div>
+        <div class="badges">
+          <span class="badge">${esc(m.id || "m-0001")}</span>
+          ${m.ott_tag ? `<span class="badge gold">${esc(m.ott_tag)}</span>` : ""}
+          <span class="badge blue">${esc(shardFileForLang(code))}</span>
+        </div>
+      </div>
+    </article>`;
+  }).join("") : `<div class="empty" style="grid-column:1/-1">No movies match this filter.</div>`;
+}
+
+function openAddModal(preselectMovie = null) {
+  $("pastePostBox").value = "";
+  $("parsedVariantsPreview").style.display = "none";
+  PARSED_VERSIONS = [];
+  $("manVersion").value = "1080p";
+  $("manCodec").value = "";
+  $("manSize").value = "";
+  $("manFileId").value = "";
+
+  if (preselectMovie) {
+    setAddMode("existing");
+    const code = normLangCode(preselectMovie.orig_lang);
+    $("existingFilterInput").value = titleOf(preselectMovie);
+    populateExistingMovieDropdown();
+    $("existingMovieSelect").value = `${code}::${preselectMovie.id}`;
+    onSelectExistingMovie();
+  } else {
+    setAddMode("new");
+    $("addCleanName").value = "";
+    $("addReleaseName").value = "";
+    $("addYear").value = "";
+    $("addOttTag").value = "";
+    $("addLangs").value = "";
+    $("addTmdbId").value = "";
+    $("addImdbId").value = "";
+  }
+  $("addModal").classList.add("open");
+}
+
+function nextStoreMovieId() {
+  let max = 0;
+  for (const ch of Object.values(SHARD_CACHE)) {
+    for (const m of (ch || [])) {
+      const n = String(m.id || "").match(/^(?:m|mv)-(\d+)$/i);
+      if (n) max = Math.max(max, Number(n[1]));
+    }
+  }
+  return `m-${String(max + 1).padStart(4, "0")}`;
+}
+
+async function enrichFromTmdbIfNeeded(movie) {
+  const key = localStorage.getItem("MF_TMDB") || "051ccf72e026820cb53b8b8531b6a2ba";
+  if (!key || (movie.poster && movie.plot && movie.tmdb_id)) return;
+  try {
+    const q = encodeURIComponent(movie.clean_name || titleOf(movie));
+    const y = movie.year ? `&year=${encodeURIComponent(movie.year)}` : "";
+    const r = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(key)}&query=${q}${y}`);
+    if (!r.ok) return;
+    const d = await r.json();
+    const hit = (d.results || [])[0];
+    if (!hit) return;
+    if (!movie.tmdb_id && hit.id) movie.tmdb_id = Number(hit.id);
+    if (!movie.plot && hit.overview) movie.plot = hit.overview;
+    if (!movie.poster && hit.poster_path) movie.poster = `https://image.tmdb.org/t/p/original${hit.poster_path}`;
+    if (!movie.fanart && hit.backdrop_path) movie.fanart = `https://image.tmdb.org/t/p/original${hit.backdrop_path}`;
+  } catch (_) {}
+}
+
+function rebuildMovieSummary(m) {
+  const vs = varsOf(m);
+  vs.sort((a, b) => parseSizeGb(a.size) - parseSizeGb(b.size));
+  const quals = [];
+  const audTags = [];
+  const langs = Array.isArray(m.available_languages) ? [...m.available_languages] : [];
+  let maxAudScore = Number(m.audio_score || 1);
+
+  for (const v of vs) {
+    const q = v.version || v.resolution || "";
+    if (q && !quals.includes(q)) quals.push(q);
+    for (const l of (v.available_languages || [])) if (!langs.includes(l)) langs.push(l);
+    for (const a of (v.audio || [])) {
+      if (a.channels && !audTags.includes(a.channels)) audTags.push(a.channels);
+      if (a.codec && !audTags.includes(a.codec)) audTags.push(a.codec);
+      if (a.channels === "7.1" || a.format === "Atmos") maxAudScore = Math.max(maxAudScore, 4);
+      else if (a.channels === "5.1") maxAudScore = Math.max(maxAudScore, 3);
+    }
+  }
+  m.qualities = quals;
+  m.audio_tags = audTags;
+  m.available_languages = langs;
+  m.audio_score = maxAudScore;
+  const base = `${titleOf(m)}${m.year ? ` (${m.year})` : ""}`;
+  m.kodi_title = [base, quals.join(" · "), audTags.join(" · "), langs.join(" + ")].filter(Boolean).join(" • ");
+}
+
+async function githubRequest(url, options = {}) {
+  const t = token();
+  if (!t) throw Error("Add GitHub token in Settings");
+  const r = await fetch(url, {
+    ...options,
+    headers: {Accept: "application/vnd.github+json", Authorization: `Bearer ${t}`, ...(options.headers || {})}
+  });
+  const body = r.status === 204 ? {} : await r.json().catch(() => ({}));
+  if (!r.ok) throw Error(body.message || `GitHub HTTP ${r.status}`);
+  return body;
+}
+
+async function putGitHubJson(relPath, dataObj, message) {
+  const repo = localStorage.getItem("MF_REPO") || "Moinuflix/My-Movies";
+  const url = `https://api.github.com/repos/${repo}/contents/${relPath}`;
+  let sha = null;
+  try { const meta = await githubRequest(url); sha = meta.sha || null; } catch (_) {}
+  const content = btoa(unescape(encodeURIComponent(JSON.stringify(dataObj, null, 2))));
+  const payload = {message, content};
+  if (sha) payload.sha = sha;
+  await githubRequest(url, {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
+}
+
+async function saveParsedMovieToStore() {
+  const cleanName = $("addCleanName").value.trim() || $("addReleaseName").value.trim();
+  const releaseName = $("addReleaseName").value.trim() || cleanName;
+  const year = Number($("addYear").value) || null;
+  const origLang = normLangCode($("addOrigLang").value);
+  const ottTag = $("addOttTag").value.trim().toUpperCase();
+  const langs = $("addLangs").value.split(",").map(x => x.trim()).filter(Boolean);
+  const tmdbId = Number($("addTmdbId").value) || 0;
+  const imdbId = $("addImdbId").value.trim();
+
+  if (!cleanName) return toast("Movie name is required");
+
+  // Collect variants from Paste Box OR Manual single input
+  let versionsToAdd = [...PARSED_VERSIONS];
+  const manFid = extractGdflixId($("manFileId").value.trim());
+  if (manFid) {
+    const vTag = $("manVersion").value.trim() || "1080p";
+    const res = /2160|4k/i.test(vTag) ? "2160p" : (/720/i.test(vTag) ? "720p" : "1080p");
+    const codec = $("manCodec").value.trim() || "HEVC";
+    const sz = $("manSize").value.trim();
+    versionsToAdd.push({
+      source: "gdflix",
+      slot: `variant_${res}_manual`,
+      version: vTag,
+      resolution: res,
+      codec,
+      size: sz,
+      file_id: manFid,
+      display_name: `${cleanName}${year ? ` (${year})` : ""} [${res}] [${codec}]${sz ? ` [${sz}]` : ""}.mkv`,
+      available_languages: langs,
+      audio: []
+    });
+  }
+
+  if (!versionsToAdd.length) return toast("Paste a post with GDFlix links or enter a GDFlix File ID!");
+
+  const shard = await fetchShard(origLang);
+  let movie = null;
+
+  if (ADD_MODE === "existing") {
+    const selVal = $("existingMovieSelect").value || "";
+    const [, selId] = selVal.split("::");
+    movie = shard.find(x => String(x.id) === String(selId));
+  }
+  if (!movie) {
+    movie = shard.find(m => titleOf(m).toLowerCase() === cleanName.toLowerCase() && String(m.year || "") === String(year || ""));
+  }
+
+  if (movie) {
+    if (!Array.isArray(movie.versions)) movie.versions = [];
+    const existingFids = new Set(movie.versions.map(v => String(v.file_id || "")));
+    let addedCount = 0;
+    for (const v of versionsToAdd) {
+      if (!existingFids.has(v.file_id)) {
+        movie.versions.push(v);
+        existingFids.add(v.file_id);
+        addedCount++;
+      }
+    }
+    if (ottTag && !movie.ott_tag) movie.ott_tag = ottTag;
+    if (tmdbId && !movie.tmdb_id) movie.tmdb_id = tmdbId;
+    if (imdbId && !movie.imdb_id) movie.imdb_id = imdbId;
+    toast(`Added ${addedCount} new variant(s) to existing ${titleOf(movie)}!`);
+  } else {
+    movie = {
+      id: nextStoreMovieId(),
+      tmdb_id: tmdbId,
+      imdb_id: imdbId,
+      ott_tag: ottTag,
+      media_type: "movie",
+      clean_name: cleanName,
+      release_name: releaseName,
+      year,
+      orig_lang: origLang,
+      qualities: [],
+      audio_tags: [],
+      available_languages: langs,
+      kodi_title: "",
+      plot: "",
+      poster: "",
+      fanart: "",
+      source_site: "manual",
+      versions: versionsToAdd
+    };
+    await enrichFromTmdbIfNeeded(movie);
+    shard.unshift(movie);
+  }
+
+  rebuildMovieSummary(movie);
+
+  try {
+    const file = shardFileForLang(origLang);
+    await putGitHubJson(`store/m_pack/${file}`, shard, `feat: add ${cleanName} (${versionsToAdd.length} links) to store/m_pack/${file}`);
+    closeModal("addModal");
+    await onLanguageChange(false);
+    toast(`Saved ${movie.id} (${cleanName}) to store/m_pack/${file}!`);
+  } catch (e) {
+    toast("GitHub Save failed: " + e.message);
+  }
+}
+
+function openMovieManage(index) {
+  const m = ACTIVE_LIST[index];
+  if (!m) return;
+  const code = normLangCode(m.orig_lang);
+  const vs = varsOf(m);
+  $("dTitle").textContent = `${titleOf(m)}${m.year ? ` (${m.year})` : ""} [${m.id}]`;
+
+  $("dBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:13px;color:var(--muted)">Shard: <strong>store/m_pack/${esc(shardFileForLang(code))}</strong> • TMDb: ${esc(m.tmdb_id || "N/A")} • IMDb: ${esc(m.imdb_id || "N/A")}</div>
+        <div style="font-size:12px;color:#c6c8d0;margin-top:6px">${esc(m.plot || "")}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="green-btn" onclick='closeModal("detailModal");openAddModal(${JSON.stringify({id: m.id, orig_lang: code, clean_name: titleOf(m)})})'>＋ Add More Links</button>
+        <button class="danger-btn" onclick="deleteMovieFromShard('${esc(code)}','${esc(m.id)}')">🗑 Delete Movie</button>
+      </div>
+    </div>
+    <h3 style="margin:6px 0">Versions (${vs.length})</h3>
+    ${vs.map((v, vi) => `<div class="version">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <strong style="color:var(--cyan)">${vi + 1}. [${esc(v.version || v.resolution)}] ${esc(v.codec || "")} • ${esc(v.size || "")}</strong>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">${esc(v.display_name || "")} • ID: <code>${esc(v.file_id || "")}</code></div>
+        </div>
+        <button class="danger-btn" style="padding:6px 10px;font-size:11px" onclick="deleteVariantFromMovie('${esc(code)}','${esc(m.id)}',${vi})">Remove Link</button>
+      </div>
+    </div>`).join("")}`;
+  $("detailModal").classList.add("open");
+}
+
+function deleteVariantFromMovie(code, movieId, varIdx) {
+  const shard = SHARD_CACHE[code] || [];
+  const m = shard.find(x => String(x.id) === String(movieId));
+  if (!m || !Array.isArray(m.versions)) return;
+  m.versions.splice(varIdx, 1);
+  rebuildMovieSummary(m);
+  DIRTY_SHARDS.add(code);
+  closeModal("detailModal");
+  render();
+  toast("Link removed locally — click 'Push store/m_pack' to save!");
+}
+
+function deleteMovieFromShard(code, movieId) {
+  if (!confirm(`Delete ${movieId} from store/m_pack/${shardFileForLang(code)}?`)) return;
+  const shard = SHARD_CACHE[code] || [];
+  const idx = shard.findIndex(x => String(x.id) === String(movieId));
+  if (idx >= 0) {
+    shard.splice(idx, 1);
+    DIRTY_SHARDS.add(code);
+    closeModal("detailModal");
+    onLanguageChange(false);
+    toast("Movie deleted locally — click 'Push store/m_pack' to save!");
+  }
+}
+
+async function sortAndCleanShard() {
+  const lang = $("langBox").value;
+  if (lang === "ALL") return toast("Select a specific language shard first (e.g. Tamil, English)");
+  const shard = await fetchShard(lang);
+  for (const m of shard) rebuildMovieSummary(m);
+  DIRTY_SHARDS.add(lang);
+  render();
+  toast(`Sorted GB ascending for store/m_pack/${shardFileForLang(lang)}! Click Push store/m_pack.`);
+}
+
+async function pushDirtyShards() {
+  if (!DIRTY_SHARDS.size) return toast("No local changes to push");
+  try {
+    for (const code of DIRTY_SHARDS) {
+      const file = shardFileForLang(code);
+      await putGitHubJson(`store/m_pack/${file}`, SHARD_CACHE[code] || [], `chore: update store/m_pack/${file}`);
+    }
+    DIRTY_SHARDS.clear();
+    render();
+    toast("Pushed updated store/m_pack/*.json to GitHub!");
+  } catch (e) {
+    toast("Push failed: " + e.message);
+  }
+}
+
+function openTriggerModal() {
+  $("wfFileInput").value = localStorage.getItem("MF_WF") || "setup_and_run.yml";
+  $("triggerModal").classList.add("open");
+}
+
+async function dispatchCustomWorkflow() {
+  const repo = localStorage.getItem("MF_REPO") || "Moinuflix/My-Movies";
+  const wf = $("wfFileInput").value.trim() || "setup_and_run.yml";
+  const inputs = {
+    step: $("wfStepInput").value,
+    source: $("wfSourceInput").value,
+    max_pages: String($("wfPagesInput").value || "5"),
+    limit: "0",
+    workers: String($("wfWorkersInput").value || "8")
+  };
+  closeModal("triggerModal");
+  $("workflowBox").style.display = "block";
+  $("workflowText").textContent = `Triggering ${wf} (step=${inputs.step}, source=${inputs.source}, pages=${inputs.max_pages})…`;
+  $("workflowCount").textContent = "Dispatching…";
+  $("workflowProgress").style.width = "18%";
+
+  try {
+    const base = `https://api.github.com/repos/${repo}`;
+    const before = await githubRequest(`${base}/actions/workflows/${encodeURIComponent(wf)}/runs?per_page=1`);
+    const previous = before.workflow_runs?.[0]?.id || null;
+
+    await githubRequest(`${base}/actions/workflows/${encodeURIComponent(wf)}/dispatches`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ref: "main", inputs})
+    });
+
+    const start = Date.now();
+    let tries = 0;
+    if (WORKFLOW_TIMER) clearInterval(WORKFLOW_TIMER);
+    WORKFLOW_TIMER = setInterval(async () => {
+      tries++;
+      try {
+        const data = await githubRequest(`${base}/actions/workflows/${encodeURIComponent(wf)}/runs?per_page=10`);
+        const run = (data.workflow_runs || []).find(x => x.id !== previous && new Date(x.created_at).getTime() >= start - 8000);
+        if (run) {
+          $("workflowText").textContent = `Run #${run.run_number}: ${run.status}${run.conclusion ? " • " + run.conclusion : ""}`;
+          $("workflowCount").textContent = `Branch: ${run.head_branch}`;
+          $("workflowProgress").style.width = run.status === "completed" ? "100%" : "60%";
+          if (run.status === "completed") {
+            clearInterval(WORKFLOW_TIMER);
+            WORKFLOW_TIMER = null;
+            toast(`Workflow ${run.conclusion || "completed"}`);
+            if (run.conclusion === "success") loadAllShards(true);
+          }
+        }
+      } catch (e) { $("workflowText").textContent = "Poll error: " + e.message; }
+      if (tries >= 90 && WORKFLOW_TIMER) { clearInterval(WORKFLOW_TIMER); WORKFLOW_TIMER = null; }
+    }, 4000);
+    toast(`Workflow ${wf} triggered!`);
+  } catch (e) {
+    $("workflowText").textContent = "Trigger failed: " + e.message;
+    toast("Trigger failed: " + e.message);
+  }
+}
+
+window.addEventListener("beforeunload", e => { if (DIRTY_SHARDS.size) { e.preventDefault(); e.returnValue = ""; } });
+loadAllShards();
+</script>
+</body>
+</html>
