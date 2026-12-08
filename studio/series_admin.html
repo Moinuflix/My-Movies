@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090d">
+<title>MoinuFlix — Series Admin Studio (s_pack / b_pack / k_pack / a_pack)</title>
+<style>
+:root{--bg:#08090d;--panel:#11131b;--line:#292d3a;--text:#f5f5f7;--muted:#a3a6b2;--pink:#e83d9b;--gold:#f2bd57;--cyan:#6dd6ed;--green:#54d49b;--danger:#ff6b78}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:30;background:#090a0fee;backdrop-filter:blur(16px);border-bottom:1px solid #ffffff12;padding:12px clamp(12px,3vw,34px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:19px;font-weight:900;letter-spacing:-.5px}.brand span{color:var(--pink)}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,select,textarea{min-width:0;background:#151722;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--pink);box-shadow:0 0 0 3px #e83d9b1c}
+button,.btn{border:1px solid var(--line);background:#171a24;color:var(--text);border-radius:10px;padding:10px 13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{border-color:#e83d9b88;background:#202330}
+.primary{background:var(--pink);border-color:var(--pink);color:white}.primary:hover{background:#ce2e86}
+.green-btn{background:#54d49b1e;border-color:#54d49b66;color:#7ef0be}
+.gold-btn{background:#f2bd5720;border-color:#f2bd5766;color:#f7d18a}
+.danger-btn{background:#ff6b781e;border-color:#ff6b7866;color:#ff9ba4}
+main{max-width:1600px;margin:auto;padding:20px clamp(12px,3vw,34px) 70px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}.toolbar #searchBox{flex:1;min-width:180px}.status{font-size:12px;color:var(--muted);margin-left:auto}
+.section-title{font-size:19px;font-weight:850;margin:18px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.section-left{display:flex;align-items:center;gap:10px}.section-left:before{content:"";width:4px;height:20px;background:var(--pink);border-radius:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:15px}
+.card{min-width:0;border:1px solid #ffffff12;background:#11131b;border-radius:13px;overflow:hidden;cursor:pointer;transition:.18s transform,.18s border-color}
+.card:hover{transform:translateY(-3px);border-color:#e83d9b99}
+.poster{height:245px;position:relative;background:linear-gradient(140deg,#252938,#11131b);overflow:hidden}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}.poster-fallback{height:100%;display:grid;place-items:center;color:#777;font-weight:900;font-size:34px}
+.year-tag,.count-tag{position:absolute;top:9px;background:#08090ddc;border:1px solid #ffffff25;border-radius:6px;padding:5px 7px;font-size:11px;font-weight:800}.year-tag{left:9px}.count-tag{right:9px;color:var(--cyan)}
+.card-info{padding:12px}.card-title{font-size:14px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card-sub{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.45;min-height:32px}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;align-items:center}.badge{font-size:10px;font-weight:800;padding:4px 7px;border-radius:5px;background:#e83d9b1c;border:1px solid #e83d9b4a;color:#ff9bcf}.badge.blue{background:#6dd6ed18;border-color:#6dd6ed44;color:#8ee5f5}.badge.gold{background:#f2bd5718;border-color:#f2bd5744;color:#f7d18a}
+.pager{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:26px;padding:14px;background:#11131b;border:1px solid #ffffff12;border-radius:14px}
+.pager-info{font-size:13px;font-weight:800;color:var(--gold);padding:0 10px}
+.empty{padding:45px 15px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.backdrop{position:fixed;inset:0;z-index:60;background:#000d;display:none;align-items:center;justify-content:center;padding:14px}.backdrop.open{display:flex}
+.modal{width:min(900px,100%);max-height:92dvh;overflow:auto;background:#10121a;border:1px solid #ffffff20;border-radius:16px;box-shadow:0 20px 80px #000b}
+.modal-head{position:sticky;top:0;z-index:2;background:#10121af2;backdrop-filter:blur(10px);padding:15px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modal-head h2{font-size:18px;margin:0}.modal-body{padding:18px;display:grid;gap:14px}
+.mode-tabs{display:flex;gap:8px;flex-wrap:wrap;background:#151722;padding:6px;border-radius:12px;border:1px solid var(--line)}
+.mode-tab{flex:1;justify-content:center;border:none;background:transparent;color:var(--muted);padding:9px 12px;border-radius:8px;font-weight:800}
+.mode-tab.active{background:var(--pink);color:#fff}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-size:11px;color:var(--muted);font-weight:800;margin:0 0 6px}.field input,.field select,.field textarea{width:100%}.field.full{grid-column:1/-1}.help{font-size:11px;color:var(--muted);line-height:1.5}
+.parsed-box{background:#151722;border:1px solid #6dd6ed44;border-radius:12px;padding:12px;display:grid;gap:8px}
+.parsed-item{background:#10121a;border:1px solid var(--line);border-radius:9px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+.ep-row{background:#171a24;border:1px solid var(--line);border-radius:11px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.toast{position:fixed;z-index:100;bottom:18px;left:50%;transform:translateX(-50%);background:#f2bd57;color:#151515;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:850;display:none;max-width:calc(100% - 24px)}
+.progress{height:8px;border-radius:20px;background:#252938;overflow:hidden}.progress>i{display:block;height:100%;width:0;background:var(--pink);transition:width .25s}
+@media(max-width:700px){.topbar{align-items:flex-start}.brand{width:100%}.actions{width:100%}.actions button,.actions .btn{flex:1;justify-content:center}.toolbar{display:grid;grid-template-columns:1fr 1fr}.toolbar #searchBox{grid-column:1/-1}.status{grid-column:1/-1;margin:0}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.poster{height:clamp(165px,54vw,230px)}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">🛠 MOINU<span>FLIX</span> <small style="font-size:10px;color:#9da0ad">SERIES ADMIN (s/b/k/a_pack)</small></div>
+  <div class="actions">
+    <a class="btn" href="series.html">📺 Series Viewer</a>
+    <a class="btn" href="movies_admin.html">🎬 Movies Admin</a>
+    <button onclick="openSettings()">⚙ GitHub Settings</button>
+    <button class="green-btn" onclick="sortAndCleanShard()">🧹 Sort Episodes</button>
+    <button class="gold-btn" onclick="pushDirtyShards()">💾 Push Store Pack</button>
+    <button onclick="openTriggerModal()">⚡ Trigger Workflow</button>
+    <button class="primary" onclick="openAddModal()">＋ Paste Episodes / Add Series</button>
+    <button onclick="loadBucket(true)">↻</button>
+  </div>
+</header>
+
+<main>
+ <div class="toolbar">
+  <input id="searchBox" type="search" placeholder="Search series, ID (s-0010), TMDb/IMDb, OTT..." oninput="resetPageAndRender()">
+  <select id="bucketBox" onchange="onBucketOrLangChange()">
+    <option value="series">Web Series (s_pack)</option>
+    <option value="tvshows">TV Shows (b_pack)</option>
+    <option value="kids">Kids (k_pack)</option>
+    <option value="animes">Anime (a_pack)</option>
+  </select>
+  <select id="langBox" onchange="onBucketOrLangChange()">
+    <option value="ALL">All Languages</option>
+    <option value="ta">Tamil (_ta.json)</option>
+    <option value="hi">Hindi (_hi.json)</option>
+    <option value="te">Telugu (_te.json)</option>
+    <option value="ml">Malayalam (_ml.json)</option>
+    <option value="kn">Kannada (_kn.json)</option>
+    <option value="en">English (_en.json)</option>
+    <option value="ja">Japanese (_ja.json)</option>
+    <option value="ko">Korean (_ko.json)</option>
+    <option value="z0">Other (_z0.json)</option>
+  </select>
+  <div class="status" id="statusLine">Loading…</div>
+ </div>
+
+ <div id="workflowBox" style="display:none;background:#151722;border:1px solid var(--line);padding:13px;border-radius:12px;margin-bottom:18px">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;font-weight:700">
+    <span id="workflowText" style="color:var(--gold)">Workflow status</span>
+    <span id="workflowCount" style="color:var(--cyan)">Ready</span>
+  </div>
+  <div class="progress"><i id="workflowProgress"></i></div>
+ </div>
+
+ <div class="section-title">
+   <div class="section-left" id="sectionHeading">Web Series (store/s_pack/)</div>
+   <div style="font-size:12px;color:var(--muted)" id="pageSummary">Page 1</div>
+ </div>
+ <div class="grid" id="grid"></div>
+
+ <div class="pager">
+   <button id="prevBtn" onclick="changePage(-1)">◀ Prev 12</button>
+   <span class="pager-info" id="pageIndicator">Page 1 of 1</span>
+   <button id="nextBtn" onclick="changePage(1)">Next 12 ▶</button>
+ </div>
+</main>
+
+<!-- Add / Paste Episodes Modal -->
+<div class="backdrop" id="addModal" onclick="if(event.target===this)closeModal('addModal')">
+ <div class="modal">
+  <div class="modal-head"><h2>Add Series / Paste Episode Links</h2><button onclick="closeModal('addModal')">✕</button></div>
+  <div class="modal-body">
+
+   <div class="mode-tabs">
+     <button type="button" class="mode-tab active" id="tabNew" onclick="setAddMode('new')">＋ Naya Series / Show</button>
+     <button type="button" class="mode-tab" id="tabExisting" onclick="setAddMode('existing')">📂 Existing Series Select Karein</button>
+   </div>
+
+   <div id="existingPickerBox" style="display:none;background:#151722;border:1px solid var(--line);padding:12px;border-radius:12px">
+     <div class="form-grid">
+       <div class="field"><label>Filter Existing Series</label><input id="existingFilterInput" placeholder="Type series name..." oninput="populateExistingDropdown()"></div>
+       <div class="field"><label>Select Series (Episodes will be added inside this show)</label><select id="existingShowSelect" onchange="onSelectExistingShow()"></select></div>
+     </div>
+   </div>
+
+   <div class="field full">
+     <label>Paste Telegram / Episode Post (Auto-detects Series Name, Year, S01E01/E02..., Quality, Size &amp; GDFlix Links)</label>
+     <textarea id="pastePostBox" rows="6" placeholder="Paste Telegram post with S01E01 / E01 .mkv filenames and https://gdflix.dev/file/... links..." oninput="parsePastedEpisodes()"></textarea>
+     <div class="help">Sirf series details aur episode GDFlix links extract honge — promo/channel text automatically ignore hoga.</div>
+   </div>
+
+   <div id="parsedPreviewBox" class="parsed-box" style="display:none"></div>
+
+   <div class="form-grid">
+     <div class="field"><label>Series Name (clean_name)</label><input id="addCleanName" placeholder="Suzhal - The Vortex"></div>
+     <div class="field"><label>Release Title (release_name)</label><input id="addReleaseName" placeholder="Suzhal (2022) S01 1080p AMZN WEB-DL"></div>
+     <div class="field"><label>Year</label><input id="addYear" type="number" min="1950" max="2100" placeholder="2022"></div>
+     <div class="field"><label>Target Bucket</label>
+       <select id="addBucket">
+         <option value="series">Web Series (s_pack)</option>
+         <option value="tvshows">TV Shows (b_pack)</option>
+         <option value="kids">Kids (k_pack)</option>
+         <option value="animes">Anime (a_pack)</option>
+       </select>
+     </div>
+     <div class="field"><label>Language Shard (orig_lang)</label>
+       <select id="addOrigLang">
+         <option value="ta">Tamil (_ta.json)</option>
+         <option value="hi">Hindi (_hi.json)</option>
+         <option value="te">Telugu (_te.json)</option>
+         <option value="ml">Malayalam (_ml.json)</option>
+         <option value="kn">Kannada (_kn.json)</option>
+         <option value="en">English (_en.json)</option>
+         <option value="ja">Japanese (_ja.json)</option>
+         <option value="ko">Korean (_ko.json)</option>
+         <option value="z0">Other (_z0.json)</option>
+       </select>
+     </div>
+     <div class="field"><label>OTT Tag (e.g. AMZN, NF, DSNP, SUNXT)</label><input id="addOttTag" placeholder="AMZN"></div>
+     <div class="field"><label>TMDb TV ID (Auto-scans on Save or click Scan)</label><div style="display:flex;gap:6px"><input id="addTmdbId" type="number" placeholder="Auto" style="flex:1"><button type="button" onclick="manualTmdbTvScan()" style="padding:8px 10px;font-size:12px">🔍 Scan</button></div></div>
+     <div class="field"><label>IMDb ID (Optional)</label><input id="addImdbId" placeholder="tt15163652"></div>
+   </div>
+
+   <details style="background:#151722;border:1px solid var(--line);border-radius:12px;padding:11px">
+     <summary style="cursor:pointer;font-weight:800;font-size:12px;color:var(--cyan)">＋ Manual Single Episode Entry</summary>
+     <div class="form-grid" style="margin-top:12px">
+       <div class="field"><label>Season Number</label><input id="manSeason" type="number" value="1" min="1"></div>
+       <div class="field"><label>Episode Number</label><input id="manEpisode" type="number" value="1" min="1"></div>
+       <div class="field"><label>Quality (e.g. 1080p, 4K UHD)</label><input id="manVersion" value="1080p"></div>
+       <div class="field"><label>GDFlix File ID or URL</label><input id="manFileId" placeholder="mS0EdK5stVH4ioT"></div>
+     </div>
+   </details>
+
+   <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
+     <button onclick="closeModal('addModal')">Cancel</button>
+     <button class="primary" onclick="saveSeriesToStore()">💾 Save to Store Pack</button>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- Manage Show & Episodes Modal -->
+<div class="backdrop" id="detailModal" onclick="if(event.target===this)closeModal('detailModal')">
+ <div class="modal">
+   <div class="modal-head"><h2 id="dTitle">Series Details</h2><button onclick="closeModal('detailModal')">✕</button></div>
+   <div class="modal-body" id="dBody"></div>
+ </div>
+</div>
+
+<!-- Workflow Trigger Modal -->
+<div class="backdrop" id="triggerModal" onclick="if(event.target===this)closeModal('triggerModal')">
+ <div class="modal" style="max-width:540px">
+  <div class="modal-head"><h2>⚡ Trigger GitHub Workflow</h2><button onclick="closeModal('triggerModal')">✕</button></div>
+  <div class="modal-body">
+   <div class="field"><label>Workflow File</label><input id="wfFileInput" value="setup_and_run.yml"></div>
+   <div class="form-grid">
+     <div class="field"><label>Step</label>
+       <select id="wfStepInput">
+         <option value="all" selected>all (Collect + Route store/)</option>
+         <option value="collect_only">collect_only (Scrape only)</option>
+         <option value="build_only">build_only (Route existing sources)</option>
+       </select>
+     </div>
+     <div class="field"><label>Source</label>
+       <select id="wfSourceInput">
+         <option value="tvtoon" selected>tvtoon</option>
+         <option value="all">all</option>
+       </select>
+     </div>
+     <div class="field"><label>Max Pages</label><input id="wfPagesInput" type="number" value="5"></div>
+     <div class="field"><label>Workers</label><input id="wfWorkersInput" type="number" value="8"></div>
+   </div>
+   <div style="display:flex;justify-content:flex-end;gap:8px">
+     <button onclick="closeModal('triggerModal')">Cancel</button>
+     <button class="primary" onclick="dispatchCustomWorkflow()">🚀 Run Workflow Now</button>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="backdrop" id="settingsModal" onclick="if(event.target===this)closeModal('settingsModal')">
+ <div class="modal" style="max-width:540px"><div class="modal-head"><h2>⚙ GitHub &amp; TMDb Settings</h2><button onclick="closeModal('settingsModal')">✕</button></div>
+  <div class="modal-body">
+   <div class="field"><label>Repository (owner/repo)</label><input id="cfgRepo" value="Moinuflix/My-Movies"></div>
+   <div class="field"><label>GitHub Personal Access Token</label><input id="cfgGh" type="password" autocomplete="off" placeholder="ghp_…"></div>
+   <div class="field"><label>TMDb v3 API Key</label><input id="cfgTmdb" value="051ccf72e026820cb53b8b8531b6a2ba"></div>
+   <div class="field"><label>Default Workflow File</label><input id="cfgWf" value="setup_and_run.yml"></div>
+   <button class="primary" onclick="saveCfg()">Save Settings</button>
+  </div>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE_BASE = "https://raw.githubusercontent.com/Moinuflix/My-Movies/main/store";
+const BUCKETS = {
+  series: {dir: "s_pack", prefix: "s", label: "Web Series"},
+  tvshows: {dir: "b_pack", prefix: "b", label: "TV Shows"},
+  kids: {dir: "k_pack", prefix: "k", label: "Kids"},
+  animes: {dir: "a_pack", prefix: "a", label: "Anime"}
+};
+const LANGS = {
+  ta: "Tamil", hi: "Hindi", te: "Telugu", ml: "Malayalam",
+  kn: "Kannada", en: "English", ja: "Japanese", ko: "Korean", z0: "Other"
+};
+const PAGE_SIZE = 12;
+
+let CACHE = {};
+let ACTIVE_LIST = [];
+let DIRTY_KEYS = new Set();
+let CURRENT_PAGE = 1;
+let ADD_MODE = "new";
+let PARSED_EPS = [];
+let WORKFLOW_TIMER = null;
+
+const $ = id => document.getElementById(id);
+const token = () => sessionStorage.getItem("MF_GH") || localStorage.getItem("MF_GH_PERSIST") || "";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeImage = s => {
+  if (!s) return "";
+  const fixed = String(s).trim().replace(/^http:\/\//i, "https://");
+  try { const u = new URL(fixed); return u.protocol === "https:" ? u.href : ""; } catch { return ""; }
+};
+const titleOf = s => s.clean_name || s.title || s.release_name || "Untitled";
+
+function normLangCode(raw) {
+  const s = String(raw || "").trim().toLowerCase();
+  const map = {tamil:"ta",ta:"ta",hindi:"hi",hi:"hi",telugu:"te",te:"te",malayalam:"ml",ml:"ml",kannada:"kn",kn:"kn",english:"en",en:"en",japanese:"ja",ja:"ja",korean:"ko",ko:"ko",other:"z0",z0:"z0"};
+  return LANGS[map[s] || s] ? (map[s] || s) : "z0";
+}
+function relPathFor(bucket, lang) {
+  const b = BUCKETS[bucket] || BUCKETS.series;
+  const c = normLangCode(lang);
+  return `store/${b.dir}/${b.prefix}_${c}.json`;
+}
+function toast(msg) { $("toast").textContent = msg; $("toast").style.display = "block"; clearTimeout(window.__t); window.__t = setTimeout(() => $("toast").style.display = "none", 3400); }
+function closeModal(id) { $(id).classList.remove("open"); }
+
+function openSettings() {
+  $("cfgRepo").value = localStorage.getItem("MF_REPO") || "Moinuflix/My-Movies";
+  $("cfgWf").value = localStorage.getItem("MF_WF") || "setup_and_run.yml";
+  $("cfgTmdb").value = localStorage.getItem("MF_TMDB") || "051ccf72e026820cb53b8b8531b6a2ba";
+  $("cfgGh").value = token();
+  $("settingsModal").classList.add("open");
+}
+function saveCfg() {
+  const repo = $("cfgRepo").value.trim();
+  const wf = $("cfgWf").value.trim();
+  const gh = $("cfgGh").value.trim();
+  const tmdb = $("cfgTmdb").value.trim();
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return toast("Repository must be owner/repo");
+  localStorage.setItem("MF_REPO", repo);
+  localStorage.setItem("MF_WF", wf || "setup_and_run.yml");
+  if (tmdb) localStorage.setItem("MF_TMDB", tmdb);
+  if (gh) { sessionStorage.setItem("MF_GH", gh); localStorage.setItem("MF_GH_PERSIST", gh); }
+  else { sessionStorage.removeItem("MF_GH"); localStorage.removeItem("MF_GH_PERSIST"); }
+  closeModal("settingsModal");
+  toast("Settings saved!");
+}
+
+function extractGdflixId(raw) {
+  const s = String(raw || "").trim();
+  const m = s.match(/(?:file\/|id=)([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : s;
+}
+
+function parsePastedEpisodes() {
+  const raw = $("pastePostBox").value || "";
+  if (!raw.trim()) {
+    PARSED_EPS = [];
+    $("parsedPreviewBox").style.display = "none";
+    return;
+  }
+
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  let showName = "";
+  let year = "";
+  let releaseTitle = "";
+
+  for (const l of lines) {
+    if (/^🎬\s*(?:Series|Show|Movie)\s*:/i.test(l)) {
+      showName = l.replace(/^🎬\s*(?:Series|Show|Movie)\s*:/i, "").trim();
+    } else if (/^📅\s*Year\s*:/i.test(l)) {
+      const ym = l.match(/(19\d{2}|20\d{2})/);
+      if (ym) year = ym[1];
+    } else if (!releaseTitle && /^🎬\s*/.test(l)) {
+      releaseTitle = l.replace(/^🎬\s*/, "").trim();
+      const hm = releaseTitle.match(/^(.+?)\s*\((19\d{2}|20\d{2})\)/);
+      if (hm) {
+        if (!showName) showName = hm[1].trim();
+        if (!year) year = hm[2];
+      }
+    }
+  }
+
+  const found = [];
+  let pendingLine = "";
+  for (const l of lines) {
+    if (/t\.me\/|SupportBot|SUPPORT|Voluntary donations/i.test(l)) continue;
+    if (/\.mkv\b|\bS\d{1,2}E\d{1,3}\b|\bEpisode\s*\d+\b/i.test(l)) {
+      pendingLine = l;
+    }
+    const urlM = l.match(/https?:\/\/[^\s]*gdflix[^\s]*\/(?:file\/|download\.php\?id=)([A-Za-z0-9_-]+)/i);
+    if (urlM) {
+      const fid = urlM[1];
+      const srcLine = pendingLine || l;
+      const seM = srcLine.match(/S(\d{1,2})\s*E(\d{1,3})/i) || srcLine.match(/\bE(?:p|pisode)?\s*(\d{1,3})\b/i);
+      let sn = 1, en = found.length + 1;
+      if (seM && seM[2]) { sn = Number(seM[1]); en = Number(seM[2]); }
+      else if (seM && seM[1]) { en = Number(seM[1]); }
+
+      if (!showName) {
+        const nmM = srcLine.match(/^(.+?)\s*(?:\((19\d{2}|20\d{2})\)|S\d{1,2}E\d{1,3})/i);
+        if (nmM) {
+          showName = nmM[1].replace(/[._]/g, " ").trim();
+          if (!year && nmM[2]) year = nmM[2];
+        }
+      }
+
+      let ver = "1080p";
+      if (/\b(2160p|4K)\b/i.test(srcLine)) ver = "4K UHD";
+      else if (/\b720p\b/i.test(srcLine)) ver = "720p";
+
+      const szM = srcLine.match(/\[\s*([\d.]+\s*(?:GB|MB))\s*\]/i) || srcLine.match(/\b([\d.]+\s*(?:GB|MB))\b/i);
+      const sz = szM ? szM[1].toUpperCase() : "";
+      const cleanName = srcLine.replace(/\s*-\s*\[\s*[\d.]+\s*(?:GB|MB)\s*\]\s*$/i, "").trim();
+
+      found.push({
+        season: sn,
+        episode: en,
+        title: `Episode ${en}`,
+        version: ver,
+        quality: ver,
+        size: sz,
+        file_id: fid,
+        new_name: cleanName || `${showName || "Show"} S${String(sn).padStart(2,"0")}E${String(en).padStart(2,"0")} [${ver}].mkv`
+      });
+      pendingLine = "";
+    }
+  }
+
+  PARSED_EPS = found;
+  if (ADD_MODE === "new") {
+    if (showName && !$("addCleanName").value) $("addCleanName").value = showName;
+    if (releaseTitle && !$("addReleaseName").value) $("addReleaseName").value = releaseTitle;
+    if (year && !$("addYear").value) $("addYear").value = year;
+  }
+
+  const box = $("parsedPreviewBox");
+  if (found.length) {
+    box.style.display = "grid";
+    box.innerHTML = `<div style="font-weight:850;color:var(--green);font-size:13px">✅ Detected ${found.length} Episode Link(s):</div>` +
+      found.map(ep => `<div class="parsed-item">
+        <div><strong>S${String(ep.season).padStart(2,"0")}E${String(ep.episode).padStart(2,"0")} • [${esc(ep.version)}] ${esc(ep.size)}</strong><div style="color:var(--muted);font-size:11px">${esc(ep.new_name)}</div></div>
+        <span class="badge blue">ID: ${esc(ep.file_id)}</span>
+      </div>`).join("");
+  } else {
+    box.style.display = "none";
+  }
+}
+
+function setAddMode(mode) {
+  ADD_MODE = mode;
+  $("tabNew").classList.toggle("active", mode === "new");
+  $("tabExisting").classList.toggle("active", mode === "existing");
+  $("existingPickerBox").style.display = mode === "existing" ? "block" : "none";
+  if (mode === "existing") populateExistingDropdown();
+}
+
+function populateExistingDropdown() {
+  const q = ($("existingFilterInput").value || "").trim().toLowerCase();
+  const rows = ACTIVE_LIST.filter(s => !q || `${titleOf(s)} ${s.year || ""} ${s.id || ""}`.toLowerCase().includes(q));
+  $("existingShowSelect").innerHTML = rows.map(s => {
+    const c = normLangCode(s.orig_lang);
+    return `<option value="${esc(c)}::${esc(s.id)}">${esc(titleOf(s))}${s.year ? ` (${s.year})` : ""} [${s.id} • _${c}.json]</option>`;
+  }).join("") || `<option value="">No matching series found</option>`;
+  onSelectExistingShow();
+}
+
+function onSelectExistingShow() {
+  const val = $("existingShowSelect").value || "";
+  const [code, id] = val.split("::");
+  const bucket = $("bucketBox").value;
+  const s = (CACHE[`${bucket}_${code}`] || []).find(x => String(x.id) === String(id));
+  if (!s) return;
+  $("addCleanName").value = s.clean_name || titleOf(s);
+  $("addReleaseName").value = s.release_name || titleOf(s);
+  $("addYear").value = s.year || "";
+  $("addBucket").value = bucket;
+  $("addOrigLang").value = code;
+  $("addOttTag").value = s.ott_tag || "";
+  $("addTmdbId").value = s.tmdb_id || "";
+  $("addImdbId").value = s.imdb_id || "";
+}
+
+async function fetchPackFile(bucket, langCode, force = false) {
+  const b = BUCKETS[bucket] || BUCKETS.series;
+  const key = `${bucket}_${langCode}`;
+  if (!force && CACHE[key]) return CACHE[key];
+  const file = `${b.prefix}_${langCode}.json`;
+  const qs = force ? `?t=${Date.now()}` : "";
+  try {
+    const r = await fetch(`${STORE_BASE}/${b.dir}/${file}${qs}`);
+    if (!r.ok) { CACHE[key] = []; return []; }
+    const d = await r.json();
+    const rows = Array.isArray(d) ? d : (Array.isArray(d?.items) ? d.items : []);
+    CACHE[key] = rows;
+    return rows;
+  } catch (_) {
+    CACHE[key] = [];
+    return [];
+  }
+}
+
+async function loadBucket(force = false) {
+  if (DIRTY_KEYS.size && !confirm("You have unsaved changes. Reload and discard?")) return;
+  if (force) CACHE = {};
+  DIRTY_KEYS.clear();
+  await onBucketOrLangChange(force);
+  toast(`Loaded ${ACTIVE_LIST.length} items`);
+}
+
+async function onBucketOrLangChange(force = false) {
+  CURRENT_PAGE = 1;
+  const bucket = $("bucketBox").value;
+  const lang = $("langBox").value;
+  const b = BUCKETS[bucket] || BUCKETS.series;
+
+  if (lang === "ALL") {
+    const chunks = await Promise.all(Object.keys(LANGS).map(c => fetchPackFile(bucket, c, force)));
+    const seen = new Set();
+    const merged = [];
+    for (const ch of chunks) {
+      for (const item of ch) {
+        const k = String(item.id || "") || `${titleOf(item).toLowerCase()}_${item.year || ""}`;
+        if (k && seen.has(k)) continue;
+        if (k) seen.add(k);
+        merged.push(item);
+      }
+    }
+    ACTIVE_LIST = merged;
+    $("sectionHeading").textContent = `${b.label} (store/${b.dir}/ merged)`;
+  } else {
+    ACTIVE_LIST = await fetchPackFile(bucket, lang, force);
+    $("sectionHeading").textContent = `${LANGS[lang] || lang} ${b.label} (store/${b.dir}/${b.prefix}_${lang}.json)`;
+  }
+  render();
+}
+
+function resetPageAndRender() { CURRENT_PAGE = 1; render(); }
+function changePage(d) { CURRENT_PAGE += d; render(); window.scrollTo({top: 0, behavior: "smooth"}); }
+
+function render() {
+  const q = $("searchBox").value.trim().toLowerCase();
+  const filtered = ACTIVE_LIST.map((s, index) => ({s, index})).filter(({s}) => {
+    const hay = [s.id, s.tmdb_id, s.imdb_id, s.clean_name, s.title, s.release_name, s.year, s.ott_tag].join(" ").toLowerCase();
+    return !q || hay.includes(q);
+  });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (CURRENT_PAGE > totalPages) CURRENT_PAGE = totalPages;
+  if (CURRENT_PAGE < 1) CURRENT_PAGE = 1;
+
+  const start = (CURRENT_PAGE - 1) * PAGE_SIZE;
+  const pageItems = filtered.slice(start, start + PAGE_SIZE);
+  const dirtyNote = DIRTY_KEYS.size ? ` • Unsaved (${DIRTY_KEYS.size} shard)` : "";
+
+  $("statusLine").textContent = `Showing ${filtered.length} / ${ACTIVE_LIST.length} titles${dirtyNote}`;
+  $("pageSummary").textContent = `Showing ${filtered.length ? start + 1 : 0}–${Math.min(start + PAGE_SIZE, filtered.length)} of ${filtered.length}`;
+  $("pageIndicator").textContent = `Page ${CURRENT_PAGE} of ${totalPages}`;
+  $("prevBtn").disabled = CURRENT_PAGE <= 1;
+  $("nextBtn").disabled = CURRENT_PAGE >= totalPages;
+
+  $("grid").innerHTML = pageItems.length ? pageItems.map(({s, index}) => {
+    const img = safeImage(s.poster || s.fanart);
+    const eps = Array.isArray(s.episodes) ? s.episodes : [];
+    const code = normLangCode(s.orig_lang);
+    return `<article class="card" onclick="openShowManage(${index})">
+      <div class="poster">
+        ${img ? `<img src="${esc(img)}" loading="lazy" alt="" onerror="this.style.display='none'">` : `<div class="poster-fallback">${esc(titleOf(s).slice(0,2).toUpperCase())}</div>`}
+        <span class="year-tag">${esc(s.year || "SHOW")}</span>
+        <span class="count-tag">${eps.length} Episodes</span>
+      </div>
+      <div class="card-info">
+        <div class="card-title">${esc(titleOf(s))}${s.year ? ` (${esc(s.year)})` : ""}</div>
+        <div class="card-sub">${esc(s.plot || s.release_name || "")}</div>
+        <div class="badges">
+          <span class="badge">${esc(s.id || "")}</span>
+          ${s.ott_tag ? `<span class="badge gold">${esc(s.ott_tag)}</span>` : ""}
+          <span class="badge blue">_${esc(code)}.json</span>
+        </div>
+      </div>
+    </article>`;
+  }).join("") : `<div class="empty" style="grid-column:1/-1">No series/shows match this filter.</div>`;
+}
+
+function openAddModal(preselectShow = null) {
+  $("pastePostBox").value = "";
+  $("parsedPreviewBox").style.display = "none";
+  PARSED_EPS = [];
+  $("manFileId").value = "";
+  $("addBucket").value = $("bucketBox").value;
+
+  if (preselectShow) {
+    setAddMode("existing");
+    const c = normLangCode(preselectShow.orig_lang);
+    $("existingFilterInput").value = titleOf(preselectShow);
+    populateExistingDropdown();
+    $("existingShowSelect").value = `${c}::${preselectShow.id}`;
+    onSelectExistingShow();
+  } else {
+    setAddMode("new");
+    $("addCleanName").value = "";
+    $("addReleaseName").value = "";
+    $("addYear").value = "";
+    $("addOttTag").value = "";
+    $("addTmdbId").value = "";
+    $("addImdbId").value = "";
+  }
+  $("addModal").classList.add("open");
+}
+
+function nextPackId(bucket, shardRows) {
+  const prefix = (BUCKETS[bucket] || BUCKETS.series).prefix;
+  let max = 0;
+  for (const s of shardRows) {
+    const m = String(s.id || "").match(/^[a-z]+-(\d+)$/i);
+    if (m) max = Math.max(max, Number(m[1]));
+  }
+  return `${prefix}-${String(max + 1).padStart(4, "0")}`;
+}
+
+async function scanTmdbTvCandidates(query, year = "") {
+  const key = (localStorage.getItem("MF_TMDB") || "051ccf72e026820cb53b8b8531b6a2ba").trim();
+  const q = String(query || "").trim();
+  if (!key || !q) return [];
+  const encQ = encodeURIComponent(q);
+  const attempts = [];
+  if (year) attempts.push(`https://api.themoviedb.org/3/search/tv?api_key=${encodeURIComponent(key)}&query=${encQ}&first_air_date_year=${encodeURIComponent(year)}`);
+  attempts.push(`https://api.themoviedb.org/3/search/tv?api_key=${encodeURIComponent(key)}&query=${encQ}`);
+
+  for (const url of attempts) {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) continue;
+      const d = await r.json();
+      const list = Array.isArray(d.results) ? d.results : [];
+      if (list.length) return list.slice(0, 5);
+    } catch (_) {}
+  }
+  return [];
+}
+
+async function manualTmdbTvScan() {
+  const q = ($("addCleanName").value || $("addReleaseName").value || "").trim();
+  const yr = ($("addYear").value || "").trim();
+  if (!q) return toast("Pehle series ka naam likhein");
+  toast(`Scanning TMDb TV for "${q}"…`);
+  const list = await scanTmdbTvCandidates(q, yr);
+  if (!list.length) return toast("TMDb TV par koi match nahi mila");
+  const top = list[0];
+  $("addTmdbId").value = String(top.id || "");
+  if (!yr && (top.first_air_date || "").length >= 4) $("addYear").value = (top.first_air_date || "").slice(0, 4);
+  toast(`Matched TMDb TV: ${top.name} (ID: ${top.id})`);
+}
+
+async function enrichShowFromTmdb(show) {
+  if (show.poster && show.plot && show.tmdb_id) return;
+  const list = await scanTmdbTvCandidates(show.clean_name || titleOf(show), show.year || "");
+  if (!list.length) return;
+  let chosen = list[0];
+  if (list.length > 1) {
+    const lines = list.map((c, i) => `${i + 1}. ${c.name || c.original_name} (${(c.first_air_date || "").slice(0,4) || "N/A"}) [ID: ${c.id}]`).join("\n");
+    const ans = prompt(`Auto TMDb TV Scan — select match for "${titleOf(show)}":\n${lines}`, "1");
+    const idx = parseInt(ans, 10);
+    if (Number.isFinite(idx) && idx >= 1 && idx <= list.length) chosen = list[idx - 1];
+  }
+  if (chosen.id) show.tmdb_id = Number(chosen.id);
+  if (chosen.overview) show.plot = chosen.overview;
+  if (chosen.poster_path) show.poster = `https://image.tmdb.org/t/p/original${chosen.poster_path}`;
+  if (chosen.backdrop_path) show.fanart = `https://image.tmdb.org/t/p/original${chosen.backdrop_path}`;
+  if (!show.year && (chosen.first_air_date || "").length >= 4) show.year = Number(chosen.first_air_date.slice(0, 4));
+}
+
+async function githubRequest(url, options = {}) {
+  const t = token();
+  if (!t) throw Error("Add GitHub token in Settings");
+  const r = await fetch(url, {
+    ...options,
+    headers: {Accept: "application/vnd.github+json", Authorization: `Bearer ${t}`, ...(options.headers || {})}
+  });
+  const body = r.status === 204 ? {} : await r.json().catch(() => ({}));
+  if (!r.ok) throw Error(body.message || `GitHub HTTP ${r.status}`);
+  return body;
+}
+
+async function putGitHubJson(relPath, dataObj, message) {
+  const repo = localStorage.getItem("MF_REPO") || "Moinuflix/My-Movies";
+  const url = `https://api.github.com/repos/${repo}/contents/${relPath}`;
+  let sha = null;
+  try { const meta = await githubRequest(url); sha = meta.sha || null; } catch (_) {}
+  const content = btoa(unescape(encodeURIComponent(JSON.stringify(dataObj, null, 2))));
+  const payload = {message, content};
+  if (sha) payload.sha = sha;
+  await githubRequest(url, {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
+}
+
+async function saveSeriesToStore() {
+  const cleanName = $("addCleanName").value.trim() || $("addReleaseName").value.trim();
+  const releaseName = $("addReleaseName").value.trim() || cleanName;
+  const year = Number($("addYear").value) || null;
+  const bucket = $("addBucket").value;
+  const origLang = normLangCode($("addOrigLang").value);
+  const ottTag = $("addOttTag").value.trim().toUpperCase();
+  const tmdbId = Number($("addTmdbId").value) || 0;
+  const imdbId = $("addImdbId").value.trim();
+
+  if (!cleanName) return toast("Series name is required");
+
+  let epsToAdd = [...PARSED_EPS];
+  const manFid = extractGdflixId($("manFileId").value.trim());
+  if (manFid) {
+    const sn = Math.max(1, Number($("manSeason").value) || 1);
+    const en = Math.max(1, Number($("manEpisode").value) || 1);
+    const ver = $("manVersion").value.trim() || "1080p";
+    epsToAdd.push({
+      season: sn,
+      episode: en,
+      title: `Episode ${en}`,
+      version: ver,
+      quality: ver,
+      file_id: manFid,
+      new_name: `${cleanName} S${String(sn).padStart(2,"0")}E${String(en).padStart(2,"0")} [${ver}].mkv`
+    });
+  }
+
+  if (!epsToAdd.length) return toast("Paste episode links or enter a GDFlix File ID!");
+
+  const shard = await fetchPackFile(bucket, origLang);
+  let show = null;
+  if (ADD_MODE === "existing") {
+    const [, selId] = ($("existingShowSelect").value || "").split("::");
+    show = shard.find(x => String(x.id) === String(selId));
+  }
+  if (!show) {
+    show = shard.find(s => titleOf(s).toLowerCase() === cleanName.toLowerCase());
+  }
+
+  if (show) {
+    if (!Array.isArray(show.episodes)) show.episodes = [];
+    const seenFids = new Set(show.episodes.map(e => String(e.file_id || "")));
+    for (const ep of epsToAdd) {
+      if (!seenFids.has(ep.file_id)) {
+        show.episodes.push(ep);
+        seenFids.add(ep.file_id);
+      }
+    }
+    show.episodes.sort((a, b) => (Number(a.season || 1) - Number(b.season || 1)) || (Number(a.episode || 1) - Number(b.episode || 1)));
+  } else {
+    show = {
+      id: nextPackId(bucket, shard),
+      tmdb_id: tmdbId,
+      imdb_id: imdbId,
+      ott_tag: ottTag,
+      media_type: "tv",
+      clean_name: cleanName,
+      release_name: releaseName,
+      year,
+      orig_lang: origLang,
+      qualities: [...new Set(epsToAdd.map(e => e.version))],
+      plot: "",
+      poster: "",
+      fanart: "",
+      source_site: "manual",
+      episodes: epsToAdd
+    };
+    toast(`Auto-scanning TMDb TV for "${cleanName}"…`);
+    await enrichShowFromTmdb(show);
+    shard.unshift(show);
+  }
+
+  show.qualities = [...new Set((show.episodes || []).map(e => e.version || e.quality).filter(Boolean))];
+
+  try {
+    const rel = relPathFor(bucket, origLang);
+    await putGitHubJson(rel, shard, `feat: update ${cleanName} in ${rel}`);
+    closeModal("addModal");
+    $("bucketBox").value = bucket;
+    await onBucketOrLangChange(false);
+    toast(`Saved ${show.id} (${cleanName}) to ${rel}!`);
+  } catch (e) {
+    toast("GitHub Save failed: " + e.message);
+  }
+}
+
+function openShowManage(index) {
+  const s = ACTIVE_LIST[index];
+  if (!s) return;
+  const bucket = $("bucketBox").value;
+  const code = normLangCode(s.orig_lang);
+  const eps = Array.isArray(s.episodes) ? s.episodes : [];
+  $("dTitle").textContent = `${titleOf(s)}${s.year ? ` (${s.year})` : ""} [${s.id}]`;
+
+  $("dBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div style="font-size:13px;color:var(--muted)">Path: <strong>${esc(relPathFor(bucket, code))}</strong> • ${eps.length} Episodes</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="green-btn" onclick='closeModal("detailModal");openAddModal(${JSON.stringify({id: s.id, orig_lang: code, clean_name: titleOf(s)})})'>＋ Add More Episodes</button>
+        <button class="danger-btn" onclick="deleteShow('${esc(bucket)}','${esc(code)}','${esc(s.id)}')">🗑 Delete Series</button>
+      </div>
+    </div>
+    ${eps.map((ep, ei) => `<div class="ep-row">
+      <div>
+        <strong>S${String(ep.season || 1).padStart(2,"0")}E${String(ep.episode || 1).padStart(2,"0")} • [${esc(ep.version || "1080p")}] ${esc(ep.size || "")}</strong>
+        <div style="font-size:11px;color:var(--muted)">${esc(ep.new_name || "")} • ID: <code>${esc(ep.file_id || "")}</code></div>
+      </div>
+      <button class="danger-btn" style="padding:6px 10px;font-size:11px" onclick="deleteEpisode('${esc(bucket)}','${esc(code)}','${esc(s.id)}',${ei})">Remove</button>
+    </div>`).join("")}`;
+  $("detailModal").classList.add("open");
+}
+
+function deleteEpisode(bucket, code, showId, epIdx) {
+  const shard = CACHE[`${bucket}_${code}`] || [];
+  const s = shard.find(x => String(x.id) === String(showId));
+  if (!s || !Array.isArray(s.episodes)) return;
+  s.episodes.splice(epIdx, 1);
+  DIRTY_KEYS.add(`${bucket}::${code}`);
+  closeModal("detailModal");
+  render();
+  toast("Episode removed locally — click 'Push Store Pack' to save!");
+}
+
+function deleteShow(bucket, code, showId) {
+  if (!confirm(`Delete ${showId}?`)) return;
+  const shard = CACHE[`${bucket}_${code}`] || [];
+  const idx = shard.findIndex(x => String(x.id) === String(showId));
+  if (idx >= 0) {
+    shard.splice(idx, 1);
+    DIRTY_KEYS.add(`${bucket}::${code}`);
+    closeModal("detailModal");
+    onBucketOrLangChange(false);
+    toast("Series deleted locally — click 'Push Store Pack' to save!");
+  }
+}
+
+async function sortAndCleanShard() {
+  const bucket = $("bucketBox").value;
+  const lang = $("langBox").value;
+  if (lang === "ALL") return toast("Select a specific language first (e.g. Tamil, English)");
+  const shard = await fetchPackFile(bucket, lang);
+  for (const s of shard) {
+    if (Array.isArray(s.episodes)) {
+      s.episodes.sort((a, b) => (Number(a.season || 1) - Number(b.season || 1)) || (Number(a.episode || 1) - Number(b.episode || 1)));
+    }
+  }
+  DIRTY_KEYS.add(`${bucket}::${lang}`);
+  render();
+  toast("Sorted episodes! Click 'Push Store Pack'.");
+}
+
+async function pushDirtyShards() {
+  if (!DIRTY_KEYS.size) return toast("No local changes to push");
+  try {
+    for (const k of DIRTY_KEYS) {
+      const [bucket, code] = k.split("::");
+      const rel = relPathFor(bucket, code);
+      await putGitHubJson(rel, CACHE[`${bucket}_${code}`] || [], `chore: update ${rel}`);
+    }
+    DIRTY_KEYS.clear();
+    render();
+    toast("Pushed updated store pack JSONs to GitHub!");
+  } catch (e) {
+    toast("Push failed: " + e.message);
+  }
+}
+
+function openTriggerModal() {
+  $("wfFileInput").value = localStorage.getItem("MF_WF") || "setup_and_run.yml";
+  $("triggerModal").classList.add("open");
+}
+
+async function dispatchCustomWorkflow() {
+  const repo = localStorage.getItem("MF_REPO") || "Moinuflix/My-Movies";
+  const wf = $("wfFileInput").value.trim() || "setup_and_run.yml";
+  const inputs = {
+    step: $("wfStepInput").value,
+    source: $("wfSourceInput").value,
+    max_pages: String($("wfPagesInput").value || "5"),
+    limit: "0",
+    workers: String($("wfWorkersInput").value || "8")
+  };
+  closeModal("triggerModal");
+  $("workflowBox").style.display = "block";
+  $("workflowText").textContent = `Triggering ${wf} (step=${inputs.step})…`;
+  $("workflowProgress").style.width = "20%";
+
+  try {
+    const base = `https://api.github.com/repos/${repo}`;
+    const before = await githubRequest(`${base}/actions/workflows/${encodeURIComponent(wf)}/runs?per_page=1`);
+    const previous = before.workflow_runs?.[0]?.id || null;
+    await githubRequest(`${base}/actions/workflows/${encodeURIComponent(wf)}/dispatches`, {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ref: "main", inputs})
+    });
+    const start = Date.now();
+    let tries = 0;
+    if (WORKFLOW_TIMER) clearInterval(WORKFLOW_TIMER);
+    WORKFLOW_TIMER = setInterval(async () => {
+      tries++;
+      try {
+        const data = await githubRequest(`${base}/actions/workflows/${encodeURIComponent(wf)}/runs?per_page=10`);
+        const run = (data.workflow_runs || []).find(x => x.id !== previous && new Date(x.created_at).getTime() >= start - 8000);
+        if (run) {
+          $("workflowText").textContent = `Run #${run.run_number}: ${run.status}${run.conclusion ? " • " + run.conclusion : ""}`;
+          $("workflowProgress").style.width = run.status === "completed" ? "100%" : "60%";
+          if (run.status === "completed") {
+            clearInterval(WORKFLOW_TIMER);
+            WORKFLOW_TIMER = null;
+            toast(`Workflow ${run.conclusion || "completed"}`);
+            if (run.conclusion === "success") loadBucket(true);
+          }
+        }
+      } catch (e) { $("workflowText").textContent = "Poll error: " + e.message; }
+      if (tries >= 90 && WORKFLOW_TIMER) { clearInterval(WORKFLOW_TIMER); WORKFLOW_TIMER = null; }
+    }, 4000);
+    toast(`Workflow ${wf} triggered!`);
+  } catch (e) {
+    $("workflowText").textContent = "Trigger failed: " + e.message;
+    toast("Trigger failed: " + e.message);
+  }
+}
+
+window.addEventListener("beforeunload", e => { if (DIRTY_KEYS.size) { e.preventDefault(); e.returnValue = ""; } });
+loadBucket();
+</script>
+</body>
+</html>

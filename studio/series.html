@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c12">
+<title>MoinuFlix — Series, TV Shows, Kids & Anime</title>
+<style>
+:root{
+  --bg:#0b0c12;--surface:#131520;--surface2:#1b1e2e;--line:#262a3d;
+  --text:#f3f4f8;--muted:#9aa0b8;--accent:#ff3b7f;--gold:#f6bd41;
+  --cyan:#4fd1ff;--green:#38d996
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit}button{cursor:pointer}
+
+.topbar{position:sticky;top:0;z-index:40;background:rgba(11,12,18,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px 14px;display:grid;gap:10px}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:17px;letter-spacing:-.4px;text-decoration:none;color:var(--text)}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.brand span{color:var(--accent)}
+.nav-pills{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.nav-link,.icon-btn{background:var(--surface);border:1px solid var(--line);color:var(--text);text-decoration:none;border-radius:9px;padding:7px 11px;font-size:12px;font-weight:750;display:inline-flex;align-items:center;gap:5px}
+.nav-link.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.cat-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.cat-tabs::-webkit-scrollbar{display:none}
+.cat-tab{white-space:nowrap;background:var(--surface);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800}
+.cat-tab.active{background:rgba(255,59,127,.16);border-color:var(--accent);color:#ff8cb3}
+
+.search-wrap{display:flex;gap:8px;align-items:center}
+.search-box{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--text);font-size:13px;outline:none}
+.search-box:focus{border-color:var(--accent)}
+.filter-select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--text);font-size:12px;font-weight:700;max-width:135px}
+
+main{max-width:1440px;margin:0 auto;padding:12px 14px 64px}
+.sub-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;color:var(--muted)}
+.sub-title{font-size:14px;font-weight:850;color:var(--text)}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(min-width:960px){.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}}
+
+.show-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .16s ease,border-color .16s ease}
+.show-card:hover{transform:translateY(-2px);border-color:rgba(255,59,127,.65)}
+.poster-box{position:relative;aspect-ratio:2/3;background:var(--surface2);overflow:hidden}
+.poster-box img{width:100%;height:100%;object-fit:cover;display:block}
+.poster-ph{width:100%;height:100%;display:grid;place-items:center;font-weight:900;font-size:26px;color:rgba(255,255,255,.22)}
+.top-left-tag{position:absolute;top:7px;left:7px;background:rgba(11,12,18,.86);border:1px solid rgba(255,255,255,.16);color:var(--gold);font-size:10px;font-weight:850;padding:3px 6px;border-radius:5px}
+.bottom-strip{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 6px;background:linear-gradient(to top,rgba(11,12,18,.94),transparent);display:flex;justify-content:space-between;align-items:flex-end}
+.ep-pill{background:rgba(11,12,18,.9);color:var(--cyan);border:1px solid rgba(79,209,255,.35);font-size:10px;font-weight:850;padding:2px 6px;border-radius:4px}
+
+.card-meta{padding:9px 10px 10px;display:grid;gap:4px}
+.card-name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.pager{margin-top:20px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.pager-label{font-size:12px;font-weight:800;color:var(--gold)}
+.empty{grid-column:1/-1;text-align:center;padding:42px 16px;color:var(--muted);border:1px dashed var(--line);border-radius:12px;font-size:13px}
+
+.backdrop{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.84);display:none;align-items:flex-end;justify-content:center}
+@media(min-width:640px){.backdrop{align-items:center;padding:18px}}
+.backdrop.open{display:flex}
+.sheet{background:var(--surface);border:1px solid var(--line);width:100%;max-width:740px;max-height:90dvh;overflow:auto;border-radius:18px 18px 0 0}
+@media(min-width:640px){.sheet{border-radius:16px}}
+.sheet-head{position:sticky;top:0;z-index:2;background:rgba(19,21,32,.96);backdrop-filter:blur(10px);padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sheet-head h2{margin:0;font-size:16px}
+.sheet-body{padding:16px;display:grid;gap:10px}
+.ep-card{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ep-title{font-size:13px;font-weight:850;color:var(--text)}
+.ep-meta{font-size:11px;color:var(--muted);margin-top:2px}
+
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--gold);color:#111;font-weight:850;font-size:12px;padding:9px 14px;border-radius:999px;display:none;z-index:120}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-row">
+    <a class="brand" href="series.html"><span class="dot"></span> MOINU<span>FLIX</span></a>
+    <nav class="nav-pills">
+      <a class="nav-link" href="movies.html">Movies</a>
+      <a class="nav-link active" href="series.html">Series</a>
+      <a class="nav-link" href="series_admin.html">Admin</a>
+      <button class="icon-btn" onclick="loadBucket(true)" title="Refresh">↻</button>
+    </nav>
+  </div>
+
+  <div class="cat-tabs" id="catTabs">
+    <button class="cat-tab active" data-b="series" onclick="pickBucket('series')">Web Series</button>
+    <button class="cat-tab" data-b="tvshows" onclick="pickBucket('tvshows')">TV Shows</button>
+    <button class="cat-tab" data-b="kids" onclick="pickBucket('kids')">Kids</button>
+    <button class="cat-tab" data-b="animes" onclick="pickBucket('animes')">Anime</button>
+  </div>
+
+  <div class="search-wrap">
+    <input id="searchBox" class="search-box" type="search" placeholder="Search series, shows, year, OTT..." oninput="resetAndRender()">
+    <select id="langBox" class="filter-select" onchange="onLangChange()">
+      <option value="ALL">All Langs</option>
+      <option value="ta">Tamil</option>
+      <option value="hi">Hindi</option>
+      <option value="te">Telugu</option>
+      <option value="ml">Malayalam</option>
+      <option value="kn">Kannada</option>
+      <option value="en">English</option>
+      <option value="ja">Japanese</option>
+      <option value="ko">Korean</option>
+      <option value="z0">Other</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <div class="sub-bar">
+    <span class="sub-title" id="headingTxt">Web Series (store/s_pack)</span>
+    <span id="pageMeta">Page 1</span>
+  </div>
+
+  <section class="grid" id="grid"></section>
+
+  <div class="pager">
+    <button class="icon-btn" id="prevBtn" onclick="stepPage(-1)">◀ Prev</button>
+    <span class="pager-label" id="pageLbl">1 / 1</span>
+    <button class="icon-btn" id="nextBtn" onclick="stepPage(1)">Next ▶</button>
+  </div>
+</main>
+
+<div class="backdrop" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="mTitle">Episodes</h2>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="seasonSel" class="filter-select" onchange="renderEpisodes()"></select>
+        <button class="icon-btn" onclick="closeModal()">✕</button>
+      </div>
+    </div>
+    <div class="sheet-body" id="mBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE_BASE = "https://raw.githubusercontent.com/Moinuflix/My-Movies/main/store";
+const BUCKETS = {
+  series:  {dir:"s_pack", prefix:"s", label:"Web Series"},
+  tvshows: {dir:"b_pack", prefix:"b", label:"TV Shows"},
+  kids:    {dir:"k_pack", prefix:"k", label:"Kids"},
+  animes:  {dir:"a_pack", prefix:"a", label:"Anime"}
+};
+const LANGS = {ta:"Tamil", hi:"Hindi", te:"Telugu", ml:"Malayalam", kn:"Kannada", en:"English", ja:"Japanese", ko:"Korean", z0:"Other"};
+const PAGE_SIZE = 12;
+
+let BUCKET = "series";
+let CACHE = {};
+let ITEMS = [];
+let PAGE = 1;
+let CURRENT_SHOW = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeImg = u => {
+  if (!u) return "";
+  const fixed = String(u).trim().replace(/^http:\/\//i, "https://");
+  try { const p = new URL(fixed); return p.protocol === "https:" ? p.href : ""; } catch { return ""; }
+};
+const titleOf = s => s.clean_name || s.title || s.release_name || "Untitled";
+
+function toast(msg){
+  const el = $("toast"); el.textContent = msg; el.style.display = "block";
+  clearTimeout(window.__tt); window.__tt = setTimeout(() => el.style.display = "none", 2200);
+}
+function closeModal(){ $("modal").classList.remove("open"); }
+
+function pickBucket(b){
+  BUCKET = b;
+  document.querySelectorAll(".cat-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.b === b));
+  onLangChange(false);
+}
+
+async function fetchShard(bucket, code, force=false){
+  const key = `${bucket}_${code}`;
+  if (!force && CACHE[key]) return CACHE[key];
+  const b = BUCKETS[bucket] || BUCKETS.series;
+  const qs = force ? `?t=${Date.now()}` : "";
+  try {
+    const r = await fetch(`${STORE_BASE}/${b.dir}/${b.prefix}_${code}.json${qs}`);
+    if (!r.ok) { CACHE[key] = []; return []; }
+    const d = await r.json();
+    const rows = Array.isArray(d) ? d : (Array.isArray(d?.items) ? d.items : []);
+    CACHE[key] = rows;
+    return rows;
+  } catch { CACHE[key] = []; return []; }
+}
+
+async function loadBucket(force=false){
+  if (force) CACHE = {};
+  await onLangChange(force);
+  toast(`Loaded ${ITEMS.length} items`);
+}
+
+async function onLangChange(force=false){
+  PAGE = 1;
+  const code = $("langBox").value;
+  const b = BUCKETS[BUCKET] || BUCKETS.series;
+  if (code === "ALL"){
+    const chunks = await Promise.all(Object.keys(LANGS).map(c => fetchShard(BUCKET, c, force)));
+    const seen = new Set();
+    const out = [];
+    for (const ch of chunks){
+      for (const s of ch){
+        const k = String(s.id || "") || `${titleOf(s).toLowerCase()}_${s.year || ""}`;
+        if (k && seen.has(k)) continue;
+        if (k) seen.add(k);
+        out.push(s);
+      }
+    }
+    ITEMS = out;
+    $("headingTxt").textContent = `${b.label} (store/${b.dir})`;
+  } else {
+    ITEMS = await fetchShard(BUCKET, code, force);
+    $("headingTxt").textContent = `${LANGS[code] || code} ${b.label}`;
+  }
+  render();
+}
+
+function resetAndRender(){ PAGE = 1; render(); }
+function stepPage(d){ PAGE += d; render(); window.scrollTo({top:0, behavior:"smooth"}); }
+
+function render(){
+  const q = $("searchBox").value.trim().toLowerCase();
+  const filtered = ITEMS.map((s, idx) => ({s, idx})).filter(({s}) => {
+    if (!q) return true;
+    const hay = [s.id, s.clean_name, s.title, s.release_name, s.year, s.ott_tag].join(" ").toLowerCase();
+    return hay.includes(q);
+  });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (PAGE > totalPages) PAGE = totalPages;
+  if (PAGE < 1) PAGE = 1;
+
+  const start = (PAGE - 1) * PAGE_SIZE;
+  const slice = filtered.slice(start, start + PAGE_SIZE);
+
+  $("pageMeta").textContent = `${filtered.length} items • Page ${PAGE}/${totalPages}`;
+  $("pageLbl").textContent = `${PAGE} / ${totalPages}`;
+  $("prevBtn").disabled = PAGE <= 1;
+  $("nextBtn").disabled = PAGE >= totalPages;
+
+  $("grid").innerHTML = slice.length ? slice.map(({s, idx}) => {
+    const img = safeImg(s.poster || s.fanart);
+    const eps = Array.isArray(s.episodes) ? s.episodes : [];
+    const vs = Array.isArray(s.versions) ? s.versions : [];
+    const countTxt = eps.length ? `${eps.length} Ep` : `${vs.length} Files`;
+    return `<article class="card show-card" onclick="openShow(${idx})">
+      <div class="poster-box">
+        ${img ? `<img src="${esc(img)}" loading="lazy" alt="" onerror="this.style.display='none'">` : `<div class="poster-ph">${esc(titleOf(s).slice(0,2).toUpperCase())}</div>`}
+        ${s.ott_tag ? `<span class="top-left-tag">${esc(s.ott_tag)}</span>` : ""}
+        <div class="bottom-strip"><span class="ep-pill">${esc(countTxt)}</span></div>
+      </div>
+      <div class="card-meta">
+        <div class="card-name">${esc(titleOf(s))}</div>
+        <div class="card-sub">${esc([s.year, LANGS[s.orig_lang] || ""].filter(Boolean).join(" • ") || "Show")}</div>
+      </div>
+    </article>`;
+  }).join("") : `<div class="empty">No shows found.</div>`;
+}
+
+function openShow(idx){
+  const s = ITEMS[idx];
+  if (!s) return;
+  CURRENT_SHOW = s;
+  $("mTitle").textContent = `${titleOf(s)}${s.year ? ` (${s.year})` : ""}`;
+  const eps = Array.isArray(s.episodes) ? s.episodes : [];
+  const seasons = [...new Set(eps.map(e => Number(e.season || e.season_number || 1)))].sort((a,b) => a - b);
+  const sel = $("seasonSel");
+  sel.style.display = seasons.length ? "inline-block" : "none";
+  sel.innerHTML = `<option value="ALL">All Seasons</option>` + seasons.map(sn => `<option value="${sn}">Season ${sn}</option>`).join("");
+  renderEpisodes();
+  $("modal").classList.add("open");
+}
+
+function renderEpisodes(){
+  if (!CURRENT_SHOW) return;
+  const snF = $("seasonSel").value;
+  let eps = [...(CURRENT_SHOW.episodes || [])];
+  if (snF !== "ALL") eps = eps.filter(e => String(e.season || e.season_number || 1) === snF);
+  eps.sort((a,b) => (Number(a.season||1)-Number(b.season||1)) || (Number(a.episode||1)-Number(b.episode||1)));
+
+  $("mBody").innerHTML = eps.map(ep => {
+    const sn = String(ep.season || ep.season_number || 1).padStart(2,"0");
+    const en = String(ep.episode || ep.episode_number || 1).padStart(2,"0");
+    const ver = ep.version || ep.quality || "1080p";
+    return `<div class="ep-card">
+      <div>
+        <div class="ep-title">S${sn}E${en} • ${esc(ep.title || "Episode " + en)}</div>
+        <div class="ep-meta">${esc([ver, ep.size, ep.new_name].filter(Boolean).join(" • "))}</div>
+      </div>
+      ${ep.file_id ? `<button class="icon-btn" onclick="copyRef('${esc(ep.file_id)}')">Copy ID</button>` : ""}
+    </div>`;
+  }).join("") || `<div class="empty">No episodes available.</div>`;
+}
+
+function copyRef(val){
+  if (!val) return;
+  navigator.clipboard.writeText(val).then(() => toast("Copied file reference ID"));
+}
+
+loadBucket();
+</script>
+</body>
+</html>

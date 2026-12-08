@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c12">
+<title>MoinuFlix — Movies</title>
+<style>
+:root{
+  --bg:#0b0c12;--surface:#131520;--surface2:#1b1e2e;--line:#262a3d;
+  --text:#f3f4f8;--muted:#9aa0b8;--accent:#ff3b7f;--gold:#f6bd41;
+  --cyan:#4fd1ff;--green:#38d996
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit}
+button{cursor:pointer}
+
+.topbar{position:sticky;top:0;z-index:40;background:rgba(11,12,18,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px 14px;display:grid;gap:10px}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:17px;letter-spacing:-.4px;text-decoration:none;color:var(--text)}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.brand span{color:var(--accent)}
+.nav-pills{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.nav-link,.icon-btn{background:var(--surface);border:1px solid var(--line);color:var(--text);text-decoration:none;border-radius:9px;padding:7px 11px;font-size:12px;font-weight:750;display:inline-flex;align-items:center;gap:5px}
+.nav-link.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.nav-link:hover,.icon-btn:hover{border-color:var(--accent)}
+
+.search-wrap{display:flex;gap:8px;align-items:center}
+.search-box{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--text);font-size:13px;outline:none}
+.search-box:focus{border-color:var(--accent)}
+.filter-select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--text);font-size:12px;font-weight:700;max-width:130px}
+
+main{max-width:1440px;margin:0 auto;padding:12px 14px 64px}
+
+.stats-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.stat-k{font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.stat-v{font-size:15px;font-weight:900;color:var(--text);margin-top:2px}
+.stat-v.gold{color:var(--gold)}.stat-v.cyan{color:var(--cyan)}.stat-v.green{color:var(--green)}
+
+.sub-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;color:var(--muted)}
+.sub-title{font-size:14px;font-weight:850;color:var(--text)}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(min-width:960px){.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}}
+
+.movie-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .16s ease,border-color .16s ease}
+.movie-card:hover{transform:translateY(-2px);border-color:rgba(255,59,127,.65)}
+.poster-box{position:relative;aspect-ratio:2/3;background:var(--surface2);overflow:hidden}
+.poster-box img{width:100%;height:100%;object-fit:cover;display:block}
+.poster-ph{width:100%;height:100%;display:grid;place-items:center;font-weight:900;font-size:26px;color:rgba(255,255,255,.22)}
+.top-left-tags{position:absolute;top:7px;left:7px;display:flex;gap:4px;flex-wrap:wrap;max-width:72%}
+.ptag{background:rgba(11,12,18,.86);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:10px;font-weight:850;padding:3px 6px;border-radius:5px;backdrop-filter:blur(6px)}
+.ptag.uhd{color:#f5c8ff;border-color:rgba(216,180,254,.45)}
+.ptag.fhd{color:#8be5ff;border-color:rgba(79,209,255,.45)}
+.top-right-tag{position:absolute;top:7px;right:7px;background:rgba(11,12,18,.86);border:1px solid rgba(255,255,255,.16);color:var(--gold);font-size:10px;font-weight:850;padding:3px 6px;border-radius:5px}
+.bottom-strip{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 6px;background:linear-gradient(to top,rgba(11,12,18,.94),transparent);display:flex;justify-content:space-between;align-items:flex-end;gap:6px}
+.imdb-pill{background:var(--gold);color:#111;font-size:10px;font-weight:900;padding:2px 6px;border-radius:4px}
+.size-pill{background:rgba(11,12,18,.88);color:var(--cyan);border:1px solid rgba(79,209,255,.35);font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px}
+
+.card-meta{padding:9px 10px 10px;display:grid;gap:4px}
+.card-name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.pager{margin-top:20px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.pager-label{font-size:12px;font-weight:800;color:var(--gold)}
+
+.empty{grid-column:1/-1;text-align:center;padding:42px 16px;color:var(--muted);border:1px dashed var(--line);border-radius:12px;font-size:13px}
+
+.backdrop{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.84);display:none;align-items:flex-end;justify-content:center}
+@media(min-width:640px){.backdrop{align-items:center;padding:18px}}
+.backdrop.open{display:flex}
+.sheet{background:var(--surface);border:1px solid var(--line);width:100%;max-width:720px;max-height:90dvh;overflow:auto;border-radius:18px 18px 0 0}
+@media(min-width:640px){.sheet{border-radius:16px}}
+.sheet-head{position:sticky;top:0;z-index:2;background:rgba(19,21,32,.96);backdrop-filter:blur(10px);padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sheet-head h2{margin:0;font-size:16px}
+.sheet-body{padding:16px;display:grid;gap:14px}
+.detail-top{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start}
+.detail-top img{width:96px;height:142px;object-fit:cover;border-radius:10px;background:var(--surface2)}
+.detail-title{margin:0 0 6px;font-size:19px;font-weight:900}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:11px;font-weight:750;padding:4px 8px;border-radius:7px;background:var(--surface2);border:1px solid var(--line);color:var(--text)}
+.chip.gold{color:var(--gold);border-color:rgba(246,189,65,.35)}
+.chip.cyan{color:var(--cyan);border-color:rgba(79,209,255,.35)}
+.chip.green{color:var(--green);border-color:rgba(56,217,150,.35)}
+.plot-txt{margin:0;font-size:13px;line-height:1.58;color:#cfd4e6}
+
+.ver-card{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;display:grid;gap:6px}
+.ver-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ver-title{font-size:13px;font-weight:850;color:var(--cyan)}
+.ver-sub{font-size:11px;color:var(--muted);line-height:1.45}
+
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--gold);color:#111;font-weight:850;font-size:12px;padding:9px 14px;border-radius:999px;display:none;z-index:120;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-row">
+    <a class="brand" href="movies.html"><span class="dot"></span> MOINU<span>FLIX</span></a>
+    <nav class="nav-pills">
+      <a class="nav-link active" href="movies.html">Movies</a>
+      <a class="nav-link" href="series.html">Series</a>
+      <a class="nav-link" href="movies_admin.html">Admin</a>
+      <button class="icon-btn" onclick="loadCatalog(true)" title="Refresh">↻</button>
+    </nav>
+  </div>
+  <div class="search-wrap">
+    <input id="searchBox" class="search-box" type="search" placeholder="Search movies, year, language, OTT..." oninput="resetAndRender()">
+    <select id="langBox" class="filter-select" onchange="onLangChange()">
+      <option value="ALL">All Langs</option>
+      <option value="ta">Tamil</option>
+      <option value="hi">Hindi</option>
+      <option value="te">Telugu</option>
+      <option value="ml">Malayalam</option>
+      <option value="kn">Kannada</option>
+      <option value="en">English</option>
+      <option value="ja">Japanese</option>
+      <option value="ko">Korean</option>
+      <option value="z0">Other</option>
+    </select>
+    <select id="qualBox" class="filter-select" onchange="resetAndRender()">
+      <option value="ALL">All Qual</option>
+      <option value="4K">4K UHD</option>
+      <option value="1080p">1080p</option>
+      <option value="720p">720p</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <section class="stats-strip">
+    <div class="stat-card"><div class="stat-k">Titles</div><div class="stat-v" id="stTotal">0</div></div>
+    <div class="stat-card"><div class="stat-k">4K / UHD</div><div class="stat-v gold" id="st4k">0</div></div>
+    <div class="stat-card"><div class="stat-k">1080p FHD</div><div class="stat-v cyan" id="st1080">0</div></div>
+    <div class="stat-card"><div class="stat-k">720p HD</div><div class="stat-v green" id="st720">0</div></div>
+  </section>
+
+  <div class="sub-bar">
+    <span class="sub-title" id="headingTxt">Movies (store/m_pack)</span>
+    <span id="pageMeta">Page 1</span>
+  </div>
+
+  <section class="grid" id="grid"></section>
+
+  <div class="pager">
+    <button class="icon-btn" id="prevBtn" onclick="stepPage(-1)">◀ Prev</button>
+    <span class="pager-label" id="pageLbl">1 / 1</span>
+    <button class="icon-btn" id="nextBtn" onclick="stepPage(1)">Next ▶</button>
+  </div>
+</main>
+
+<div class="backdrop" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="mHeadTitle">Movie Details</h2>
+      <button class="icon-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="sheet-body" id="mBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MPACK_BASE = "https://raw.githubusercontent.com/Moinuflix/My-Movies/main/store/m_pack";
+const LANGS = {
+  ta: {name:"Tamil", file:"m_ta.json"},
+  hi: {name:"Hindi", file:"m_hi.json"},
+  te: {name:"Telugu", file:"m_te.json"},
+  ml: {name:"Malayalam", file:"m_ml.json"},
+  kn: {name:"Kannada", file:"m_kn.json"},
+  en: {name:"English", file:"m_en.json"},
+  ja: {name:"Japanese", file:"m_ja.json"},
+  ko: {name:"Korean", file:"m_ko.json"},
+  z0: {name:"Other", file:"m_z0.json"}
+};
+const PAGE_SIZE = 12;
+
+let CACHE = {};
+let ITEMS = [];
+let PAGE = 1;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeImg = u => {
+  if (!u) return "";
+  const fixed = String(u).trim().replace(/^http:\/\//i, "https://");
+  try { const p = new URL(fixed); return p.protocol === "https:" ? p.href : ""; } catch { return ""; }
+};
+const titleOf = m => m.clean_name || m.title || m.release_name || "Untitled";
+const varsOf = m => Array.isArray(m.versions) ? m.versions : [];
+
+function toast(msg){
+  const el = $("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window.__tt);
+  window.__tt = setTimeout(() => el.style.display = "none", 2200);
+}
+function closeModal(){ $("modal").classList.remove("open"); }
+
+function parseSizeGb(s){
+  const m = String(s || "").replace(",", ".").match(/(\d+(?:\.\d+)?)\s*(TB|GB|MB|KB)?/i);
+  if (!m) return Number.MAX_SAFE_INTEGER;
+  const v = parseFloat(m[1]);
+  const u = (m[2] || "GB").toUpperCase();
+  if (u === "TB") return v * 1024;
+  if (u === "MB") return v / 1024;
+  if (u === "KB") return v / (1024 * 1024);
+  return v;
+}
+
+function topSizeLabel(m){
+  const vs = [...varsOf(m)].filter(v => v.size).sort((a,b) => parseSizeGb(b.size) - parseSizeGb(a.size));
+  return vs[0]?.size || "";
+}
+
+function qualityTagsOf(m){
+  const list = [];
+  for (const q of (m.qualities || [])) {
+    if (q && !list.includes(q)) list.push(q);
+  }
+  for (const v of varsOf(m)) {
+    const q = v.version || v.resolution || "";
+    if (q && !list.includes(q)) list.push(q);
+  }
+  return list;
+}
+
+async function fetchShard(code, force=false){
+  if (!force && CACHE[code]) return CACHE[code];
+  const info = LANGS[code] || LANGS.z0;
+  const qs = force ? `?t=${Date.now()}` : "";
+  try {
+    const r = await fetch(`${MPACK_BASE}/${info.file}${qs}`);
+    if (!r.ok) { CACHE[code] = []; return []; }
+    const d = await r.json();
+    const rows = Array.isArray(d) ? d : (Array.isArray(d?.items) ? d.items : []);
+    CACHE[code] = rows;
+    return rows;
+  } catch { CACHE[code] = []; return []; }
+}
+
+async function loadCatalog(force=false){
+  if (force) CACHE = {};
+  await onLangChange(force);
+  toast(`Synced ${ITEMS.length} movies`);
+}
+
+async function onLangChange(force=false){
+  PAGE = 1;
+  const code = $("langBox").value;
+  if (code === "ALL"){
+    const chunks = await Promise.all(Object.keys(LANGS).map(c => fetchShard(c, force)));
+    const seen = new Set();
+    const out = [];
+    for (const ch of chunks){
+      for (const m of ch){
+        const k = String(m.id || "") || `${titleOf(m).toLowerCase()}_${m.year || ""}`;
+        if (k && seen.has(k)) continue;
+        if (k) seen.add(k);
+        out.push(m);
+      }
+    }
+    ITEMS = out;
+    $("headingTxt").textContent = "All Movies (store/m_pack)";
+  } else {
+    ITEMS = await fetchShard(code, force);
+    $("headingTxt").textContent = `${LANGS[code]?.name || code} Movies`;
+  }
+  updateStats();
+  render();
+}
+
+function updateStats(){
+  let c4k = 0, c1080 = 0, c720 = 0;
+  for (const m of ITEMS){
+    const blob = [...qualityTagsOf(m), ...varsOf(m).map(v => `${v.version||""} ${v.resolution||""}`)].join(" ").toUpperCase();
+    if (blob.includes("4K") || blob.includes("2160")) c4k++;
+    if (blob.includes("1080")) c1080++;
+    if (blob.includes("720")) c720++;
+  }
+  $("stTotal").textContent = ITEMS.length;
+  $("st4k").textContent = c4k;
+  $("st1080").textContent = c1080;
+  $("st720").textContent = c720;
+}
+
+function resetAndRender(){ PAGE = 1; render(); }
+function stepPage(d){ PAGE += d; render(); window.scrollTo({top:0, behavior:"smooth"}); }
+
+function render(){
+  const q = $("searchBox").value.trim().toLowerCase();
+  const qual = $("qualBox").value;
+
+  const filtered = ITEMS.map((m, idx) => ({m, idx})).filter(({m}) => {
+    if (qual !== "ALL"){
+      const target = qual === "4K" ? "2160" : qual.toUpperCase();
+      const blob = [...qualityTagsOf(m), ...varsOf(m).map(v => `${v.version||""} ${v.resolution||""}`)].join(" ").toUpperCase();
+      if (!blob.includes(target) && !(qual === "4K" && blob.includes("4K"))) return false;
+    }
+    if (!q) return true;
+    const hay = [m.id, m.clean_name, m.title, m.release_name, m.year, m.ott_tag, ...(m.available_languages||[])].join(" ").toLowerCase();
+    return hay.includes(q);
+  });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (PAGE > totalPages) PAGE = totalPages;
+  if (PAGE < 1) PAGE = 1;
+
+  const start = (PAGE - 1) * PAGE_SIZE;
+  const slice = filtered.slice(start, start + PAGE_SIZE);
+
+  $("pageMeta").textContent = `${filtered.length} items • Page ${PAGE}/${totalPages}`;
+  $("pageLbl").textContent = `${PAGE} / ${totalPages}`;
+  $("prevBtn").disabled = PAGE <= 1;
+  $("nextBtn").disabled = PAGE >= totalPages;
+
+  $("grid").innerHTML = slice.length ? slice.map(({m, idx}) => {
+    const img = safeImg(m.poster || m.fanart);
+    const qTags = qualityTagsOf(m).slice(0, 2);
+    const sz = topSizeLabel(m);
+    const langs = Array.isArray(m.available_languages) && m.available_languages.length ? m.available_languages.slice(0,2).join(" • ") : (LANGS[m.orig_lang]?.name || "");
+
+    return `<article class="card movie-card" onclick="openDetail(${idx})">
+      <div class="poster-box">
+        ${img ? `<img src="${esc(img)}" loading="lazy" alt="" onerror="this.style.display='none'">` : `<div class="poster-ph">${esc(titleOf(m).slice(0,2).toUpperCase())}</div>`}
+        <div class="top-left-tags">
+          ${qTags.map(qt => {
+            const cls = /4k|2160/i.test(qt) ? "uhd" : (/1080/i.test(qt) ? "fhd" : "");
+            return `<span class="ptag ${cls}">${esc(qt)}</span>`;
+          }).join("")}
+        </div>
+        ${m.ott_tag ? `<span class="top-right-tag">${esc(m.ott_tag)}</span>` : ""}
+        <div class="bottom-strip">
+          ${m.imdb_id ? `<span class="imdb-pill">IMDb</span>` : `<span></span>`}
+          ${sz ? `<span class="size-pill">${esc(sz)}</span>` : ""}
+        </div>
+      </div>
+      <div class="card-meta">
+        <div class="card-name">${esc(titleOf(m))}</div>
+        <div class="card-sub">${esc([m.year, langs].filter(Boolean).join(" • ") || "Movie")}</div>
+      </div>
+    </article>`;
+  }).join("") : `<div class="empty">No matching movies found.</div>`;
+}
+
+function openDetail(idx){
+  const m = ITEMS[idx];
+  if (!m) return;
+  const vs = [...varsOf(m)].sort((a,b) => parseSizeGb(a.size) - parseSizeGb(b.size));
+  const img = safeImg(m.poster || m.fanart);
+  const langs = Array.isArray(m.available_languages) ? m.available_languages.join(", ") : "";
+
+  $("mHeadTitle").textContent = `${titleOf(m)}${m.year ? ` (${m.year})` : ""}`;
+  $("mBody").innerHTML = `
+    <div class="detail-top">
+      ${img ? `<img src="${esc(img)}" alt="">` : `<div class="poster-ph" style="width:96px;height:142px;border-radius:10px">🎬</div>`}
+      <div>
+        <h3 class="detail-title">${esc(titleOf(m))}${m.year ? ` (${esc(m.year)})` : ""}</h3>
+        <div class="chips">
+          ${m.ott_tag ? `<span class="chip gold">${esc(m.ott_tag)}</span>` : ""}
+          ${langs ? `<span class="chip green">${esc(langs)}</span>` : ""}
+          ${m.tmdb_id ? `<span class="chip cyan">TMDb ${esc(m.tmdb_id)}</span>` : ""}
+        </div>
+      </div>
+    </div>
+    <p class="plot-txt">${esc(m.plot || "No plot description available.")}</p>
+    <div style="font-size:13px;font-weight:850;color:var(--gold)">Available Qualities (${vs.length})</div>
+    ${vs.map((v, i) => {
+      const aud = Array.isArray(v.audio) ? v.audio.map(a => [a.codec, a.channels, a.format].filter(Boolean).join(" ")).join(", ") : "";
+      const vLangs = Array.isArray(v.available_languages) ? v.available_languages.join(", ") : "";
+      return `<div class="ver-card">
+        <div class="ver-row">
+          <span class="ver-title">${i+1}. ${esc(v.version || v.resolution || "1080p")} ${v.codec ? `• ${esc(v.codec)}` : ""} ${v.size ? `• ${esc(v.size)}` : ""}</span>
+          ${v.file_id ? `<button class="icon-btn" onclick="copyRef('${esc(v.file_id)}')">Copy ID</button>` : ""}
+        </div>
+        <div class="ver-sub">${esc([aud, vLangs].filter(Boolean).join(" | ") || v.display_name || "")}</div>
+      </div>`;
+    }).join("") || `<div class="empty">No quality variants listed.</div>`}
+  `;
+  $("modal").classList.add("open");
+}
+
+function copyRef(val){
+  if (!val) return;
+  navigator.clipboard.writeText(val).then(() => toast("Copied file reference ID"));
+}
+
+loadCatalog();
+</script>
+</body>
+</html>
