@@ -9,28 +9,30 @@
 :root{
   --bg:#0b0c12;--surface:#131520;--surface2:#1b1e2e;--line:#262a3d;
   --text:#f3f4f8;--muted:#9aa0b8;--accent:#ff3b7f;--gold:#f6bd41;
-  --cyan:#4fd1ff;--green:#38d996
+  --cyan:#4fd1ff;--green:#38d996;--red:#ef4444
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-button,input,select{font:inherit}
+button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 
-.topbar{position:sticky;top:0;z-index:40;background:rgba(11,12,18,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px 14px;display:grid;gap:10px}
-.top-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(11,12,18,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px 14px;display:grid;gap:9px}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:17px;letter-spacing:-.4px;text-decoration:none;color:var(--text)}
 .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
 .brand span{color:var(--accent)}
 .nav-pills{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.nav-link,.icon-btn{background:var(--surface);border:1px solid var(--line);color:var(--text);text-decoration:none;border-radius:9px;padding:7px 11px;font-size:12px;font-weight:750;display:inline-flex;align-items:center;gap:5px}
-.nav-link.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.nav-link,.icon-btn{background:var(--surface);border:1px solid var(--line);color:var(--text);text-decoration:none;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:750;display:inline-flex;align-items:center;gap:5px}
+.nav-link.active,.icon-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
 .nav-link:hover,.icon-btn:hover{border-color:var(--accent)}
+.icon-btn:disabled{opacity:.42;cursor:not-allowed}
+.icon-btn.danger{background:#2a1218;border-color:rgba(239,68,68,.55);color:#fca5a5}
 
 .search-wrap{display:flex;gap:8px;align-items:center}
-.search-box{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--text);font-size:13px;outline:none}
+.search-box{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--text);font-size:13px;outline:none}
 .search-box:focus{border-color:var(--accent)}
-.filter-select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--text);font-size:12px;font-weight:700;max-width:130px}
+.filter-select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 8px;color:var(--text);font-size:12px;font-weight:700;max-width:118px}
 
 main{max-width:1440px;margin:0 auto;padding:12px 14px 64px}
 
@@ -40,6 +42,22 @@ main{max-width:1440px;margin:0 auto;padding:12px 14px 64px}
 .stat-v{font-size:15px;font-weight:900;color:var(--text);margin-top:2px}
 .stat-v.gold{color:var(--gold)}.stat-v.cyan{color:var(--cyan)}.stat-v.green{color:var(--green)}
 
+.daily-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.daily-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.daily-title{font-size:13px;font-weight:850;color:var(--text);display:flex;align-items:center;gap:6px}
+.daily-badge{background:rgba(255,59,127,.16);border:1px solid rgba(255,59,127,.45);color:#ff96bc;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px}
+.daily-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+.daily-row::-webkit-scrollbar{display:none}
+.daily-item{flex:0 0 112px;background:var(--surface2);border:1px solid var(--line);border-radius:9px;overflow:hidden;cursor:pointer}
+.daily-item:hover{border-color:var(--accent)}
+.daily-thumb{aspect-ratio:2/3;position:relative;background:#10121b}
+.daily-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.daily-pill{position:absolute;top:5px;left:5px;background:rgba(11,12,18,.88);color:var(--gold);font-size:9px;font-weight:850;padding:2px 5px;border-radius:4px}
+.daily-name{padding:6px 7px;font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.bulk-bar{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--surface);border:1px solid rgba(255,59,127,.55);border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:12px}
+.bulk-bar.show{display:flex}
+
 .sub-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;color:var(--muted)}
 .sub-title{font-size:14px;font-weight:850;color:var(--text)}
 
@@ -47,12 +65,15 @@ main{max-width:1440px;margin:0 auto;padding:12px 14px 64px}
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
 @media(min-width:960px){.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}}
 
-.movie-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .16s ease,border-color .16s ease}
+.movie-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .16s ease,border-color .16s ease}
 .movie-card:hover{transform:translateY(-2px);border-color:rgba(255,59,127,.65)}
+.movie-card.selected{border-color:var(--red);box-shadow:0 0 0 2px rgba(239,68,68,.35)}
+.card-chk{position:absolute;top:7px;left:7px;z-index:5;width:19px;height:19px;accent-color:var(--red);cursor:pointer}
 .poster-box{position:relative;aspect-ratio:2/3;background:var(--surface2);overflow:hidden}
 .poster-box img{width:100%;height:100%;object-fit:cover;display:block}
 .poster-ph{width:100%;height:100%;display:grid;place-items:center;font-weight:900;font-size:26px;color:rgba(255,255,255,.22)}
-.top-left-tags{position:absolute;top:7px;left:7px;display:flex;gap:4px;flex-wrap:wrap;max-width:72%}
+.top-left-tags{position:absolute;top:7px;left:7px;display:flex;gap:4px;flex-wrap:wrap;max-width:70%}
+.movie-card.select-on .top-left-tags{left:31px;max-width:58%}
 .ptag{background:rgba(11,12,18,.86);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:10px;font-weight:850;padding:3px 6px;border-radius:5px;backdrop-filter:blur(6px)}
 .ptag.uhd{color:#f5c8ff;border-color:rgba(216,180,254,.45)}
 .ptag.fhd{color:#8be5ff;border-color:rgba(79,209,255,.45)}
@@ -65,8 +86,10 @@ main{max-width:1440px;margin:0 auto;padding:12px 14px 64px}
 .card-name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.pager{margin-top:20px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
-.pager-label{font-size:12px;font-weight:800;color:var(--gold)}
+.pager{margin-top:20px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.pager-label{font-size:12px;font-weight:800;color:var(--gold);padding:0 4px}
+.jump-input{width:68px;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:7px 8px;color:var(--text);font-size:12px;font-weight:800;text-align:center;outline:none}
+.jump-input:focus{border-color:var(--accent)}
 
 .empty{grid-column:1/-1;text-align:center;padding:42px 16px;color:var(--muted);border:1px dashed var(--line);border-radius:12px;font-size:13px}
 
@@ -88,10 +111,18 @@ main{max-width:1440px;margin:0 auto;padding:12px 14px 64px}
 .chip.green{color:var(--green);border-color:rgba(56,217,150,.35)}
 .plot-txt{margin:0;font-size:13px;line-height:1.58;color:#cfd4e6}
 
-.ver-card{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;display:grid;gap:6px}
+.ver-card{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;display:grid;gap:8px}
 .ver-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .ver-title{font-size:13px;font-weight:850;color:var(--cyan)}
 .ver-sub{font-size:11px;color:var(--muted);line-height:1.45}
+
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+@media(max-width:520px){.form-grid{grid-template-columns:1fr}}
+.f-lbl{display:grid;gap:4px;font-size:11px;font-weight:750;color:var(--muted)}
+.f-inp{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;color:var(--text);font-size:12.5px;outline:none}
+.f-inp:focus{border-color:var(--accent)}
+.tmdb-list{display:grid;gap:7px;max-height:210px;overflow:auto}
+.tmdb-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
 
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--gold);color:#111;font-weight:850;font-size:12px;padding:9px 14px;border-radius:999px;display:none;z-index:120;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 </style>
@@ -100,11 +131,14 @@ main{max-width:1440px;margin:0 auto;padding:12px 14px 64px}
 
 <header class="topbar">
   <div class="top-row">
-    <a class="brand" href="movies.html"><span class="dot"></span> MOINU<span>FLIX</span></a>
+    <a class="brand" href="movies.html"><span class="dot"></span> MOINU <span>FLIX</span></a>
     <nav class="nav-pills">
       <a class="nav-link active" href="movies.html">Movies</a>
       <a class="nav-link" href="series.html">Series</a>
       <a class="nav-link" href="movies_admin.html">Admin</a>
+      <button class="icon-btn" onclick="openAddModal()" title="Add Movie via TMDb">+ Add</button>
+      <button class="icon-btn" id="selectToggleBtn" onclick="toggleSelectMode()" title="Select IDs to Delete">Select</button>
+      <button class="icon-btn" id="exportBtn" onclick="exportChangedPacks()" style="display:none" title="Download Updated JSON">Save JSON</button>
       <button class="icon-btn" onclick="loadCatalog(true)" title="Refresh">↻</button>
     </nav>
   </div>
@@ -139,9 +173,26 @@ main{max-width:1440px;margin:0 auto;padding:12px 14px 64px}
     <div class="stat-card"><div class="stat-k">720p HD</div><div class="stat-v green" id="st720">0</div></div>
   </section>
 
+  <section class="daily-card">
+    <div class="daily-top">
+      <div class="daily-title">Daily Added Movies <span class="daily-badge" id="dailyBadge">Latest</span></div>
+      <span style="font-size:11px;color:var(--muted)" id="dailyMeta">0 items</span>
+    </div>
+    <div class="daily-row" id="dailyRow"></div>
+  </section>
+
+  <div class="bulk-bar" id="bulkBar">
+    <span><strong id="selCountTxt">0 selected</strong></span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="icon-btn" onclick="selectPageItems()">Select Page</button>
+      <button class="icon-btn" onclick="clearSelected()">Clear</button>
+      <button class="icon-btn danger" onclick="deleteSelectedItems()">Delete Selected</button>
+    </div>
+  </div>
+
   <div class="sub-bar">
-    <span class="sub-title" id="headingTxt">Movies (store/m_pack)</span>
-    <span id="pageMeta">Page 1</span>
+    <span class="sub-title" id="headingTxt">All Movies (store/m_pack)</span>
+    <span id="pageMeta">0 Items • Page 1/1</span>
   </div>
 
   <section class="grid" id="grid"></section>
@@ -150,16 +201,98 @@ main{max-width:1440px;margin:0 auto;padding:12px 14px 64px}
     <button class="icon-btn" id="prevBtn" onclick="stepPage(-1)">◀ Prev</button>
     <span class="pager-label" id="pageLbl">1 / 1</span>
     <button class="icon-btn" id="nextBtn" onclick="stepPage(1)">Next ▶</button>
+    <input id="jumpInput" class="jump-input" type="number" min="1" placeholder="Page" onkeydown="if(event.key==='Enter')goToPage()">
+    <button class="icon-btn" onclick="goToPage()">Go</button>
   </div>
 </main>
 
-<div class="backdrop" id="modal" onclick="if(event.target===this)closeModal()">
+<!-- Movie Detail & Link Update Modal -->
+<div class="backdrop" id="modal" onclick="if(event.target===this)closeModal('modal')">
   <div class="sheet">
     <div class="sheet-head">
       <h2 id="mHeadTitle">Movie Details</h2>
-      <button class="icon-btn" onclick="closeModal()">✕</button>
+      <button class="icon-btn" onclick="closeModal('modal')">✕</button>
     </div>
     <div class="sheet-body" id="mBody"></div>
+  </div>
+</div>
+
+<!-- Add New Movie (TMDb Auto Original Language) Modal -->
+<div class="backdrop" id="addModal" onclick="if(event.target===this)closeModal('addModal')">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2>Add New Movie (TMDb)</h2>
+      <button class="icon-btn" onclick="closeModal('addModal')">✕</button>
+    </div>
+    <div class="sheet-body">
+      <label class="f-lbl">Paste Telegram / CineFlix Post OR GDFlix Links (Auto-extracts Movie, Year & GDFlix Links)
+        <textarea id="pastePostBox" class="f-inp" rows="3" placeholder="Paste Telegram post (with https://gdflix.dev/file/... links) or release line..." oninput="parseTelegramPost()"></textarea>
+      </label>
+      <div id="extractedSummary" style="display:none;background:var(--surface2);border:1px solid rgba(56,217,150,.35);border-radius:9px;padding:7px 10px;font-size:11.5px;color:#a7f3d0"></div>
+      <div class="form-grid">
+        <label class="f-lbl">TMDb API Key
+          <input id="tmdbKeyInp" class="f-inp" type="text" value="051ccf72e026820cb53b8b8531b6a2ba">
+        </label>
+        <label class="f-lbl">Search Movie Name or TMDb ID
+          <div style="display:flex;gap:6px">
+            <input id="tmdbQueryInp" class="f-inp" type="text" placeholder="e.g. Coolie or 800517" onkeydown="if(event.key==='Enter')searchTmdb()">
+            <button class="icon-btn" onclick="searchTmdb()">Scan</button>
+          </div>
+        </label>
+      </div>
+      <div class="tmdb-list" id="tmdbList"></div>
+      <div class="form-grid">
+        <label class="f-lbl">Title
+          <input id="addTitle" class="f-inp" type="text" placeholder="Movie title">
+        </label>
+        <label class="f-lbl">Year
+          <input id="addYear" class="f-inp" type="text" placeholder="2026">
+        </label>
+        <label class="f-lbl">Original Language Pack (Auto from TMDb)
+          <select id="addLangPack" class="f-inp">
+            <option value="ta">Tamil (m_ta.json)</option>
+            <option value="hi">Hindi (m_hi.json)</option>
+            <option value="te">Telugu (m_te.json)</option>
+            <option value="ml">Malayalam (m_ml.json)</option>
+            <option value="kn">Kannada (m_kn.json)</option>
+            <option value="en">English (m_en.json)</option>
+            <option value="ja">Japanese (m_ja.json)</option>
+            <option value="ko">Korean (m_ko.json)</option>
+            <option value="z0">Other (m_z0.json)</option>
+          </select>
+        </label>
+        <label class="f-lbl">Quality
+          <select id="addQual" class="f-inp">
+            <option value="1080p">1080p</option>
+            <option value="4K">4K UHD</option>
+            <option value="720p">720p</option>
+          </select>
+        </label>
+        <label class="f-lbl">GDFlix Link ya ID
+          <input id="addFileId" class="f-inp" type="text" placeholder="https://gdflix.dev/file/... ya loUkIJr11GM8gdP">
+        </label>
+        <label class="f-lbl">Size
+          <input id="addSize" class="f-inp" type="text" placeholder="e.g. 2.1 GB">
+        </label>
+        <label class="f-lbl">OTT Tag
+          <input id="addOtt" class="f-inp" type="text" placeholder="e.g. NF, AMZN, DSNP">
+        </label>
+        <label class="f-lbl">Poster URL
+          <input id="addPoster" class="f-inp" type="text" placeholder="https://image.tmdb.org/t/p/w500/...">
+        </label>
+      </div>
+      <label class="f-lbl">Plot
+        <textarea id="addPlot" class="f-inp" rows="2" placeholder="Movie overview..."></textarea>
+      </label>
+      <input type="hidden" id="addTmdbId">
+      <input type="hidden" id="addImdbId">
+      <input type="hidden" id="addFanart">
+      <input type="hidden" id="addOrigLang">
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="icon-btn" onclick="closeModal('addModal')">Cancel</button>
+        <button class="icon-btn active" onclick="confirmAddMovie()">Save Movie</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -181,8 +314,12 @@ const LANGS = {
 const PAGE_SIZE = 12;
 
 let CACHE = {};
+let MODIFIED = {};
 let ITEMS = [];
 let PAGE = 1;
+let TOTAL_PAGES = 1;
+let SELECT_MODE = false;
+let SELECTED_IDS = new Set();
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -193,15 +330,62 @@ const safeImg = u => {
 };
 const titleOf = m => m.clean_name || m.title || m.release_name || "Untitled";
 const varsOf = m => Array.isArray(m.versions) ? m.versions : [];
+const itemUid = (m, idx = 0) => String(m.id || "").trim() || `${titleOf(m).toLowerCase()}_${m.year || ""}_${idx}`;
+
+function normLang(raw){
+  const s = String(raw || "").trim().toLowerCase();
+  const map = {tamil:"ta",ta:"ta",hindi:"hi",hi:"hi",telugu:"te",te:"te",malayalam:"ml",ml:"ml",kannada:"kn",kn:"kn",english:"en",en:"en",japanese:"ja",ja:"ja",korean:"ko",ko:"ko",other:"z0",z0:"z0"};
+  return LANGS[map[s] || s] ? (map[s] || s) : "z0";
+}
+
+function parseGdflixInput(rawVal){
+  const s = String(rawVal || "").trim();
+  if (!s) return { fileId: "", gdflixUrl: "" };
+  const fileMatch = s.match(/https?:\/\/[^\/\s]+\/file\/([A-Za-z0-9_-]{6,60})/i);
+  if (fileMatch) return { fileId: fileMatch[1], gdflixUrl: s };
+  const dlMatch = s.match(/download\.php\?id=([A-Za-z0-9_-]{6,60})/i);
+  if (dlMatch) return { fileId: dlMatch[1], gdflixUrl: s.startsWith("http") ? s : "https://new10.gdflix.io/" + s.replace(/^\/+/, "") };
+  const slashMatch = s.match(/\/file\/([A-Za-z0-9_-]{6,60})/i);
+  if (slashMatch) return { fileId: slashMatch[1], gdflixUrl: "https://gdflix.dev/file/" + slashMatch[1] };
+  if (/^[A-Za-z0-9_-]{6,60}$/.test(s)) return { fileId: s, gdflixUrl: "https://gdflix.dev/file/" + s };
+  return { fileId: s, gdflixUrl: s };
+}
 
 function toast(msg){
   const el = $("toast");
   el.textContent = msg;
   el.style.display = "block";
   clearTimeout(window.__tt);
-  window.__tt = setTimeout(() => el.style.display = "none", 2200);
+  window.__tt = setTimeout(() => el.style.display = "none", 2400);
 }
-function closeModal(){ $("modal").classList.remove("open"); }
+function closeModal(id){ $(id).classList.remove("open"); }
+
+function numId(m){
+  const match = String(m.id || "").match(/(\d+)/);
+  return match ? parseInt(match[1], 10) : 0;
+}
+
+function addedTs(m){
+  for (const k of ["added_at", "updated_at", "created_at", "synced_at", "timestamp"]) {
+    if (!m[k]) continue;
+    if (typeof m[k] === "number") return m[k];
+    const p = Date.parse(String(m[k]));
+    if (!Number.isNaN(p)) return p;
+  }
+  return 0;
+}
+
+function sortNewest(list){
+  return [...list].sort((a, b) => {
+    const tDiff = addedTs(b) - addedTs(a);
+    if (tDiff !== 0) return tDiff;
+    const idDiff = numId(b) - numId(a);
+    if (idDiff !== 0) return idDiff;
+    const yDiff = (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0);
+    if (yDiff !== 0) return yDiff;
+    return (b.__idx ?? 0) - (a.__idx ?? 0);
+  });
+}
 
 function parseSizeGb(s){
   const m = String(s || "").replace(",", ".").match(/(\d+(?:\.\d+)?)\s*(TB|GB|MB|KB)?/i);
@@ -232,21 +416,28 @@ function qualityTagsOf(m){
 }
 
 async function fetchShard(code, force=false){
-  if (!force && CACHE[code]) return CACHE[code];
-  const info = LANGS[code] || LANGS.z0;
+  const c = normLang(code);
+  if (!force && MODIFIED[c]) return MODIFIED[c];
+  if (!force && CACHE[c]) return CACHE[c];
+  const info = LANGS[c] || LANGS.z0;
   const qs = force ? `?t=${Date.now()}` : "";
   try {
     const r = await fetch(`${MPACK_BASE}/${info.file}${qs}`);
-    if (!r.ok) { CACHE[code] = []; return []; }
+    if (!r.ok) { CACHE[c] = []; return []; }
     const d = await r.json();
-    const rows = Array.isArray(d) ? d : (Array.isArray(d?.items) ? d.items : []);
-    CACHE[code] = rows;
+    const raw = Array.isArray(d) ? d : (Array.isArray(d?.items) ? d.items : []);
+    const rows = raw.map((m, idx) => ({...m, __idx: idx, __shard: c}));
+    CACHE[c] = rows;
     return rows;
-  } catch { CACHE[code] = []; return []; }
+  } catch { CACHE[c] = []; return []; }
 }
 
 async function loadCatalog(force=false){
-  if (force) CACHE = {};
+  if (force) {
+    CACHE = {};
+    MODIFIED = {};
+    $("exportBtn").style.display = "none";
+  }
   await onLangChange(force);
   toast(`Synced ${ITEMS.length} movies`);
 }
@@ -266,13 +457,15 @@ async function onLangChange(force=false){
         out.push(m);
       }
     }
-    ITEMS = out;
+    ITEMS = sortNewest(out);
     $("headingTxt").textContent = "All Movies (store/m_pack)";
   } else {
-    ITEMS = await fetchShard(code, force);
+    const rows = await fetchShard(code, force);
+    ITEMS = sortNewest(rows);
     $("headingTxt").textContent = `${LANGS[code]?.name || code} Movies`;
   }
   updateStats();
+  renderDaily();
   render();
 }
 
@@ -290,9 +483,281 @@ function updateStats(){
   $("st720").textContent = c720;
 }
 
-function resetAndRender(){ PAGE = 1; render(); }
-function stepPage(d){ PAGE += d; render(); window.scrollTo({top:0, behavior:"smooth"}); }
+function renderDaily(){
+  const newest = sortNewest(ITEMS);
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayList = newest.filter(m => String(m.added_at || m.updated_at || m.created_at || "").startsWith(todayIso));
+  const daily = (todayList.length ? todayList : newest).slice(0, 10);
+  $("dailyBadge").textContent = todayList.length ? `Today (${todayList.length})` : "Latest Added";
+  $("dailyMeta").textContent = `${daily.length} movies`;
 
+  $("dailyRow").innerHTML = daily.length ? daily.map(m => {
+    const realIdx = ITEMS.indexOf(m);
+    const img = safeImg(m.poster || m.fanart);
+    const q = qualityTagsOf(m)[0] || (m.year || "NEW");
+    return `<div class="daily-item" onclick="openDetail(${realIdx})">
+      <div class="daily-thumb">
+        ${img ? `<img src="${esc(img)}" loading="lazy" alt="" onerror="this.style.display='none'">` : `<div class="poster-ph">${esc(titleOf(m).slice(0,2).toUpperCase())}</div>`}
+        <span class="daily-pill">${esc(q)}</span>
+      </div>
+      <div class="daily-name">${esc(titleOf(m))}</div>
+    </div>`;
+  }).join("") : `<div style="font-size:12px;color:var(--muted)">No movies loaded.</div>`;
+}
+
+function resetAndRender(){ PAGE = 1; render(); }
+function stepPage(d){
+  const target = Math.min(TOTAL_PAGES, Math.max(1, PAGE + d));
+  if (target !== PAGE) {
+    PAGE = target;
+    render();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+}
+function goToPage(){
+  const val = parseInt($("jumpInput").value, 10);
+  if (!Number.isFinite(val)) return;
+  PAGE = Math.min(TOTAL_PAGES, Math.max(1, val));
+  $("jumpInput").value = PAGE;
+  render();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* --- Select & Delete IDs --- */
+function toggleSelectMode(){
+  SELECT_MODE = !SELECT_MODE;
+  $("selectToggleBtn").classList.toggle("active", SELECT_MODE);
+  if (!SELECT_MODE) clearSelected();
+  else updateBulkUi();
+  render();
+}
+function toggleSelectItem(uid, checked, ev){
+  if (ev) ev.stopPropagation();
+  if (checked) SELECTED_IDS.add(uid);
+  else SELECTED_IDS.delete(uid);
+  updateBulkUi();
+  render();
+}
+function selectPageItems(){
+  document.querySelectorAll("#grid .movie-card[data-uid]").forEach(el => {
+    SELECTED_IDS.add(el.getAttribute("data-uid"));
+  });
+  updateBulkUi();
+  render();
+}
+function clearSelected(){
+  SELECTED_IDS.clear();
+  updateBulkUi();
+  render();
+}
+function updateBulkUi(){
+  $("selCountTxt").textContent = `${SELECTED_IDS.size} selected`;
+  $("bulkBar").classList.toggle("show", SELECT_MODE || SELECTED_IDS.size > 0);
+}
+function deleteSelectedItems(){
+  if (!SELECTED_IDS.size) { toast("Select movie IDs first"); return; }
+  const before = ITEMS.length;
+  ITEMS = ITEMS.filter((m, idx) => !SELECTED_IDS.has(itemUid(m, idx)));
+  for (const c of Object.keys(LANGS)) {
+    const base = MODIFIED[c] || CACHE[c] || [];
+    if (base.length) {
+      MODIFIED[c] = base.filter((m, idx) => !SELECTED_IDS.has(itemUid(m, idx)));
+    }
+  }
+  const removed = before - ITEMS.length;
+  SELECTED_IDS.clear();
+  updateBulkUi();
+  $("exportBtn").style.display = "inline-flex";
+  updateStats();
+  renderDaily();
+  render();
+  toast(`Deleted ${removed} item(s). Click Save JSON to download.`);
+}
+
+/* --- Add New Movie via TMDb (Auto Original Language Pack) --- */
+let PARSED_VERSIONS = [];
+function openAddModal(){
+  const cur = $("langBox").value;
+  if (cur !== "ALL" && LANGS[cur]) $("addLangPack").value = cur;
+  $("pastePostBox").value = "";
+  $("extractedSummary").style.display = "none";
+  $("tmdbList").innerHTML = "";
+  PARSED_VERSIONS = [];
+  $("addModal").classList.add("open");
+}
+
+function parseTelegramPost(){
+  const txt = $("pastePostBox").value || "";
+  if (!txt.trim()) {
+    PARSED_VERSIONS = [];
+    $("extractedSummary").style.display = "none";
+    return;
+  }
+  const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const firstLine = lines.find(l => !/^https?:\/\//i.test(l) && !/donate|join|channel|@|t\.me/i.test(l)) || "";
+  if (firstLine) {
+    const yrM = firstLine.match(/\b(19\d{2}|20\d{2})\b/);
+    if (yrM && !$("addYear").value) $("addYear").value = yrM[1];
+    const cleanM = firstLine.split(/\b(?:19\d{2}|20\d{2}|480p|720p|1080p|2160p|4K|WEB-DL|WEBRip|BluRay|HDRip)\b/i)[0].replace(/[-|:(\[•]+$/g, "").trim();
+    if (cleanM) {
+      $("addTitle").value = cleanM;
+      $("tmdbQueryInp").value = cleanM;
+    }
+    const ottM = firstLine.match(/\b(NF|AMZN|DSNP|JHS|ZEE5|SUNXT|SNXT|SLIV|AHA|HOI|BLURAY)\b/i);
+    if (ottM && !$("addOtt").value) $("addOtt").value = ottM[1].toUpperCase();
+  }
+  const extracted = [];
+  const seenFids = new Set();
+  const urlRx = /(https?:\/\/[^\s"'<>]+gdflix[^\s"'<>]+)/gi;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const matches = line.match(urlRx);
+    if (!matches) continue;
+    const ctxBlock = [lines[i - 1] || "", line, lines[i + 1] || ""].join(" ");
+    const qM = ctxBlock.match(/\b(2160p|4K|1080p|720p|480p)\b/i);
+    const szM = ctxBlock.match(/(\d+(?:\.\d+)?\s*(?:GB|MB))/i);
+    const verLabel = qM ? (/2160p/i.test(qM[1]) ? "4K" : qM[1]) : "1080p";
+    for (const u of matches) {
+      const parsed = parseGdflixInput(u);
+      if (!parsed.fileId || seenFids.has(parsed.fileId)) continue;
+      seenFids.add(parsed.fileId);
+      extracted.push({
+        version: verLabel,
+        resolution: verLabel,
+        file_id: parsed.fileId,
+        gdflix_id: parsed.fileId,
+        gdflix_url: parsed.gdflixUrl,
+        size: szM ? szM[1].toUpperCase() : ""
+      });
+    }
+  }
+  PARSED_VERSIONS = extracted;
+  if (extracted.length) {
+    $("extractedSummary").style.display = "block";
+    $("extractedSummary").textContent = "Extracted " + extracted.length + " GDFlix link(s): " + extracted.map(v => v.version + (v.size ? " (" + v.size + ")" : "")).join(", ");
+  } else {
+    $("extractedSummary").style.display = "none";
+  }
+}
+
+async function searchTmdb(){
+  const key = ($("tmdbKeyInp").value || "").trim();
+  const q = ($("tmdbQueryInp").value || "").trim();
+  if (!key || !q) { toast("Enter movie name or TMDb ID"); return; }
+  $("tmdbList").innerHTML = `<div style="font-size:12px;color:var(--muted)">Searching TMDb…</div>`;
+  try {
+    let rows = [];
+    if (/^\d+$/.test(q)) {
+      const r = await fetch(`https://api.themoviedb.org/3/movie/${encodeURIComponent(q)}?api_key=${encodeURIComponent(key)}`);
+      if (r.ok) { const d = await r.json(); if (d && d.id) rows = [d]; }
+    } else {
+      const r = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(key)}&query=${encodeURIComponent(q)}`);
+      if (r.ok) { const d = await r.json(); rows = Array.isArray(d?.results) ? d.results.slice(0, 6) : []; }
+    }
+    if (!rows.length) {
+      $("tmdbList").innerHTML = `<div style="font-size:12px;color:var(--muted)">No TMDb match found.</div>`;
+      return;
+    }
+    window.__tmdbHits = rows;
+    $("tmdbList").innerHTML = rows.map((it, i) => {
+      const yr = (it.release_date || "").slice(0, 4);
+      const ol = String(it.original_language || "en").toLowerCase();
+      const targetPack = LANGS[ol] ? `${LANGS[ol].name} (${LANGS[ol].file})` : `Other (m_z0.json)`;
+      return `<div class="tmdb-row">
+        <div>
+          <div style="font-size:12.5px;font-weight:850">${esc(it.title || it.original_title)} ${yr ? `(${esc(yr)})` : ""}</div>
+          <div style="font-size:11px;color:var(--muted)">Orig Lang: <strong>${esc(ol.toUpperCase())}</strong> → ${esc(targetPack)}</div>
+        </div>
+        <button class="icon-btn" onclick="pickTmdbHit(${i})">Select</button>
+      </div>`;
+    }).join("");
+  } catch (err) {
+    $("tmdbList").innerHTML = `<div style="font-size:12px;color:#fca5a5">TMDb error: ${esc(err.message)}</div>`;
+  }
+}
+
+async function pickTmdbHit(i){
+  const it = (window.__tmdbHits || [])[i];
+  if (!it) return;
+  const key = ($("tmdbKeyInp").value || "").trim();
+  let det = it;
+  try {
+    if (key && it.id) {
+      const r = await fetch(`https://api.themoviedb.org/3/movie/${encodeURIComponent(it.id)}?api_key=${encodeURIComponent(key)}`);
+      if (r.ok) det = await r.json();
+    }
+  } catch {}
+
+  const origLang = String(det.original_language || it.original_language || "en").toLowerCase();
+  const packCode = LANGS[origLang] ? origLang : "z0";
+  $("addLangPack").value = packCode;
+  $("addOrigLang").value = origLang;
+  $("addTmdbId").value = det.id || it.id || "";
+  $("addImdbId").value = det.imdb_id || "";
+  $("addTitle").value = det.title || det.original_title || "";
+  $("addYear").value = (det.release_date || "").slice(0, 4);
+  $("addPoster").value = det.poster_path ? `https://image.tmdb.org/t/p/w500${det.poster_path}` : "";
+  $("addFanart").value = det.backdrop_path ? `https://image.tmdb.org/t/p/w1280${det.backdrop_path}` : "";
+  $("addPlot").value = det.overview || "";
+  toast(`Selected ${LANGS[packCode].name} (${LANGS[packCode].file}) from TMDb`);
+}
+
+async function confirmAddMovie(){
+  const title = ($("addTitle").value || "").trim();
+  if (!title) { toast("Enter or select a movie title"); return; }
+  const packCode = normLang($("addLangPack").value);
+  const year = ($("addYear").value || "").trim();
+  const qual = ($("addQual").value || "1080p").trim();
+  const fid = ($("addFileId").value || "").trim();
+  const sz = ($("addSize").value || "").trim();
+  const ott = ($("addOtt").value || "").trim();
+  const poster = ($("addPoster").value || "").trim();
+  const fanart = ($("addFanart").value || "").trim();
+  const plot = ($("addPlot").value || "").trim();
+  const tmdbId = ($("addTmdbId").value || "").trim();
+  const imdbId = ($("addImdbId").value || "").trim();
+  const origLang = ($("addOrigLang").value || packCode).trim();
+
+  let versions = [...PARSED_VERSIONS];
+  if (fid) {
+    const parsed = parseGdflixInput(fid);
+    versions.push({ version: qual, resolution: qual, file_id: parsed.fileId, gdflix_id: parsed.fileId, gdflix_url: parsed.gdflixUrl, size: sz });
+  }
+  const quals = [...new Set(versions.map(v => v.version).filter(Boolean))];
+  const shardRows = await fetchShard(packCode, false);
+  const nextNum = shardRows.reduce((mx, r) => Math.max(mx, numId(r)), 0) + 1;
+  const newMovie = {
+    id: `m-${String(nextNum).padStart(4, "0")}`,
+    clean_name: title,
+    title: title,
+    year: year,
+    orig_lang: origLang,
+    tmdb_id: tmdbId,
+    imdb_id: imdbId,
+    poster: poster,
+    fanart: fanart,
+    plot: plot,
+    ott_tag: ott,
+    qualities: quals.length ? quals : [qual],
+    added_at: new Date().toISOString(),
+    __shard: packCode,
+    __idx: shardRows.length,
+    versions: versions.length ? versions : [{ version: qual, resolution: qual, file_id: "", gdflix_id: "", size: sz }]
+  };
+
+  MODIFIED[packCode] = [newMovie, ...shardRows];
+  if ($("langBox").value === "ALL" || $("langBox").value === packCode) {
+    ITEMS = sortNewest([newMovie, ...ITEMS]);
+  }
+  $("exportBtn").style.display = "inline-flex";
+  closeModal("addModal");
+  updateStats();
+  renderDaily();
+  render();
+  toast(`Added "${title}" to ${LANGS[packCode].file}`);
+}
+
+/* --- Render Grid --- */
 function render(){
   const q = $("searchBox").value.trim().toLowerCase();
   const qual = $("qualBox").value;
@@ -308,25 +773,30 @@ function render(){
     return hay.includes(q);
   });
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  if (PAGE > totalPages) PAGE = totalPages;
+  TOTAL_PAGES = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (PAGE > TOTAL_PAGES) PAGE = TOTAL_PAGES;
   if (PAGE < 1) PAGE = 1;
 
   const start = (PAGE - 1) * PAGE_SIZE;
   const slice = filtered.slice(start, start + PAGE_SIZE);
 
-  $("pageMeta").textContent = `${filtered.length} items • Page ${PAGE}/${totalPages}`;
-  $("pageLbl").textContent = `${PAGE} / ${totalPages}`;
+  $("pageMeta").textContent = `${filtered.length} Items • Page ${PAGE}/${TOTAL_PAGES}`;
+  $("pageLbl").textContent = `${PAGE} / ${TOTAL_PAGES}`;
+  $("jumpInput").max = TOTAL_PAGES;
   $("prevBtn").disabled = PAGE <= 1;
-  $("nextBtn").disabled = PAGE >= totalPages;
+  $("nextBtn").disabled = PAGE >= TOTAL_PAGES;
 
   $("grid").innerHTML = slice.length ? slice.map(({m, idx}) => {
+    const uid = itemUid(m, idx);
+    const isSel = SELECTED_IDS.has(uid);
+    const showChk = SELECT_MODE || isSel;
     const img = safeImg(m.poster || m.fanart);
     const qTags = qualityTagsOf(m).slice(0, 2);
     const sz = topSizeLabel(m);
-    const langs = Array.isArray(m.available_languages) && m.available_languages.length ? m.available_languages.slice(0,2).join(" • ") : (LANGS[m.orig_lang]?.name || "");
+    const langs = Array.isArray(m.available_languages) && m.available_languages.length ? m.available_languages.slice(0,2).join(" • ") : (LANGS[normLang(m.__shard || m.orig_lang)]?.name || "");
 
-    return `<article class="card movie-card" onclick="openDetail(${idx})">
+    return `<article class="card movie-card ${showChk ? "select-on" : ""} ${isSel ? "selected" : ""}" data-uid="${esc(uid)}" onclick="openDetail(${idx})">
+      ${showChk ? `<input type="checkbox" class="card-chk" ${isSel ? "checked" : ""} onclick="toggleSelectItem('${esc(uid)}', this.checked, event)">` : ""}
       <div class="poster-box">
         ${img ? `<img src="${esc(img)}" loading="lazy" alt="" onerror="this.style.display='none'">` : `<div class="poster-ph">${esc(titleOf(m).slice(0,2).toUpperCase())}</div>`}
         <div class="top-left-tags">
@@ -349,10 +819,65 @@ function render(){
   }).join("") : `<div class="empty">No matching movies found.</div>`;
 }
 
+/* --- Detail Modal: Copy ID Hidden + Update Dead Link/ID --- */
+function toggleVerEdit(vIdx){
+  const el = document.getElementById(`verEdit_${vIdx}`);
+  if (el) el.style.display = el.style.display === "grid" ? "none" : "grid";
+}
+
+function saveVerEdit(movieIdx, vIdx){
+  const m = ITEMS[movieIdx];
+  if (!m) return;
+  if (!Array.isArray(m.versions)) m.versions = [];
+  const verVal = (document.getElementById(`vEdVer_${vIdx}`)?.value || "1080p").trim();
+  const fidVal = (document.getElementById(`vEdFid_${vIdx}`)?.value || "").trim();
+  const sizeVal = (document.getElementById(`vEdSize_${vIdx}`)?.value || "").trim();
+  const urlVal = (document.getElementById(`vEdUrl_${vIdx}`)?.value || "").trim();
+
+  const parsedGd = parseGdflixInput(fidVal || urlVal);
+  const cur = m.versions[vIdx] || {};
+  cur.version = verVal;
+  cur.resolution = verVal;
+  if (parsedGd.fileId) {
+    cur.file_id = parsedGd.fileId;
+    cur.gdflix_id = parsedGd.fileId;
+  }
+  if (sizeVal) cur.size = sizeVal;
+  if (parsedGd.gdflixUrl) {
+    cur.gdflix_url = parsedGd.gdflixUrl;
+  }
+  cur.updated_at = new Date().toISOString();
+  m.versions[vIdx] = cur;
+
+  const sc = normLang(m.__shard || m.orig_lang);
+  const shardList = [...(MODIFIED[sc] || CACHE[sc] || [])];
+  const pos = shardList.findIndex(x => String(x.id || "") && String(x.id || "") === String(m.id || ""));
+  if (pos >= 0) {
+    shardList[pos] = {...m};
+    MODIFIED[sc] = shardList;
+  }
+  $("exportBtn").style.display = "inline-flex";
+  toast("Link / ID updated");
+  openDetail(movieIdx);
+}
+
+function addReplacementLink(movieIdx){
+  const m = ITEMS[movieIdx];
+  if (!m) return;
+  if (!Array.isArray(m.versions)) m.versions = [];
+  m.versions.push({version: "1080p", resolution: "1080p", file_id: "", size: ""});
+  openDetail(movieIdx);
+  setTimeout(() => {
+    const idx = m.versions.length - 1;
+    const el = document.getElementById(`verEdit_${idx}`);
+    if (el) el.style.display = "grid";
+  }, 40);
+}
+
 function openDetail(idx){
   const m = ITEMS[idx];
   if (!m) return;
-  const vs = [...varsOf(m)].sort((a,b) => parseSizeGb(a.size) - parseSizeGb(b.size));
+  const vs = varsOf(m);
   const img = safeImg(m.poster || m.fanart);
   const langs = Array.isArray(m.available_languages) ? m.available_languages.join(", ") : "";
 
@@ -370,25 +895,57 @@ function openDetail(idx){
       </div>
     </div>
     <p class="plot-txt">${esc(m.plot || "No plot description available.")}</p>
-    <div style="font-size:13px;font-weight:850;color:var(--gold)">Available Qualities (${vs.length})</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div style="font-size:13px;font-weight:850;color:var(--gold)">Available Qualities (${vs.length})</div>
+      <button class="icon-btn" onclick="addReplacementLink(${idx})">+ Add Link</button>
+    </div>
     ${vs.map((v, i) => {
       const aud = Array.isArray(v.audio) ? v.audio.map(a => [a.codec, a.channels, a.format].filter(Boolean).join(" ")).join(", ") : "";
       const vLangs = Array.isArray(v.available_languages) ? v.available_languages.join(", ") : "";
+      const curFid = v.file_id || v.gdflix_id || "";
+      const curUrl = v.stream_url || v.gdflix_url || "";
       return `<div class="ver-card">
         <div class="ver-row">
           <span class="ver-title">${i+1}. ${esc(v.version || v.resolution || "1080p")} ${v.codec ? `• ${esc(v.codec)}` : ""} ${v.size ? `• ${esc(v.size)}` : ""}</span>
-          ${v.file_id ? `<button class="icon-btn" onclick="copyRef('${esc(v.file_id)}')">Copy ID</button>` : ""}
+          <button class="icon-btn" onclick="toggleVerEdit(${i})">Update Link</button>
         </div>
         <div class="ver-sub">${esc([aud, vLangs].filter(Boolean).join(" | ") || v.display_name || "")}</div>
+        <div id="verEdit_${i}" class="form-grid" style="display:none;padding-top:6px;border-top:1px solid var(--line)">
+          <label class="f-lbl">Quality
+            <input id="vEdVer_${i}" class="f-inp" type="text" value="${esc(v.version || v.resolution || "1080p")}">
+          </label>
+          <label class="f-lbl">New GDFlix Link ya ID
+            <input id="vEdFid_${i}" class="f-inp" type="text" placeholder="https://gdflix.dev/file/... ya ID" value="${esc(curUrl || curFid)}">
+          </label>
+          <label class="f-lbl">Size
+            <input id="vEdSize_${i}" class="f-inp" type="text" placeholder="e.g. 2.1 GB" value="${esc(v.size || "")}">
+          </label>
+          <label class="f-lbl">Stream URL (optional)
+            <input id="vEdUrl_${i}" class="f-inp" type="text" placeholder="https://..." value="${esc(curUrl)}">
+          </label>
+          <div style="grid-column:1/-1;display:flex;justify-content:flex-end;gap:6px">
+            <button class="icon-btn" onclick="toggleVerEdit(${i})">Cancel</button>
+            <button class="icon-btn active" onclick="saveVerEdit(${idx}, ${i})">Save</button>
+          </div>
+        </div>
       </div>`;
     }).join("") || `<div class="empty">No quality variants listed.</div>`}
   `;
   $("modal").classList.add("open");
 }
 
-function copyRef(val){
-  if (!val) return;
-  navigator.clipboard.writeText(val).then(() => toast("Copied file reference ID"));
+function exportChangedPacks(){
+  const keys = Object.keys(MODIFIED);
+  if (!keys.length) return;
+  for (const c of keys) {
+    const clean = MODIFIED[c].map(({__idx, __shard, ...rest}) => rest);
+    const blob = new Blob([JSON.stringify(clean, null, 2)], {type: "application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = LANGS[c].file;
+    a.click();
+  }
+  toast(`Downloaded ${keys.length} updated pack file(s)`);
 }
 
 loadCatalog();
