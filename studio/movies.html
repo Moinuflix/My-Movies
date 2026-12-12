@@ -157,7 +157,7 @@ main{max-width:1440px;margin:0 auto;padding:12px 14px 64px}
       <a class="nav-link" href="movies_admin.html">Admin</a>
       <button class="icon-btn" onclick="openAddModal()" title="Add Movie via TMDb">+ Add</button>
       <button class="icon-btn" id="selectToggleBtn" onclick="toggleSelectMode()" title="Select IDs to Delete">Select</button>
-      <button class="icon-btn" id="exportBtn" onclick="exportChangedPacks()" style="display:none" title="Download Updated JSON">Save JSON</button>
+      <button class="icon-btn" onclick="openGhModal()" title="GitHub Token">⚙</button>
       <button class="icon-btn" onclick="loadCatalog(true)" title="Refresh">↻</button>
     </nav>
   </div>
@@ -337,6 +337,28 @@ main{max-width:1440px;margin:0 auto;padding:12px 14px 64px}
   </div>
 </div>
 
+<!-- GitHub Token Settings Modal (Shares token with Admin Studio) -->
+<div class="backdrop" id="ghModal" onclick="if(event.target===this)closeModal('ghModal')">
+  <div class="sheet" style="max-width:480px">
+    <div class="sheet-head">
+      <h2>GitHub Direct Save Settings</h2>
+      <button class="icon-btn" onclick="closeModal('ghModal')">✕</button>
+    </div>
+    <div class="sheet-body">
+      <label class="f-lbl">Repository (owner/repo)
+        <input id="ghRepoInp" class="f-inp" type="text" value="Moinuflix/My-Movies">
+      </label>
+      <label class="f-lbl">GitHub Personal Access Token (contents: write)
+        <input id="ghTokInp" class="f-inp" type="password" autocomplete="off" placeholder="ghp_...">
+      </label>
+      <div class="modal-footer">
+        <button class="icon-btn" onclick="closeModal('ghModal')">Cancel</button>
+        <button class="icon-btn active" onclick="saveGhToken()">Save Token</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -400,6 +422,72 @@ function toast(msg){
   window.__tt = setTimeout(() => el.style.display = "none", 2400);
 }
 function closeModal(id){ $(id).classList.remove("open"); }
+function getGhToken(){
+  return (sessionStorage.getItem("MF_GH") || localStorage.getItem("MF_GH_PERSIST") || "").trim();
+}
+function openGhModal(){
+  $("ghRepoInp").value = localStorage.getItem("MF_REPO") || "Moinuflix/My-Movies";
+  $("ghTokInp").value = getGhToken();
+  $("ghModal").classList.add("open");
+}
+function saveGhToken(){
+  const repo = ($("ghRepoInp").value || "Moinuflix/My-Movies").trim();
+  const tok = ($("ghTokInp").value || "").trim();
+  localStorage.setItem("MF_REPO", repo);
+  if (tok) {
+    sessionStorage.setItem("MF_GH", tok);
+    localStorage.setItem("MF_GH_PERSIST", tok);
+    toast("GitHub Token Saved!");
+  } else {
+    sessionStorage.removeItem("MF_GH");
+    localStorage.removeItem("MF_GH_PERSIST");
+    toast("GitHub Token Cleared");
+  }
+  closeModal("ghModal");
+}
+async function pushShardToGitHub(packCode, rows, commitMsg){
+  let tok = getGhToken();
+  if (!tok) {
+    openGhModal();
+    throw new Error("Enter GitHub Token first to save directly to GitHub");
+  }
+  const repo = localStorage.getItem("MF_REPO") || "Moinuflix/My-Movies";
+  const file = LANGS[packCode].file;
+  const relPath = `store/m_pack/${file}`;
+  const apiUrl = `https://api.github.com/repos/${repo}/contents/${relPath}`;
+
+  let sha = null;
+  const metaRes = await fetch(apiUrl, {
+    headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${tok}` }
+  });
+  if (metaRes.ok) {
+    const meta = await metaRes.json();
+    sha = meta.sha || null;
+  } else if (metaRes.status === 401 || metaRes.status === 403) {
+    openGhModal();
+    throw new Error("Invalid or expired GitHub Token");
+  }
+
+  const cleanRows = rows.map(({__idx, __shard, ...rest}) => rest);
+  const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(cleanRows, null, 2))));
+  const payload = { message: commitMsg, content: contentB64, branch: "main" };
+  if (sha) payload.sha = sha;
+
+  const putRes = await fetch(apiUrl, {
+    method: "PUT",
+    headers: {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${tok}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+  });
+  if (!putRes.ok) {
+    const errBody = await putRes.json().catch(() => ({}));
+    throw new Error(errBody.message || `GitHub HTTP ${putRes.status}`);
+  }
+}
+
 
 function numId(m){
   const match = String(m.id || "").match(/(\d+)/);
@@ -477,7 +565,6 @@ async function loadCatalog(force=false){
   if (force) {
     CACHE = {};
     MODIFIED = {};
-    $("exportBtn").style.display = "none";
   }
   await onLangChange(force);
   toast(`Synced ${ITEMS.length} movies`);
@@ -595,24 +682,39 @@ function updateBulkUi(){
   $("selCountTxt").textContent = `${SELECTED_IDS.size} selected`;
   $("bulkBar").classList.toggle("show", SELECT_MODE || SELECTED_IDS.size > 0);
 }
-function deleteSelectedItems(){
+async function deleteSelectedItems(){
   if (!SELECTED_IDS.size) { toast("Select movie IDs first"); return; }
-  const before = ITEMS.length;
-  ITEMS = ITEMS.filter((m, idx) => !SELECTED_IDS.has(itemUid(m, idx)));
+  const touchedShards = new Set();
+  const nextShardMap = {};
   for (const c of Object.keys(LANGS)) {
     const base = MODIFIED[c] || CACHE[c] || [];
-    if (base.length) {
-      MODIFIED[c] = base.filter((m, idx) => !SELECTED_IDS.has(itemUid(m, idx)));
+    if (!base.length) continue;
+    const filtered = base.filter((m, idx) => !SELECTED_IDS.has(itemUid(m, idx)));
+    if (filtered.length !== base.length) {
+      touchedShards.add(c);
+      nextShardMap[c] = filtered;
     }
   }
-  const removed = before - ITEMS.length;
-  SELECTED_IDS.clear();
-  updateBulkUi();
-  $("exportBtn").style.display = "inline-flex";
-  updateStats();
-  renderDaily();
-  render();
-  toast(`Deleted ${removed} item(s). Click Save JSON to download.`);
+  if (!touchedShards.size) { toast("No matching items found"); return; }
+  toast("Deleting from GitHub store/m_pack/…");
+  try {
+    for (const c of touchedShards) {
+      await pushShardToGitHub(c, nextShardMap[c], `chore: remove selected movies from store/m_pack/${LANGS[c].file}`);
+      MODIFIED[c] = nextShardMap[c];
+      CACHE[c] = nextShardMap[c];
+    }
+    const before = ITEMS.length;
+    ITEMS = ITEMS.filter((m, idx) => !SELECTED_IDS.has(itemUid(m, idx)));
+    const removed = before - ITEMS.length;
+    SELECTED_IDS.clear();
+    updateBulkUi();
+    updateStats();
+    renderDaily();
+    render();
+    toast(`Deleted ${removed} item(s) from GitHub!`);
+  } catch (err) {
+    toast("GitHub Delete failed: " + err.message);
+  }
 }
 
 /* --- Add Movie / Paste Telegram Links (Admin Studio Parity + TMDb Auto Original Lang) --- */
@@ -1072,7 +1174,6 @@ async function saveParsedMovieToStore(){
     if (imdbId && !movie.imdb_id) movie.imdb_id = imdbId;
     movie.updated_at = new Date().toISOString();
     rebuildMovieSummary(movie);
-    toast(`Added ${addedCount} link(s) to ${titleOf(movie)}! Click Save JSON to download.`);
   } else {
     const nextNum = shardRows.reduce((mx, r) => Math.max(mx, numId(r)), 0) + 1;
     movie = {
@@ -1100,20 +1201,27 @@ async function saveParsedMovieToStore(){
     };
     rebuildMovieSummary(movie);
     shardRows.unshift(movie);
-    toast(`Added ${movie.id} (${cleanName}) to ${LANGS[origLang].file}! Click Save JSON to download.`);
   }
 
+  toast(`Saving to GitHub store/m_pack/${LANGS[origLang].file}…`);
+  try {
+    await pushShardToGitHub(origLang, shardRows, `feat: add ${cleanName} (${versionsToAdd.length} links) to store/m_pack/${LANGS[origLang].file}`);
+  } catch (err) {
+    toast("GitHub Save failed: " + err.message);
+    return;
+  }
   MODIFIED[origLang] = shardRows;
+  CACHE[origLang] = shardRows;
   window.__selectedTmdbDetails = null;
   if ($("langBox").value === "ALL" || $("langBox").value === origLang) {
     const withoutDup = ITEMS.filter(x => String(x.id) !== String(movie.id));
     ITEMS = sortNewest([movie, ...withoutDup]);
   }
-  $("exportBtn").style.display = "inline-flex";
   closeModal("addModal");
   updateStats();
   renderDaily();
   render();
+  toast(`Saved ${movie.id} (${cleanName}) to GitHub!`);
 }
 
 /* --- Render Grid --- */
@@ -1213,11 +1321,19 @@ function saveVerEdit(movieIdx, vIdx){
   const pos = shardList.findIndex(x => String(x.id || "") && String(x.id || "") === String(m.id || ""));
   if (pos >= 0) {
     shardList[pos] = {...m};
-    MODIFIED[sc] = shardList;
+    toast(`Updating link on GitHub store/m_pack/${LANGS[sc].file}…`);
+    pushShardToGitHub(sc, shardList, `fix: update link for ${titleOf(m)} (${m.id})`)
+      .then(() => {
+        MODIFIED[sc] = shardList;
+        CACHE[sc] = shardList;
+        toast("Link / ID updated on GitHub!");
+        openDetail(movieIdx);
+      })
+      .catch(err => toast("GitHub Update failed: " + err.message));
+  } else {
+    toast("Link / ID updated");
+    openDetail(movieIdx);
   }
-  $("exportBtn").style.display = "inline-flex";
-  toast("Link / ID updated");
-  openDetail(movieIdx);
 }
 
 function addReplacementLink(movieIdx){
@@ -1291,20 +1407,6 @@ function openDetail(idx){
     }).join("") || `<div class="empty">No quality variants listed.</div>`}
   `;
   $("modal").classList.add("open");
-}
-
-function exportChangedPacks(){
-  const keys = Object.keys(MODIFIED);
-  if (!keys.length) return;
-  for (const c of keys) {
-    const clean = MODIFIED[c].map(({__idx, __shard, ...rest}) => rest);
-    const blob = new Blob([JSON.stringify(clean, null, 2)], {type: "application/json"});
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = LANGS[c].file;
-    a.click();
-  }
-  toast(`Downloaded ${keys.length} updated pack file(s)`);
 }
 
 loadCatalog();
