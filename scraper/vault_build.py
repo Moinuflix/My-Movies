@@ -15,16 +15,16 @@ FANART_KEY = os.environ.get("FANART_KEY", "b207628faa5a1fc82f7dc07575c224f7")
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STORE_DIR = os.path.join(BASE_DIR, "store")
 SOURCES_DIR = os.path.join(STORE_DIR, "_sources")
-HUB_FILE = os.path.join(STORE_DIR, "hub_feed.json")
 
 SOURCE_FILES = ("tvtoon.json", "site2.json", "site3.json")
 
 PACK_DIRS = {
-    "movies": (os.path.join(STORE_DIR, "m_pack"), "m", "versions"),
-    "series": (os.path.join(STORE_DIR, "s_pack"), "s", "episodes"),
-    "tvshows": (os.path.join(STORE_DIR, "b_pack"), "b", "episodes"),
-    "kids": (os.path.join(STORE_DIR, "k_pack"), "k", "versions"),
-    "animes": (os.path.join(STORE_DIR, "a_pack"), "a", "versions"),
+    "movies":  (os.path.join(STORE_DIR, "m_pack"), "m", "versions", "m_spot.json"),
+    "series":  (os.path.join(STORE_DIR, "s_pack"), "s", "episodes", "s_spot.json"),
+    "tvshows": (os.path.join(STORE_DIR, "b_pack"), "b", "episodes", "b_spot.json"),
+    "kids":    (os.path.join(STORE_DIR, "k_pack"), "k", "versions", "k_spot.json"),
+    "animes":  (os.path.join(STORE_DIR, "a_pack"), "a", "versions", "a_spot.json"),
+    "kdrama":  (os.path.join(STORE_DIR, "d_pack"), "d", "episodes", "d_spot.json"),
 }
 
 LANG_CODES = ("ta", "hi", "te", "ml", "kn", "en", "ja", "ko", "z0")
@@ -52,9 +52,11 @@ KIDS_RE = re.compile(
 )
 ANIME_RE = re.compile(r"\b(?:anime|anilist|myanimelist|crunchyroll)\b", re.I)
 TVSHOW_RE = re.compile(r"\b(?:master\s*chef|bigg\s*boss|podcast)\b", re.I)
+KDRAMA_RE = re.compile(r"\b(?:k-?drama|korean\s*drama)\b", re.I)
 
 _TMDB_MOVIE_CACHE = {}
 _TMDB_TV_CACHE = {}
+_TMDB_COL_CACHE = {}
 _FANART_MOVIE_CACHE = {}
 
 
@@ -106,6 +108,18 @@ def fetch_tmdb_movie(tmdb_id, imdb_id="", title="", year=0):
 
     _TMDB_MOVIE_CACHE[key] = doc
     return doc
+
+
+def fetch_tmdb_collection(col_id):
+    cid = int(col_id or 0)
+    if not cid or not TMDB_KEY:
+        return {}
+    if cid in _TMDB_COL_CACHE:
+        return _TMDB_COL_CACHE[cid]
+    d = fetch_json(f"https://api.themoviedb.org/3/collection/{cid}?api_key={TMDB_KEY}")
+    res = d if (isinstance(d, dict) and d.get("id")) else {}
+    _TMDB_COL_CACHE[cid] = res
+    return res
 
 
 def fetch_tmdb_tv(tmdb_id, imdb_id="", title="", year=0):
@@ -270,6 +284,8 @@ def choose_pack_bucket(kind, clean_name, release_name, orig_lang, genres):
     if ANIME_RE.search(blob) or (orig_lang == "ja" and "animation" in g_set):
         return "animes"
     if kind == "show":
+        if orig_lang == "ko" or KDRAMA_RE.search(blob):
+            return "kdrama"
         if any(g in g_set for g in ("reality", "talk", "news", "soap")) or TVSHOW_RE.search(blob):
             return "tvshows"
         return "series"
@@ -277,9 +293,6 @@ def choose_pack_bucket(kind, clean_name, release_name, orig_lang, genres):
 
 
 def winner_rank_tuple(rec):
-    # 1. Audio score (5.1/Atmos=3..4 > unknown=2 > 2.0=1)
-    # 2. Latest year & collected_ts / order
-    # 3. OTT tag priority (BLURAY/AMZN/NETFLIX > HOTSTAR > SUNXT/ZEE5 > others)
     a_score = int(rec.get("_audio_score") or 2)
     yr = int(rec.get("year") or 0)
     ts = int(rec.get("_collected_ts") or 0)
@@ -287,6 +300,117 @@ def winner_rank_tuple(rec):
     ott_rank = OTT_PRIORITY.get(ott, 1 if ott else 0)
     seq_idx = int(rec.get("_seq_idx") or 0)
     return (a_score, yr, ott_rank, ts, seq_idx)
+
+
+def is_admin_item(rec):
+    if not isinstance(rec, dict):
+        return False
+    src = str(rec.get("source_site") or rec.get("added_by") or "").strip().lower()
+    if src in ("admin", "admin.html", "manual", "custom"):
+        return True
+    s_url = str(rec.get("source_url") or "").strip()
+    return not s_url.startswith("http")
+
+
+def merge_child_arrays(old_arr, new_arr, keys):
+    out = []
+    seen = set()
+    for arr in (old_arr or [], new_arr or []):
+        if not isinstance(arr, list):
+            continue
+        for item in arr:
+            if not isinstance(item, dict):
+                continue
+            sig = tuple(str(item.get(k) or "").strip().lower() for k in keys)
+            if any(sig) and sig in seen:
+                continue
+            if any(sig):
+                seen.add(sig)
+            out.append(item)
+    return out
+
+
+def merge_pack_record(existing_rec, incoming_rec):
+    if not isinstance(existing_rec, dict):
+        return incoming_rec
+    if not isinstance(incoming_rec, dict):
+        return existing_rec
+
+    admin_locked = is_admin_item(existing_rec)
+    merged = dict(existing_rec)
+
+    for fld in ("tmdb_id", "imdb_id", "ott_tag", "clean_name", "release_name", "year", "orig_lang", "plot", "poster", "fanart", "clearlogo", "kodi_title"):
+        ov = merged.get(fld)
+        nv = incoming_rec.get(fld)
+        if not ov and nv:
+            merged[fld] = nv
+        elif not admin_locked and fld in ("poster", "fanart", "clearlogo", "plot", "kodi_title") and nv:
+            merged[fld] = nv
+
+    for list_fld in ("qualities", "audio_tags", "available_languages"):
+        comb = []
+        for arr in (merged.get(list_fld), incoming_rec.get(list_fld)):
+            if isinstance(arr, list):
+                for x in arr:
+                    if x and x not in comb:
+                        comb.append(x)
+        if comb:
+            merged[list_fld] = comb
+
+    if "versions" in merged or "versions" in incoming_rec:
+        merged["versions"] = merge_child_arrays(merged.get("versions"), incoming_rec.get("versions"), ("file_id", "slot"))
+    if "episodes" in merged or "episodes" in incoming_rec:
+        merged["episodes"] = merge_child_arrays(merged.get("episodes"), incoming_rec.get("episodes"), ("file_id", "season", "episode", "version"))
+
+    if not merged.get("source_url") and incoming_rec.get("source_url"):
+        merged["source_url"] = incoming_rec["source_url"]
+    return merged
+
+
+def make_record_dedup_key(pack, rec):
+    prefix = "tv" if pack in ("series", "tvshows", "kdrama") else "mv"
+    tid = int(rec.get("tmdb_id") or 0)
+    if tid > 0:
+        return f"{prefix}:{tid}"
+    imdb = clean_str(rec.get("imdb_id") or "")
+    if imdb:
+        return f"{prefix}:{imdb}"
+    nm = clean_str(rec.get("clean_name") or rec.get("release_name") or "").lower()
+    yr = int(rec.get("year") or 0)
+    return f"{prefix}:{nm}:{yr}"
+
+
+def load_existing_pack_records():
+    existing_winners = {}
+    for pack, (p_dir, prefix, _, spot_name) in PACK_DIRS.items():
+        if not os.path.isdir(p_dir):
+            continue
+        for fn in sorted(os.listdir(p_dir)):
+            if not fn.endswith(".json") or fn == spot_name or fn == "m_cf.json":
+                continue
+            fpath = os.path.join(p_dir, fn)
+            try:
+                with open(fpath, "r", encoding="utf-8") as f:
+                    arr = json.load(f)
+                if not isinstance(arr, list):
+                    continue
+                for idx, row in enumerate(arr):
+                    if not isinstance(row, dict):
+                        continue
+                    r_copy = dict(row)
+                    dkey = make_record_dedup_key(pack, r_copy)
+                    r_copy["_dedup_key"] = dkey
+                    r_copy.setdefault("_audio_score", 2)
+                    r_copy.setdefault("_collected_ts", 0)
+                    r_copy.setdefault("_seq_idx", idx)
+                    if dkey in existing_winners:
+                        _, prev_rec = existing_winners[dkey]
+                        existing_winners[dkey] = (pack, merge_pack_record(prev_rec, r_copy))
+                    else:
+                        existing_winners[dkey] = (pack, r_copy)
+            except Exception as e:
+                print(f"[WARN] Existing pack read failed {fn}: {e}")
+    return existing_winners
 
 
 def load_all_source_items():
@@ -384,7 +508,7 @@ def build_movie_record(seed_item, seq_num):
         versions.append(v_rec)
 
     a_score = 4 if has_51 else (1 if only_20 else int(seed_item.get("audio_score") or 2))
-    _, prefix_id, _ = PACK_DIRS[pack]
+    _, prefix_id, _, _ = PACK_DIRS[pack]
     dedup_key = f"mv:{tmdb_id}" if tmdb_id else (f"mv:{imdb_id}" if imdb_id else f"mv:{clean_name.lower()}:{year}")
 
     rec = {
@@ -471,7 +595,7 @@ def build_show_record(seed_item, seq_num):
             "fanart": meta_ep.get("fanart") or fanart,
         })
 
-    _, prefix_id, _ = PACK_DIRS[pack]
+    _, prefix_id, _, _ = PACK_DIRS[pack]
     dedup_key = f"tv:{tmdb_id}" if tmdb_id else (f"tv:{imdb_id}" if imdb_id else f"tv:{clean_name.lower()}:{year}")
 
     rec = {
@@ -527,15 +651,21 @@ def dump_compact_children(items, child_key):
     return "\n".join(lines) + "\n"
 
 
-def build_group_hub_list(all_items, limit=8, fresh_slots=5, recent_slots=3):
+def build_pack_spotlight(all_items, limit=12, fresh_slots=6, recent_slots=6):
     out, seen = [], set()
-    newest_first = sorted(all_items, key=lambda x: (int(x.get("year") or 0), int(x.get("_collected_ts") or 0), int(x.get("_seq_idx") or 0)), reverse=True)
+    newest_first = sorted(
+        all_items,
+        key=lambda x: (int(x.get("year") or 0), int(x.get("_collected_ts") or 0), int(x.get("_seq_idx") or 0)),
+        reverse=True,
+    )
     recent_added = list(reversed(all_items))
 
-    def make_hub_card(it, tag):
+    def make_spot_card(it, tag):
         return {
             "id": it.get("id", ""),
-            "feed_tag": tag,
+            "tmdb_id": int(it.get("tmdb_id") or 0),
+            "imdb_id": it.get("imdb_id", ""),
+            "spotlight_tag": tag,
             "media_type": it.get("media_type", "movie"),
             "clean_name": it.get("clean_name", ""),
             "release_name": it.get("release_name", ""),
@@ -550,20 +680,76 @@ def build_group_hub_list(all_items, limit=8, fresh_slots=5, recent_slots=3):
     for it in newest_first:
         if len(out) >= min(limit, fresh_slots):
             break
-        iid = str(it.get("id") or "")
-        if iid and iid not in seen:
-            seen.add(iid)
-            out.append(make_hub_card(it, "NEW"))
+        key = str(it.get("id") or it.get("tmdb_id") or it.get("clean_name") or "")
+        if key and key not in seen:
+            seen.add(key)
+            out.append(make_spot_card(it, "NEW"))
 
     for it in recent_added:
         if len(out) >= limit:
             break
-        iid = str(it.get("id") or "")
-        if iid and iid not in seen:
-            seen.add(iid)
-            out.append(make_hub_card(it, "RECENTLY ADDED"))
+        key = str(it.get("id") or it.get("tmdb_id") or it.get("clean_name") or "")
+        if key and key not in seen:
+            seen.add(key)
+            out.append(make_spot_card(it, "RECENTLY ADDED"))
 
     return out[:limit]
+
+
+def build_strict_collections(movie_items):
+    col_groups = {}
+    for mv in movie_items or []:
+        tid = int(mv.get("tmdb_id") or 0)
+        if not tid:
+            continue
+        tdoc = fetch_tmdb_movie(tid)
+        btc = tdoc.get("belongs_to_collection")
+        if not isinstance(btc, dict) or not btc.get("id"):
+            continue
+        cid = int(btc["id"])
+        col_groups.setdefault(cid, []).append(mv)
+
+    collections_out = []
+    for cid in sorted(col_groups.keys()):
+        matched = col_groups[cid]
+        if len(matched) < 2:
+            continue
+        c_info = fetch_tmdb_collection(cid)
+        title = clean_str(c_info.get("name") or f"Collection {cid}")
+        slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") or f"col-{cid}"
+        poster = f"https://image.tmdb.org/t/p/original{c_info['poster_path']}" if c_info.get("poster_path") else ""
+        fanart = f"https://image.tmdb.org/t/p/original{c_info['backdrop_path']}" if c_info.get("backdrop_path") else ""
+
+        tmdb_ids, movie_ids = [], []
+        for mv in sorted(matched, key=lambda x: int(x.get("year") or 0)):
+            mtid = int(mv.get("tmdb_id") or 0)
+            mid = str(mv.get("id") or "")
+            if mtid and mtid not in tmdb_ids:
+                tmdb_ids.append(mtid)
+            if mid and mid not in movie_ids:
+                movie_ids.append(mid)
+            if not poster and mv.get("poster"):
+                poster = mv["poster"]
+            if not fanart and mv.get("fanart"):
+                fanart = mv["fanart"]
+
+        collections_out.append({
+            "collection_id": cid,
+            "slug": slug,
+            "title": title,
+            "poster": poster,
+            "fanart": fanart,
+            "tmdb_ids": tmdb_ids,
+            "movie_ids": movie_ids,
+        })
+
+    m_dir = PACK_DIRS["movies"][0]
+    os.makedirs(m_dir, exist_ok=True)
+    cf_path = os.path.join(m_dir, "m_cf.json")
+    with open(cf_path, "w", encoding="utf-8") as f:
+        json.dump(collections_out, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print(f"[COLLECTIONS] Built m_cf.json ({len(collections_out)} strict TMDb collections)")
 
 
 def main():
@@ -573,12 +759,15 @@ def main():
         if arg.startswith("--workers="):
             workers = max(1, int(arg.split("=", 1)[1]))
 
+    winners = load_existing_pack_records()
+    existing_count = len(winners)
+
     raw_items = load_all_source_items()
-    if not raw_items:
-        print("[BUILD] No items found in store/_sources/*.json")
+    if not raw_items and not winners:
+        print("[BUILD] No items found in store/_sources/*.json or existing packs")
         return
 
-    if TMDB_KEY:
+    if TMDB_KEY and raw_items:
         with ThreadPoolExecutor(max_workers=workers) as ex:
             futs = []
             for row in raw_items:
@@ -592,8 +781,9 @@ def main():
                 except Exception:
                     pass
 
-    winners = {}
-    for seq, row in enumerate(raw_items, start=1):
+    seq_start = existing_count
+    for idx, row in enumerate(raw_items, start=1):
+        seq = seq_start + idx
         if row.get("kind") == "show":
             if not row.get("episodes"):
                 continue
@@ -602,18 +792,28 @@ def main():
             pack, rec = build_movie_record(row, seq)
 
         dkey = rec["_dedup_key"]
-        if dkey not in winners or winner_rank_tuple(rec) > winner_rank_tuple(winners[dkey][1]):
+        if dkey in winners:
+            old_pack, old_rec = winners[dkey]
+            merged = merge_pack_record(old_rec, rec)
+            if winner_rank_tuple(rec) > winner_rank_tuple(old_rec) and not is_admin_item(old_rec):
+                merged = merge_pack_record(rec, old_rec)
+            winners[dkey] = (old_pack if is_admin_item(old_rec) else pack, merged)
+        else:
             winners[dkey] = (pack, rec)
 
     grouped = {k: [] for k in PACK_DIRS}
     for _, (pack, rec) in winners.items():
         grouped[pack].append(rec)
 
-    hub_groups = {}
-    for pack, (p_dir, prefix, child_key) in PACK_DIRS.items():
+    for pack, (p_dir, prefix, child_key, spot_name) in PACK_DIRS.items():
         os.makedirs(p_dir, exist_ok=True)
         grouped[pack].sort(key=lambda x: int(x.get("_seq_idx") or 0))
-        hub_groups[pack] = build_group_hub_list(grouped[pack], limit=8, fresh_slots=5, recent_slots=3)
+        spot_rows = build_pack_spotlight(grouped[pack], limit=12, fresh_slots=6, recent_slots=6)
+
+        spot_path = os.path.join(p_dir, spot_name)
+        with open(spot_path, "w", encoding="utf-8") as f:
+            json.dump(spot_rows, f, ensure_ascii=False, indent=2)
+            f.write("\n")
 
         lang_buckets = {lc: [] for lc in LANG_CODES}
         for rec in grouped[pack]:
@@ -626,20 +826,10 @@ def main():
             with open(fpath, "w", encoding="utf-8") as f:
                 f.write(dump_compact_children(lang_buckets[lc], child_key))
 
-        print(f"[BUILD {pack}] unique={len(grouped[pack])} | hub={len(hub_groups[pack])}")
+        print(f"[BUILD {pack}] total={len(grouped[pack])} | {spot_name}={len(spot_rows)}")
 
-    os.makedirs(STORE_DIR, exist_ok=True)
-    with open(HUB_FILE, "w", encoding="utf-8") as f:
-        json.dump({
-            "updated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "per_group_limit": 8,
-            "fresh_slots": 5,
-            "recent_slots": 3,
-            "groups": hub_groups,
-        }, f, ensure_ascii=False, indent=2)
-        f.write("\n")
-
-    print(f"[BUILD DONE] Completed in {round(time.time() - t0, 2)}s -> {HUB_FILE}")
+    build_strict_collections(grouped["movies"])
+    print(f"[BUILD DONE] Completed in {round(time.time() - t0, 2)}s (hub_feed.json removed)")
 
 
 if __name__ == "__main__":
