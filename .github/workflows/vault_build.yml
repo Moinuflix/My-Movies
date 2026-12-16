@@ -1,0 +1,62 @@
+name: Vault Build
+
+on:
+  schedule:
+    - cron: "0 2,10,18 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Build mode: normal or full (backfill missing TMDb/IMDb/art)"
+        required: true
+        default: "normal"
+        type: choice
+        options:
+          - normal
+          - full
+      workers:
+        description: "Parallel TMDb workers"
+        required: false
+        default: "10"
+
+permissions:
+  contents: write
+
+jobs:
+  build-store:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run scraper/vault_build.py
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+          FANART_KEY: ${{ secrets.FANART_KEY }}
+        run: |
+          WORKERS="${{ github.event.inputs.workers || '10' }}"
+          BUILD_MODE="${{ github.event.inputs.mode || 'normal' }}"
+          if [ "$BUILD_MODE" = "full" ]; then
+            python3 scraper/vault_build.py --workers="$WORKERS" --full
+          else
+            python3 scraper/vault_build.py --workers="$WORKERS"
+          fi
+
+      - name: Commit and push updated store packs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add store/
+          if git diff --staged --quiet; then
+            echo "No store changes to commit."
+          else
+            git commit -m "chore(build): vault_build packs & spot feeds ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git push
+          fi
+          
