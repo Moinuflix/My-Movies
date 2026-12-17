@@ -1,0 +1,59 @@
+name: Vault Build V2
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Build mode: normal or full (backfill missing TMDb/IMDb/art)"
+        required: true
+        default: "normal"
+        type: choice
+        options:
+          - normal
+          - full
+      workers:
+        description: "Parallel TMDb workers"
+        required: false
+        default: "10"
+
+permissions:
+  contents: write
+
+jobs:
+  build-v2:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run vault_v2/build_v2.py
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+          FANART_KEY: ${{ secrets.FANART_KEY }}
+        run: |
+          WORKERS="${{ github.event.inputs.workers || '10' }}"
+          BUILD_MODE="${{ github.event.inputs.mode || 'normal' }}"
+          if [ "$BUILD_MODE" = "full" ]; then
+            python3 vault_v2/build_v2.py --workers="$WORKERS" --full
+          else
+            python3 vault_v2/build_v2.py --workers="$WORKERS"
+          fi
+
+      - name: Commit and push vault_v2 data_1 & store_v2
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vault_v2/
+          if git diff --staged --quiet; then
+            echo "No vault_v2 changes to commit."
+          else
+            git commit -m "chore(v2): data-1 & store_v2 build ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git push
+          fi
