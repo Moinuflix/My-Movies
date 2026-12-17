@@ -84,9 +84,7 @@
     {"source": "gdflix","slot": "variant_720p_4","version": "720p","resolution": "720p","codec": "AVC","size": "1.2 GB","file_id": "S0G6B5tS2l","display_name": "Mudhal Nee Mudivum Nee (2022) [720p] [AVC] [1.2 GB].mkv","available_languages": ["Tamil","Hindi"],"audio": [{"codec": "AAC","channels": "2.0"}]},
     {"source": "gdflix","slot": "variant_1080p_5","version": "1080p","resolution": "1080p","codec": "HEVC","size": "2.9 GB","file_id": "TYQ5quXhHo","display_name": "Mudhal Nee Mudivum Nee (2022) [1080p] [HEVC] [2.9 GB].mkv","available_languages": ["Tamil","Hindi"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 384}]},
     {"source": "gdflix","slot": "variant_1080p_6","version": "1080p","resolution": "1080p","codec": "AVC","size": "3.2 GB","file_id": "XfGXy034p9","display_name": "Mudhal Nee Mudivum Nee (2022) [1080p] [AVC] [3.2 GB].mkv","available_languages": ["Tamil","Hindi"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 384}]},
-    {"source": "gdflix","slot": "variant_4k_7","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "7 GB","file_id": "VUAVe9mnzv","display_name": "Mudhal Nee Mudivum Nee (2022) [2160p] [HEVC] [7 GB].mkv","available_languages": ["Tamil","Hindi"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 384}]},
-    {"source": "gdflix","slot": "4k_1","version": "1080p","resolution": "1080p","codec": "HEVC","size": "2.9 GB","file_id": "TYQ5quXhHo","display_name": "Mudhal Nee Mudivum Nee (2022) [1080p] [HEVC] [2.9 GB].mkv","available_languages": ["Tamil","Hindi"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 384}],"section": "4K"},
-    {"source": "gdflix","slot": "4k_2","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "7 GB","file_id": "VUAVe9mnzv","display_name": "Mudhal Nee Mudivum Nee (2022) [2160p] [HEVC] [7 GB].mkv","available_languages": ["Tamil","Hindi"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 384}],"section": "4K"}
+    {"source": "gdflix","slot": "variant_4k_7","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "7 GB","file_id": "VUAVe9mnzv","display_name": "Mudhal Nee Mudivum Nee (2022) [2160p] [HEVC] [7 GB].mkv","available_languages": ["Tamil","Hindi"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 384}]}
   ]
 },
 {
@@ -102,7 +100,8 @@
   "qualities": [
     "1080p",
     "720p",
-    "4K UHD"
+    "4K UHD",
+    "4K"
   ],
   "audio_tags": [
     "AAC",
@@ -145,7 +144,8 @@
   "qualities": [
     "480p",
     "720p",
-    "1080p"
+    "1080p",
+    "4K"
   ],
   "audio_tags": [
     "5.1",
@@ -174,8 +174,7 @@
     {"source": "gdflix","slot": "variant_1080p_5","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.9 GB","file_id": "sMMvljyEyT","display_name": "Mahaan (2022) [1080p] [AVC] [2.9 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_1080p_6","version": "1080p","resolution": "1080p","codec": "AVC","size": "3.5 GB","file_id": "VR5aJz4vZN","display_name": "Mahaan (2022) [1080p] [AVC] [3.5 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_1080p_7","version": "1080p","resolution": "1080p","codec": "AVC","size": "4.8 GB","file_id": "cemJ5SbNh0","display_name": "Mahaan (2022) [1080p] [AVC] [4.8 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
-    {"source": "gdflix","slot": "variant_1080p_8","version": "1080p","resolution": "1080p","codec": "AVC","size": "8.4 GB","file_id": "ESSfqaml2u","display_name": "Mahaan (2022) [1080p] [AVC] [8.4 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
-    {"source": "gdflix","slot": "1080p_1","version": "1080p","resolution": "1080p","codec": "HEVC","size": "2.5 GB","file_id": "ZPMjRsfWu1","display_name": "Mahaan (2022) [1080p] [HEVC] [2.5 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}],"section": "1080p"}
+    {"source": "gdflix","slot": "variant_1080p_8","version": "1080p","resolution": "1080p","codec": "AVC","size": "8.4 GB","file_id": "ESSfqaml2u","display_name": "Mahaan (2022) [1080p] [AVC] [8.4 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]}
   ]
 },
 {
@@ -261,11 +260,7 @@
     {"source": "gdflix","slot": "variant_1080p_5","version": "1080p","resolution": "1080p","codec": "HEVC","size": "3.69 GB","file_id": "5pJhUYYmQkcA765","display_name": "FIR (2022) [1080p] [HEVC] [3.69 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_720p_6","version": "720p","resolution": "720p","codec": "AVC","size": "3.95 GB","file_id": "kk88bi6e6KzwY53","display_name": "FIR (2022) [720p] [AVC] [3.95 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "AC-3","channels": "2.0"}]},
     {"source": "gdflix","slot": "variant_1080p_7","version": "1080p","resolution": "1080p","codec": "AVC","size": "9.71 GB","file_id": "UFr4aKdfshQ4nTJ","display_name": "FIR (2022) [1080p] [AVC] [9.71 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "AC-3","channels": "5.1","bitrate_kbps": 640}]},
-    {"source": "gdflix","slot": "variant_4k_8","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "21.93 GB","file_id": "QlVxlK8I3dVdxuP","display_name": "FIR (2022) [2160p] [HEVC] [21.93 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1"}]},
-    {"source": "gdflix","slot": "1080p_1","version": "1080p","resolution": "1080p","codec": "HEVC","size": "1.46 GB","file_id": "OYjofYw0W8LTAaa","display_name": "FIR (2022) [1080p] [HEVC] [1.46 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "AC-3","channels": "5.1","bitrate_kbps": 192}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080p_2","version": "1080p","resolution": "1080p","codec": "HEVC","size": "2.14 GB","file_id": "DqOBGipckP40iCg","display_name": "FIR (2022) [1080p] [HEVC] [2.14 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "AC-3","channels": "2.0"}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080p_3","version": "1080p","resolution": "1080p","codec": "HEVC","size": "3.69 GB","file_id": "5pJhUYYmQkcA765","display_name": "FIR (2022) [1080p] [HEVC] [3.69 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "AC-3","channels": "5.1","bitrate_kbps": 640}],"section": "1080p"},
-    {"source": "gdflix","slot": "4k_1","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "21.93 GB","file_id": "QlVxlK8I3dVdxuP","display_name": "FIR (2022) [2160p] [HEVC] [21.93 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "4K"}
+    {"source": "gdflix","slot": "variant_4k_8","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "21.93 GB","file_id": "QlVxlK8I3dVdxuP","display_name": "FIR (2022) [2160p] [HEVC] [21.93 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1"}]}
   ]
 },
 {
@@ -363,11 +358,7 @@
     {"source": "gdflix","slot": "variant_1080p_7","version": "1080p","resolution": "1080p","codec": "HEVC","size": "2.51 GB","file_id": "sZXWLc1HXiGLSuJ","display_name": "Valimai (2022) [1080p] [HEVC] [2.51 GB].mkv","available_languages": ["Hindi"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 448}]},
     {"source": "gdflix","slot": "variant_1080p_8","version": "1080p","resolution": "1080p","codec": "AVC","size": "3.42 GB","file_id": "KPKdNtWZrabfoVZ","display_name": "Valimai (2022) [1080p] [AVC] [3.42 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}]},
     {"source": "gdflix","slot": "variant_4k_9","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "5.42 GB","file_id": "VOEo2US44unAfIZ","display_name": "Valimai (2022) [2160p] [HEVC] [5.42 GB].mkv","available_languages": ["Hindi"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 448}]},
-    {"source": "gdflix","slot": "variant_4k_10","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "6.68 GB","file_id": "FptaPATBl1IGXkc","display_name": "Valimai (2022) [2160p] [HEVC] [6.68 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}]},
-    {"source": "gdflix","slot": "1080p_1","version": "720p","resolution": "720p","codec": "HEVC","size": "1.42 GB","file_id": "k27300zAkv55mW2","display_name": "Valimai (2022) [720p] [HEVC] [1.42 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080p_2","version": "1080p","resolution": "1080p","codec": "HEVC","size": "1.74 GB","file_id": "gDoFB10MzBGraOl","display_name": "Valimai (2022) [1080p] [HEVC] [1.74 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "2.0","bitrate_kbps": 192}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080p_3","version": "1080p","resolution": "1080p","codec": "HEVC","size": "2.51 GB","file_id": "sZXWLc1HXiGLSuJ","display_name": "Valimai (2022) [1080p] [HEVC] [2.51 GB].mkv","available_languages": ["Hindi"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 448}],"section": "1080p"},
-    {"source": "gdflix","slot": "4k_1","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "5.42 GB","file_id": "VOEo2US44unAfIZ","display_name": "Valimai (2022) [2160p] [HEVC] [5.42 GB].mkv","available_languages": ["Hindi"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 448}],"section": "4K"}
+    {"source": "gdflix","slot": "variant_4k_10","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "6.68 GB","file_id": "FptaPATBl1IGXkc","display_name": "Valimai (2022) [2160p] [HEVC] [6.68 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}]}
   ]
 },
 {
@@ -383,7 +374,8 @@
   "qualities": [
     "480p",
     "1080p",
-    "720p"
+    "720p",
+    "4K"
   ],
   "audio_tags": [
     "5.1",
@@ -470,10 +462,7 @@
     {"source": "gdflix","slot": "variant_720p_4","version": "720p","resolution": "720p","codec": "AVC","size": "1.67 GB","file_id": "t5lXGp2pdzawL3S","display_name": "Idiot (2022) [720p] [AVC] [1.67 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1"}]},
     {"source": "gdflix","slot": "variant_1080p_5","version": "1080p","resolution": "1080p","codec": "HEVC","size": "2.83 GB","file_id": "Mab4cVsDwsW9Bp9","display_name": "Idiot (2022) [1080p] [HEVC] [2.83 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1"}]},
     {"source": "gdflix","slot": "variant_1080p_6","version": "1080p","resolution": "1080p","codec": "AVC","size": "3.2 GB","file_id": "eje6c93nLDogEg5","display_name": "Idiot (2022) [1080p] [AVC] [3.2 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1"}]},
-    {"source": "gdflix","slot": "variant_4k_7","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "10.7 GB","file_id": "E6cP38SUsEgszGp","display_name": "Idiot (2022) [2160p] [HEVC] [10.7 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "AC-3","channels": "5.1"}]},
-    {"source": "gdflix","slot": "4k_1","version": "720p","resolution": "720p","codec": "HEVC","size": "1.02 GB","file_id": "YI7aPDnefrUTgDC","display_name": "Idiot (2022) [720p] [HEVC] [1.02 GB].mkv","available_languages": [],"audio": [{"codec": "AAC","channels": "5.1"}],"section": "4K"},
-    {"source": "gdflix","slot": "4k_2","version": "1080p","resolution": "1080p","codec": "HEVC","size": "2.83 GB","file_id": "Mab4cVsDwsW9Bp9","display_name": "Idiot (2022) [1080p] [HEVC] [2.83 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "4K"},
-    {"source": "gdflix","slot": "4k_3","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "10.7 GB","file_id": "E6cP38SUsEgszGp","display_name": "Idiot (2022) [2160p] [HEVC] [10.7 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "AC-3","channels": "5.1"}],"section": "4K"}
+    {"source": "gdflix","slot": "variant_4k_7","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "10.7 GB","file_id": "E6cP38SUsEgszGp","display_name": "Idiot (2022) [2160p] [HEVC] [10.7 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "AC-3","channels": "5.1"}]}
   ]
 },
 {
@@ -528,13 +517,7 @@
     {"source": "gdflix","slot": "variant_1080p_9","version": "1080p","resolution": "1080p","codec": "HEVC","size": "4.92 GB","file_id": "UxQiNOvI1uDj4kr","display_name": "Beast (2022) [1080p] [HEVC] [4.92 GB].mkv","available_languages": ["Hindi"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 768}]},
     {"source": "gdflix","slot": "variant_4k_10","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "4.92 GB","file_id": "feUrdW1E8QwbOyP","display_name": "Beast (2022) [2160p] [HEVC] [4.92 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 768}]},
     {"source": "gdflix","slot": "variant_1080p_11","version": "1080p","resolution": "1080p","codec": "HEVC","size": "5.20 GB","file_id": "j93xd4qanlwe3us","display_name": "Beast (2022) [1080p] [HEVC] [5.20 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 768}]},
-    {"source": "gdflix","slot": "variant_4k_12","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "18.00 GB","file_id": "TJKCHNiQR4lWj5h","display_name": "Beast (2022) [2160p] [HEVC] [18.00 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 768}]},
-    {"source": "gdflix","slot": "1080p_1","version": "1080p","resolution": "1080p","codec": "HEVC","size": "2.32 GB","file_id": "5OHwgyRjdH4nyh5","display_name": "Beast (2022) [1080p] [HEVC] [2.32 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "AAC","channels": "2.0"}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080p_2","version": "1080p","resolution": "1080p","codec": "HEVC","size": "4.92 GB","file_id": "UxQiNOvI1uDj4kr","display_name": "Beast (2022) [1080p] [HEVC] [4.92 GB].mkv","available_languages": ["Hindi"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 768}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080p_3","version": "1080p","resolution": "1080p","codec": "HEVC","size": "5.20 GB","file_id": "j93xd4qanlwe3us","display_name": "Beast (2022) [1080p] [HEVC] [5.20 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 768}],"section": "1080p"},
-    {"source": "gdflix","slot": "4k_1","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "3.72 GB","file_id": "OrCoFnGCjYcdKqk","display_name": "Beast (2022) [2160p] [HEVC] [3.72 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "4K"},
-    {"source": "gdflix","slot": "4k_2","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "4.92 GB","file_id": "feUrdW1E8QwbOyP","display_name": "Beast (2022) [2160p] [HEVC] [4.92 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 768}],"section": "4K"},
-    {"source": "gdflix","slot": "4k_3","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "18.00 GB","file_id": "TJKCHNiQR4lWj5h","display_name": "Beast (2022) [2160p] [HEVC] [18.00 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 768}],"section": "4K"}
+    {"source": "gdflix","slot": "variant_4k_12","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "18.00 GB","file_id": "TJKCHNiQR4lWj5h","display_name": "Beast (2022) [2160p] [HEVC] [18.00 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 768}]}
   ]
 },
 {
@@ -619,9 +602,7 @@
     {"source": "gdflix","slot": "variant_1080p_3","version": "1080p","resolution": "1080p","codec": "HEVC","size": "3.21 GB","file_id": "j1jADZp7whmyAbQ","display_name": "Saani Kaayidham (2022) [1080p] [HEVC] [3.21 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1"}]},
     {"source": "gdflix","slot": "variant_1080p_4","version": "1080p","resolution": "1080p","codec": "AVC","size": "5.54 GB","file_id": "c0GZlFx8T0EVyNs","display_name": "Saani Kaayidham (2022) [1080p] [AVC] [5.54 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1"}]},
     {"source": "gdflix","slot": "variant_1080p_5","version": "1080p","resolution": "1080p","codec": "AVC","size": "8.18 GB","file_id": "j4s44IeJ5ciX8NY","display_name": "Saani Kaayidham (2022) [1080p] [AVC] [8.18 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1"}]},
-    {"source": "gdflix","slot": "variant_4k_6","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "14.66 GB","file_id": "FEDkF4bMd81jBHO","display_name": "Saani Kaayidham (2022) [2160p] [HEVC] [14.66 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1"}]},
-    {"source": "gdflix","slot": "1080p_1","version": "1080p","resolution": "1080p","codec": "HEVC","size": "3.21 GB","file_id": "j1jADZp7whmyAbQ","display_name": "Saani Kaayidham (2022) [1080p] [HEVC] [3.21 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "1080p"},
-    {"source": "gdflix","slot": "4k_1","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "14.66 GB","file_id": "FEDkF4bMd81jBHO","display_name": "Saani Kaayidham (2022) [2160p] [HEVC] [14.66 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "4K"}
+    {"source": "gdflix","slot": "variant_4k_6","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "14.66 GB","file_id": "FEDkF4bMd81jBHO","display_name": "Saani Kaayidham (2022) [2160p] [HEVC] [14.66 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1"}]}
   ]
 },
 {
@@ -696,13 +677,7 @@
     {"source": "gdflix","slot": "variant_1080p_19","version": "1080p","resolution": "1080p","codec": "HDR HEVC","size": "11.5 GB","file_id": "bRAgHZRivs","display_name": "Vikram (2022) [1080p] [HDR HEVC] [11.5 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Malayalam","Kannada"],"audio": [{"codec": "E-AC-3"}]},
     {"source": "gdflix","slot": "variant_4k_20","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "13 GB","file_id": "2mY1uMLWO2","display_name": "Vikram (2022) [2160p] [HEVC] [13 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Malayalam","Kannada"],"audio": [{"codec": "E-AC-3","bitrate_kbps": 192}]},
     {"source": "gdflix","slot": "variant_4k_21","version": "4K UHD","resolution": "2160p","codec": "HDR HEVC","size": "22 GB","file_id": "WM01NVaSFq","display_name": "Vikram (2022) [2160p] [HDR HEVC] [22 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Malayalam","Kannada"],"audio": [{"codec": "E-AC-3","format": "Atmos"}]},
-    {"source": "gdflix","slot": "variant_4k_22","version": "4K UHD","resolution": "2160p","codec": "DV HEVC","size": "23 GB","file_id": "SoP6tQHvtn","display_name": "Vikram (2022) [2160p] [DV HEVC] [23 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Malayalam","Kannada"],"audio": [{"codec": "E-AC-3","format": "Atmos"}]},
-    {"source": "gdflix","slot": "1080p_1","version": "720p","resolution": "720p","codec": "HEVC","size": "1.5 GB","file_id": "UvEcgZr78E","display_name": "Vikram (2022) [720p] [HEVC] [1.5 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Malayalam","Kannada"],"audio": [{"codec": "E-AC-3","bitrate_kbps": 192}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080p_2","version": "1080p","resolution": "1080p","codec": "HEVC","size": "3.3 GB","file_id": "JqPqI1yknc","display_name": "Vikram (2022) [1080p] [HEVC] [3.3 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Malayalam","Kannada"],"audio": [{"codec": "E-AC-3","bitrate_kbps": 192}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080p_3","version": "1080p","resolution": "1080p","codec": "HDR HEVC","size": "7.5 GB","file_id": "UN7dbBKWia","display_name": "Vikram (2022) [1080p] [HDR HEVC] [7.5 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Malayalam","Kannada"],"audio": [{"codec": "E-AC-3"}],"section": "1080p"},
-    {"source": "gdflix","slot": "4k_1","version": "1080p","resolution": "1080p","codec": "HDR HEVC","size": "11.5 GB","file_id": "bRAgHZRivs","display_name": "Vikram (2022) [1080p] [HDR HEVC] [11.5 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Malayalam","Kannada"],"audio": [{"codec": "E-AC-3"}],"section": "4K"},
-    {"source": "gdflix","slot": "4k_2","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "13 GB","file_id": "2mY1uMLWO2","display_name": "Vikram (2022) [2160p] [HEVC] [13 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Malayalam","Kannada"],"audio": [{"codec": "E-AC-3","bitrate_kbps": 192}],"section": "4K"},
-    {"source": "gdflix","slot": "4k_3","version": "4K UHD","resolution": "2160p","codec": "HDR HEVC","size": "22 GB","file_id": "WM01NVaSFq","display_name": "Vikram (2022) [2160p] [HDR HEVC] [22 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Malayalam","Kannada"],"audio": [{"codec": "E-AC-3","format": "Atmos"}],"section": "4K"}
+    {"source": "gdflix","slot": "variant_4k_22","version": "4K UHD","resolution": "2160p","codec": "DV HEVC","size": "23 GB","file_id": "SoP6tQHvtn","display_name": "Vikram (2022) [2160p] [DV HEVC] [23 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Malayalam","Kannada"],"audio": [{"codec": "E-AC-3","format": "Atmos"}]}
   ]
 },
 {
@@ -785,8 +760,7 @@
     {"source": "gdflix","slot": "variant_1080p_4","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.9 GB","file_id": "P0NnB4wKUk","display_name": "Maayon (2022) [1080p] [AVC] [2.9 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_1080p_5","version": "1080p","resolution": "1080p","codec": "HEVC","size": "3.5 GB","file_id": "zlXS1yRAcY","display_name": "Maayon (2022) [1080p] [HEVC] [3.5 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_1080p_6","version": "1080p","resolution": "1080p","codec": "AVC","size": "5.3 GB","file_id": "jU8aYyKBKG","display_name": "Maayon (2022) [1080p] [AVC] [5.3 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
-    {"source": "gdflix","slot": "variant_1080p_7","version": "1080p","resolution": "1080p","codec": "AVC","size": "8 GB","file_id": "C8YgaYmg9A","display_name": "Maayon (2022) [1080p] [AVC] [8 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
-    {"source": "gdflix","slot": "1080p_1","version": "1080p","resolution": "1080p","codec": "HEVC","size": "3.5 GB","file_id": "zlXS1yRAcY","display_name": "Maayon (2022) [1080p] [HEVC] [3.5 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}],"section": "1080p"}
+    {"source": "gdflix","slot": "variant_1080p_7","version": "1080p","resolution": "1080p","codec": "AVC","size": "8 GB","file_id": "C8YgaYmg9A","display_name": "Maayon (2022) [1080p] [AVC] [8 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]}
   ]
 },
 {
@@ -801,7 +775,8 @@
   "orig_lang": "ta",
   "qualities": [
     "1080p",
-    "720p"
+    "720p",
+    "4K"
   ],
   "audio_tags": [
     "AAC",
@@ -914,10 +889,7 @@
     {"source": "gdflix","slot": "variant_720p_3","version": "720p","resolution": "720p","codec": "HEVC","size": "600 MB","file_id": "29aXuuOI9K","display_name": "Jothi (2022) [720p] [HEVC] [600 MB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}]},
     {"source": "gdflix","slot": "variant_1080p_4","version": "1080p","resolution": "1080p","codec": "HEVC","size": "1.1 GB","file_id": "PKfoFHWYqm","display_name": "Jothi (2022) [1080p] [HEVC] [1.1 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 384}]},
     {"source": "gdflix","slot": "variant_1080p_5","version": "1080p","resolution": "1080p","codec": "AVC","size": "2 GB","file_id": "CJcOYjeA9p","display_name": "Jothi (2022) [1080p] [AVC] [2 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 384}]},
-    {"source": "gdflix","slot": "variant_4k_6","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "2.6 GB","file_id": "xtgaESAa4p","display_name": "Jothi (2022) [2160p] [HEVC] [2.6 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 384}]},
-    {"source": "gdflix","slot": "1080p_1","version": "720p","resolution": "720p","codec": "HEVC","size": "600 MB","file_id": "29aXuuOI9K","display_name": "Jothi (2022) [720p] [HEVC] [600 MB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}],"section": "1080p"},
-    {"source": "gdflix","slot": "4k_1","version": "1080p","resolution": "1080p","codec": "HEVC","size": "1.1 GB","file_id": "PKfoFHWYqm","display_name": "Jothi (2022) [1080p] [HEVC] [1.1 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 384}],"section": "4K"},
-    {"source": "gdflix","slot": "4k_2","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "2.6 GB","file_id": "xtgaESAa4p","display_name": "Jothi (2022) [2160p] [HEVC] [2.6 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 384}],"section": "4K"}
+    {"source": "gdflix","slot": "variant_4k_6","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "2.6 GB","file_id": "xtgaESAa4p","display_name": "Jothi (2022) [2160p] [HEVC] [2.6 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 384}]}
   ]
 },
 {
@@ -1026,10 +998,7 @@
     {"source": "gdflix","slot": "variant_4k_13","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "7 GB","file_id": "MQBPje9UvC","display_name": "Thiruchitrambalam (2022) [2160p] [HEVC] [7 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 448}]},
     {"source": "gdflix","slot": "variant_4k_14","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "10 GB","file_id": "ESicHGmS38","display_name": "Thiruchitrambalam (2022) [2160p] [HEVC] [10 GB].mkv","available_languages": ["Kannada"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 448}]},
     {"source": "gdflix","slot": "variant_4k_15","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "10 GB","file_id": "iwtjjITMMi","display_name": "Thiruchitrambalam (2022) [2160p] [HEVC] [10 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 448}]},
-    {"source": "gdflix","slot": "variant_4k_16","version": "4K UHD","resolution": "2160p","codec": "DV HEVC","size": "14 GB","file_id": "sYbCjFSTQM","display_name": "Thiruchitrambalam (2022) [2160p] [DV HEVC] [14 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 448}]},
-    {"source": "gdflix","slot": "1080p_1","version": "1080p","resolution": "1080p","codec": "HEVC","size": "3.9 GB","file_id": "YeeYubEHMAIb0hO","display_name": "Thiruchitrambalam (2022) [1080p] [HEVC] [3.9 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080p_2","version": "1080p","resolution": "1080p","codec": "HEVC","size": "4.37 GB","file_id": "YWDmlaAShMQbwNN","display_name": "Thiruchitrambalam (2022) [1080p] [HEVC] [4.37 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080p_3","version": "1080p","resolution": "1080p","codec": "HEVC","size": "5.06 GB","file_id": "BWaeBVN5sl3iMln","display_name": "Thiruchitrambalam (2022) [1080p] [HEVC] [5.06 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "1080p"}
+    {"source": "gdflix","slot": "variant_4k_16","version": "4K UHD","resolution": "2160p","codec": "DV HEVC","size": "14 GB","file_id": "sYbCjFSTQM","display_name": "Thiruchitrambalam (2022) [2160p] [DV HEVC] [14 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 448}]}
   ]
 },
 {
@@ -1044,7 +1013,8 @@
   "orig_lang": "ta",
   "qualities": [
     "1080p",
-    "720p"
+    "720p",
+    "4K"
   ],
   "audio_tags": [
     "AAC",
@@ -1216,12 +1186,7 @@
     {"source": "gdflix","slot": "variant_1080p_6","version": "1080p","resolution": "1080p","codec": "AVC","size": "10.26 GB","file_id": "aOKXatkVM6iEugT","display_name": "Ponniyin Selvan: Part I (2022) [1080p] [AVC] [10.26 GB].mkv","available_languages": ["Tamil","Telugu","Malayalam","Kannada"],"audio": [{"codec": "E-AC-3","channels": "5.1"}]},
     {"source": "gdflix","slot": "variant_1080p_7","version": "1080p","resolution": "1080p","codec": "AVC","size": "13.3 GB","file_id": "uJruTLpXvhCA5Lh","display_name": "Ponniyin Selvan: Part I (2022) [1080p] [AVC] [13.3 GB].mkv","available_languages": ["Tamil","Telugu","Malayalam","Kannada"],"audio": [{"codec": "E-AC-3","channels": "5.1"}]},
     {"source": "gdflix","slot": "variant_4k_8","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "15.26 GB","file_id": "VwgaW238Ldh2OKg","display_name": "Ponniyin Selvan: Part I (2022) [2160p] [HEVC] [15.26 GB].mkv","available_languages": ["Tamil","Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos"}]},
-    {"source": "gdflix","slot": "variant_4k_9","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "16.75 GB","file_id": "C1TcROSrpeEvPNj","display_name": "Ponniyin Selvan: Part I (2022) [2160p] [HEVC] [16.75 GB].mkv","available_languages": ["Tamil","Telugu","Malayalam","Kannada"],"audio": [{"codec": "AC-3","channels": "5.1"}]},
-    {"source": "gdflix","slot": "1080p_1","version": "720p","resolution": "720p","codec": "HEVC","size": "1.81 GB","file_id": "mdhohqqQPe6yklg","display_name": "Ponniyin Selvan: Part I (2022) [720p] [HEVC] [1.81 GB].mkv","available_languages": ["Tamil","Telugu","Malayalam","Kannada"],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080p_2","version": "1080p","resolution": "1080p","codec": "HEVC","size": "2.65 GB","file_id": "SN4Qr27YFf7b2De","display_name": "Ponniyin Selvan: Part I (2022) [1080p] [HEVC] [2.65 GB].mkv","available_languages": ["Tamil","Telugu","Malayalam","Kannada"],"section": "1080p"},
-    {"source": "gdflix","slot": "1080p_3","version": "1080p","resolution": "1080p","codec": "HEVC","size": "4.73 GB","file_id": "r0m8dVXSTWre6rB","display_name": "Ponniyin Selvan: Part I (2022) [1080p] [HEVC] [4.73 GB].mkv","available_languages": ["Tamil","Telugu","Malayalam","Kannada"],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "1080p"},
-    {"source": "gdflix","slot": "4k_1","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "15.26 GB","file_id": "VwgaW238Ldh2OKg","display_name": "Ponniyin Selvan: Part I (2022) [2160p] [HEVC] [15.26 GB].mkv","available_languages": ["Tamil","Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos"}],"section": "4K"},
-    {"source": "gdflix","slot": "4k_2","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "16.75 GB","file_id": "C1TcROSrpeEvPNj","display_name": "Ponniyin Selvan: Part I (2022) [2160p] [HEVC] [16.75 GB].mkv","available_languages": ["Tamil","Telugu","Malayalam","Kannada"],"audio": [{"codec": "AC-3","channels": "5.1"}],"section": "4K"}
+    {"source": "gdflix","slot": "variant_4k_9","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "16.75 GB","file_id": "C1TcROSrpeEvPNj","display_name": "Ponniyin Selvan: Part I (2022) [2160p] [HEVC] [16.75 GB].mkv","available_languages": ["Tamil","Telugu","Malayalam","Kannada"],"audio": [{"codec": "AC-3","channels": "5.1"}]}
   ]
 },
 {
@@ -1317,12 +1282,7 @@
     {"source": "gdflix","slot": "variant_1080p_9","version": "1080p","resolution": "1080p","codec": "AVC","size": "4.87 GB","file_id": "6MrrKJAza1cTeJ9","display_name": "Sardar (2022) [1080p] [AVC] [4.87 GB].mkv","available_languages": ["Tamil","Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 384}]},
     {"source": "gdflix","slot": "variant_1080p_10","version": "1080p","resolution": "1080p","codec": "AVC","size": "9.82 GB","file_id": "Wjq5KRpzC6QR0bs","display_name": "Sardar (2022) [1080p] [AVC] [9.82 GB].mkv","available_languages": ["Tamil","Hindi"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_1080p_11","version": "1080p","resolution": "1080p","codec": "AVC","size": "10.44 GB","file_id": "dMP8qE9H7Lwzm1C","display_name": "Sardar (2022) [1080p] [AVC] [10.44 GB].mkv","available_languages": ["Tamil","Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 384}]},
-    {"source": "gdflix","slot": "variant_4k_12","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "14.64 GB","file_id": "37SrqafIrc4QFjc","display_name": "Sardar (2022) [2160p] [HEVC] [14.64 GB].mkv","available_languages": ["Tamil","Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 384}]},
-    {"source": "gdflix","slot": "1080p_1","version": "720p","resolution": "720p","codec": "HEVC","size": "1.34 GB","file_id": "R6eJIRiy1PGsKkd","display_name": "Sardar (2022) [720p] [HEVC] [1.34 GB].mkv","available_languages": ["Tamil","Hindi"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080p_2","version": "1080p","resolution": "1080p","codec": "HEVC","size": "1.65 GB","file_id": "SVddEYFvsmflTLS","display_name": "Sardar (2022) [1080p] [HEVC] [1.65 GB].mkv","available_languages": ["Tamil","Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080p_3","version": "1080p","resolution": "1080p","codec": "HEVC","size": "3.86 GB","file_id": "cmsCqVhBly0o9Mt","display_name": "Sardar (2022) [1080p] [HEVC] [3.86 GB].mkv","available_languages": ["Tamil","Hindi"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}],"section": "1080p"},
-    {"source": "gdflix","slot": "4k_1","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "4.02 GB","file_id": "JAtbb52LPgFtXKJ","display_name": "Sardar (2022) [2160p] [HEVC] [4.02 GB].mkv","available_languages": ["Tamil","Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}],"section": "4K"},
-    {"source": "gdflix","slot": "4k_2","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "14.64 GB","file_id": "37SrqafIrc4QFjc","display_name": "Sardar (2022) [2160p] [HEVC] [14.64 GB].mkv","available_languages": ["Tamil","Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 384}],"section": "4K"}
+    {"source": "gdflix","slot": "variant_4k_12","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "14.64 GB","file_id": "37SrqafIrc4QFjc","display_name": "Sardar (2022) [2160p] [HEVC] [14.64 GB].mkv","available_languages": ["Tamil","Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 384}]}
   ]
 },
 {
@@ -1456,9 +1416,7 @@
     {"source": "gdflix","slot": "variant_1080p_6","version": "1080p","resolution": "1080p","codec": "HEVC","size": "2.7 GB","file_id": "hBnsehstPI","display_name": "Coffee With Kadhal (2022) [1080p] [HEVC] [2.7 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 384}]},
     {"source": "gdflix","slot": "variant_1080p_7","version": "1080p","resolution": "1080p","codec": "AVC","size": "3.4 GB","file_id": "hslbg9nY95","display_name": "Coffee With Kadhal (2022) [1080p] [AVC] [3.4 GB].mkv","available_languages": ["Tamil"]},
     {"source": "gdflix","slot": "variant_1080p_8","version": "1080p","resolution": "1080p","codec": "AVC","size": "3.8 GB","file_id": "uSDhk5MCfJ","display_name": "Coffee With Kadhal (2022) [1080p] [AVC] [3.8 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 384}]},
-    {"source": "gdflix","slot": "variant_4k_9","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "9.4 GB","file_id": "S7muzmCJJQ","display_name": "Coffee With Kadhal (2022) [2160p] [HEVC] [9.4 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","bitrate_kbps": 384}]},
-    {"source": "gdflix","slot": "4k_1","version": "1080p","resolution": "1080p","codec": "HEVC","size": "2.7 GB","file_id": "hBnsehstPI","display_name": "Coffee With Kadhal (2022) [1080p] [HEVC] [2.7 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 384}],"section": "4K"},
-    {"source": "gdflix","slot": "4k_2","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "9.4 GB","file_id": "S7muzmCJJQ","display_name": "Coffee With Kadhal (2022) [2160p] [HEVC] [9.4 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","bitrate_kbps": 384}],"section": "4K"}
+    {"source": "gdflix","slot": "variant_4k_9","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "9.4 GB","file_id": "S7muzmCJJQ","display_name": "Coffee With Kadhal (2022) [2160p] [HEVC] [9.4 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","bitrate_kbps": 384}]}
   ]
 },
 {
@@ -1601,7 +1559,8 @@
   "qualities": [
     "1080p",
     "720p",
-    "4K UHD"
+    "4K UHD",
+    "4K"
   ],
   "audio_tags": [
     "AAC",
@@ -1630,8 +1589,7 @@
     {"source": "gdflix","slot": "variant_1080p_4","version": "1080p","resolution": "1080p","codec": "HEVC","size": "2 GB","file_id": "6mXA7wiQMK","display_name": "Agent Kannayiram (2022) [1080p] [HEVC] [2 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}]},
     {"source": "gdflix","slot": "variant_1080p_5","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.5 GB","file_id": "ecJSh9myOo","display_name": "Agent Kannayiram (2022) [1080p] [AVC] [2.5 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}]},
     {"source": "gdflix","slot": "variant_1080p_6","version": "1080p","resolution": "1080p","codec": "AVC","size": "3.3 GB","file_id": "cUCA2T15qn","display_name": "Agent Kannayiram (2022) [1080p] [AVC] [3.3 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}]},
-    {"source": "gdflix","slot": "variant_4k_7","version": "4K UHD","resolution": "2160p","codec": "AVC","size": "8.5 GB","file_id": "FSP3SadcHq","display_name": "Agent Kannayiram (2022) [2160p] [AVC] [8.5 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}]},
-    {"source": "gdflix","slot": "1080p_1","version": "1080p","resolution": "1080p","codec": "HEVC","size": "2 GB","file_id": "6mXA7wiQMK","display_name": "Agent Kannayiram (2022) [1080p] [HEVC] [2 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}],"section": "1080p"}
+    {"source": "gdflix","slot": "variant_4k_7","version": "4K UHD","resolution": "2160p","codec": "AVC","size": "8.5 GB","file_id": "FSP3SadcHq","display_name": "Agent Kannayiram (2022) [2160p] [AVC] [8.5 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}]}
   ]
 },
 {
@@ -1683,7 +1641,8 @@
   "qualities": [
     "480p",
     "720p",
-    "1080p"
+    "1080p",
+    "4K"
   ],
   "audio_tags": [
     "2.0",
@@ -1711,8 +1670,7 @@
     {"source": "gdflix","slot": "variant_720p_2","version": "720p","resolution": "720p","codec": "AVC","size": "1.4 GB","file_id": "JYbjqkDOGN","display_name": "Varalaru Mukkiyam (2022) [720p] [AVC] [1.4 GB].mkv","available_languages": ["Tamil","Hindi"],"audio": [{"codec": "AAC","channels": "2.0"}]},
     {"source": "gdflix","slot": "variant_1080p_3","version": "1080p","resolution": "1080p","codec": "HEVC","size": "2.3 GB","file_id": "9UbYrHSGxO","display_name": "Varalaru Mukkiyam (2022) [1080p] [HEVC] [2.3 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_1080p_4","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.8 GB","file_id": "3ztGOrVeDh","display_name": "Varalaru Mukkiyam (2022) [1080p] [AVC] [2.8 GB].mkv","available_languages": ["Tamil","Hindi"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 224}]},
-    {"source": "gdflix","slot": "variant_1080p_5","version": "1080p","resolution": "1080p","codec": "AVC","size": "3.7 GB","file_id": "4ZFSmRq9vX","display_name": "Varalaru Mukkiyam (2022) [1080p] [AVC] [3.7 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
-    {"source": "gdflix","slot": "1080p_1","version": "1080p","resolution": "1080p","codec": "HEVC","size": "2.3 GB","file_id": "9UbYrHSGxO","display_name": "Varalaru Mukkiyam (2022) [1080p] [HEVC] [2.3 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}],"section": "1080p"}
+    {"source": "gdflix","slot": "variant_1080p_5","version": "1080p","resolution": "1080p","codec": "AVC","size": "3.7 GB","file_id": "4ZFSmRq9vX","display_name": "Varalaru Mukkiyam (2022) [1080p] [AVC] [3.7 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]}
   ]
 },
 {
@@ -1760,8 +1718,7 @@
     {"source": "gdflix","slot": "variant_1080p_6","version": "1080p","resolution": "1080p","codec": "AVC","size": "3.3 GB","file_id": "LVqa7Bqjs1","display_name": "Naai Sekar Returns (2022) [1080p] [AVC] [3.3 GB].mkv","available_languages": ["Malayalam"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_1080p_7","version": "1080p","resolution": "1080p","codec": "AVC","size": "3.3 GB","file_id": "o4yTIqcBdP","display_name": "Naai Sekar Returns (2022) [1080p] [AVC] [3.3 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_1080p_8","version": "1080p","resolution": "1080p","codec": "AVC","size": "3.3 GB","file_id": "BPOkf41YWy","display_name": "Naai Sekar Returns (2022) [1080p] [AVC] [3.3 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
-    {"source": "gdflix","slot": "variant_1080p_9","version": "1080p","resolution": "1080p","codec": "AVC","size": "4.6 GB","file_id": "IztUC4XkB7","display_name": "Naai Sekar Returns (2022) [1080p] [AVC] [4.6 GB].mkv","available_languages": ["Tamil","Telugu","Malayalam"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
-    {"source": "gdflix","slot": "4k_1","version": "1080p","resolution": "1080p","codec": "HEVC","size": "1.9 GB","file_id": "TUFZEMNCFL","display_name": "Naai Sekar Returns (2022) [1080p] [HEVC] [1.9 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 224}],"section": "4K"}
+    {"source": "gdflix","slot": "variant_1080p_9","version": "1080p","resolution": "1080p","codec": "AVC","size": "4.6 GB","file_id": "IztUC4XkB7","display_name": "Naai Sekar Returns (2022) [1080p] [AVC] [4.6 GB].mkv","available_languages": ["Tamil","Telugu","Malayalam"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]}
   ]
 },
 {
@@ -1776,7 +1733,8 @@
   "orig_lang": "ta",
   "qualities": [
     "1080p",
-    "720p"
+    "720p",
+    "4K"
   ],
   "audio_tags": [
     "AAC",
