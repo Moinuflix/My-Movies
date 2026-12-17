@@ -66,6 +66,32 @@ _TMDB_COL_CACHE = {}
 _FANART_MOVIE_CACHE = {}
 
 
+def build_collection_meta(tdoc):
+    btc = (tdoc or {}).get("belongs_to_collection")
+    if not isinstance(btc, dict) or not btc.get("id"):
+        return None
+    cid = int(btc["id"])
+    cname = clean_str(btc.get("name") or "")
+    if not cname and TMDB_KEY:
+        c_info = fetch_tmdb_collection(cid)
+        cname = clean_str(c_info.get("name") or "")
+    if not cname:
+        cname = f"Collection {cid}"
+    slug = re.sub(r"[^a-z0-9]+", "-", cname.lower()).strip("-") or f"col-{cid}"
+    poster = f"https://image.tmdb.org/t/p/original{btc['poster_path']}" if btc.get("poster_path") else ""
+    fanart = f"https://image.tmdb.org/t/p/original{btc['backdrop_path']}" if btc.get("backdrop_path") else ""
+    out = {
+        "collection_id": cid,
+        "slug": slug,
+        "name": cname,
+    }
+    if poster:
+        out["poster"] = poster
+    if fanart:
+        out["fanart"] = fanart
+    return out
+
+
 def clean_str(val):
     s = html.unescape(re.sub(r"<[^>]+>", "", str(val or "")))
     return re.sub(r"\s+", " ", s).strip()
@@ -491,7 +517,7 @@ def merge_pack_record(existing_rec, incoming_rec):
     admin_locked = is_admin_item(existing_rec)
     merged = dict(existing_rec)
 
-    for fld in ("tmdb_id", "imdb_id", "ott_tag", "clean_name", "release_name", "year", "release_date", "orig_lang", "plot", "poster", "fanart", "clearlogo", "kodi_title"):
+    for fld in ("tmdb_id", "imdb_id", "ott_tag", "clean_name", "release_name", "year", "release_date", "orig_lang", "collection", "plot", "poster", "fanart", "clearlogo", "kodi_title"):
         ov = merged.get(fld)
         nv = incoming_rec.get(fld)
         if not ov and nv:
@@ -499,7 +525,7 @@ def merge_pack_record(existing_rec, incoming_rec):
         elif not admin_locked and fld in ("poster", "fanart", "clearlogo", "plot", "release_date") and nv:
             merged[fld] = nv
 
-    for list_fld in ("qualities", "audio_tags", "available_languages"):
+    for list_fld in ("qualities", "audio_tags", "available_languages", "genres"):
         comb = []
         for arr in (merged.get(list_fld), incoming_rec.get(list_fld)):
             if isinstance(arr, list):
@@ -677,6 +703,8 @@ def build_movie_record(seed_item, seq_num):
     _, prefix_id, _, _ = PACK_DIRS[pack]
     dedup_key = f"mv:{tmdb_id}" if tmdb_id else (f"mv:{imdb_id}" if imdb_id else f"mv:{clean_name.lower()}:{year}")
 
+    col_meta = build_collection_meta(tdoc)
+
     rec = {
         "id": f"{prefix_id}-{seq_num:04d}",
         "tmdb_id": tmdb_id,
@@ -688,6 +716,7 @@ def build_movie_record(seed_item, seq_num):
         "year": year,
         "release_date": release_date,
         "orig_lang": orig_lang,
+        "genres": genres,
         "qualities": qualities,
         "audio_tags": audio_tags,
         "available_languages": avail_langs,
@@ -703,6 +732,8 @@ def build_movie_record(seed_item, seq_num):
         "_collected_ts": int(seed_item.get("collected_ts") or 0),
         "_seq_idx": int(seed_item.get("_load_order") or seq_num),
     }
+    if col_meta:
+        rec["collection"] = col_meta
     if clearlogo:
         rec["clearlogo"] = clearlogo
     return pack, rec
@@ -780,6 +811,7 @@ def build_show_record(seed_item, seq_num):
         "year": year,
         "release_date": release_date,
         "orig_lang": orig_lang,
+        "genres": genres,
         "qualities": quals,
         "kodi_title": f"{clean_name} ({year}) • {len(episodes)} Episodes" if year else f"{clean_name} • {len(episodes)} Episodes",
         "plot": plot,
@@ -828,6 +860,12 @@ def backfill_missing_metadata(winners):
                     rec["poster"] = f"https://image.tmdb.org/t/p/original{tdoc['poster_path']}"
                 if not rec.get("fanart") and tdoc.get("backdrop_path"):
                     rec["fanart"] = f"https://image.tmdb.org/t/p/original{tdoc['backdrop_path']}"
+                if not rec.get("genres") and tdoc.get("genres"):
+                    rec["genres"] = [g["name"] for g in tdoc["genres"] if isinstance(g, dict) and g.get("name")]
+                if not rec.get("collection"):
+                    cm = build_collection_meta(tdoc)
+                    if cm:
+                        rec["collection"] = cm
                 if not rec.get("plot") and tdoc.get("overview"):
                     rec["plot"] = clean_str(tdoc["overview"])
                 if not rec.get("clearlogo"):
