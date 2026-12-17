@@ -33,7 +33,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Run vault_v2/build_v2.py
+      - name: Run scraper/build_v2.py
         env:
           TMDB_KEY: ${{ secrets.TMDB_KEY }}
           FANART_KEY: ${{ secrets.FANART_KEY }}
@@ -41,19 +41,19 @@ jobs:
           WORKERS="${{ github.event.inputs.workers || '10' }}"
           BUILD_MODE="${{ github.event.inputs.mode || 'normal' }}"
           if [ "$BUILD_MODE" = "full" ]; then
-            python3 vault_v2/build_v2.py --workers="$WORKERS" --full
+            python3 scraper/build_v2.py --workers="$WORKERS" --full
           else
-            python3 vault_v2/build_v2.py --workers="$WORKERS"
+            python3 scraper/build_v2.py --workers="$WORKERS"
           fi
 
-      - name: Commit and push vault_v2 data_1 & store_v2
+      - name: Commit and push scraper data_1 & store_v2
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add vault_v2/
+          git add scraper/data_1 scraper/store_v2
           if git diff --staged --quiet; then
-            echo "No vault_v2 changes to commit."
+            echo "No scraper v2 changes to commit."
           else
-            git commit -m "chore(v2): data-1 & store_v2 build ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git commit -m "chore(v2): scraper data_1 & store_v2 build ($(date -u +'%Y-%m-%d %H:%M UTC'))"
             git push
           fi
