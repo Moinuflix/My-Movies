@@ -356,6 +356,10 @@ def classify_stream_section(raw_desc, ver_label, res_label):
     q_blob = f"{ver_label} {res_label} {raw_desc}".lower()
     if "2160" in q_blob or "4k" in q_blob:
         return "4K"
+    if "480" in q_blob:
+        return "480p"
+    if "720" in q_blob:
+        return "720p"
     return "1080p"
 
 
@@ -380,57 +384,45 @@ def _pick_closest_to_target(candidates, target_gb, max_gb=None, exclude_ids=None
 
 
 def select_curated_movie_versions(raw_entries):
-    has_clean_hd = any(
-        CLEAN_HD_RE.search(f"{e.get('_raw_desc', '')} {e.get('version', '')} {e.get('resolution', '')}")
-        and not BLOCKED_CODEC_RE.search(f"{e.get('_raw_desc', '')} {e.get('codec', '')}")
-        and not BLOCKED_HDR_RE.search(f"{e.get('_raw_desc', '')} {e.get('version', '')}")
-        for e in raw_entries
-    )
-
-    filtered = []
+    """
+    Simplified clean rule:
+    - Drop 480p completely
+    - 720p: keep ONLY 1 link (highest GB / best audio)
+    - 1080p, 4K, BluRay: keep ALL deduplicated links (strictly deduped by file_id)
+    """
+    dedup_entries = []
+    seen_fids = set()
     for e in raw_entries:
-        if not is_variant_allowed(
-            e.get("_raw_desc", ""), e.get("version", ""), e.get("resolution", ""), e.get("codec", ""),
-            has_clean_hd=has_clean_hd
-        ):
+        fid = str(e.get("file_id") or "").strip().lower()
+        if fid and fid in seen_fids:
             continue
+        if fid:
+            seen_fids.add(fid)
         sec = classify_stream_section(e.get("_raw_desc", ""), e.get("version", ""), e.get("resolution", ""))
+        if sec == "480p":
+            continue
         e_copy = dict(e)
         e_copy["section"] = sec
-        filtered.append(e_copy)
+        dedup_entries.append(e_copy)
 
-    bluray_items = [x for x in filtered if x["section"] == "BluRay"][:3]
-    fhd_items = [x for x in filtered if x["section"] == "1080p"]
-    uhd_items = [x for x in filtered if x["section"] == "4K"]
+    # 720p: keep ONLY top 1 (highest GB, then best audio)
+    hd_720 = [x for x in dedup_entries if x["section"] == "720p"]
+    picked_720 = []
+    if hd_720:
+        hd_720.sort(key=lambda x: (x["_size_gb"] if x["_size_gb"] is not None else -1.0, x["_audio_rank"]), reverse=True)
+        picked_720 = [hd_720[0]]
 
-    # 1080p: max 3 variants (~3GB, ~7GB, under 15GB)
-    picked_1080 = []
-    used_1080 = set()
-    for target, cap in ((3.0, 4.8), (7.0, 9.8), (12.0, 15.0)):
-        pick = _pick_closest_to_target(fhd_items, target_gb=target, max_gb=cap, exclude_ids=used_1080)
-        if not pick:
-            pick = _pick_closest_to_target(fhd_items, target_gb=target, max_gb=None, exclude_ids=used_1080)
-        if pick:
-            used_1080.add(id(pick))
-            picked_1080.append(pick)
-    picked_1080.sort(key=lambda x: (x["_size_gb"] if x["_size_gb"] is not None else 999.0))
-
-    # 4K: starting variant, <22GB variant, and last variant
-    picked_4k = []
-    if uhd_items:
-        first_4k = uhd_items[0]
-        under_22 = next((x for x in uhd_items[1:] if x["_size_gb"] is not None and x["_size_gb"] < 22.0), None)
-        last_4k = uhd_items[-1]
-        for cand in (first_4k, under_22, last_4k):
-            if cand and id(cand) not in {id(p) for p in picked_4k}:
-                picked_4k.append(cand)
+    # 1080p, 4K, BluRay: keep ALL links sorted by size ascending
+    picked_1080 = sorted([x for x in dedup_entries if x["section"] == "1080p"], key=lambda x: (x["_size_gb"] if x["_size_gb"] is not None else 999.0))
+    picked_4k = sorted([x for x in dedup_entries if x["section"] == "4K"], key=lambda x: (x["_size_gb"] if x["_size_gb"] is not None else 999.0))
+    picked_bluray = sorted([x for x in dedup_entries if x["section"] == "BluRay"], key=lambda x: (x["_size_gb"] if x["_size_gb"] is not None else 999.0))
 
     final_list = []
-    for group_name, grp in (("1080p", picked_1080), ("4K", picked_4k), ("BluRay", bluray_items)):
+    for group_name, grp in (("720p", picked_720), ("1080p", picked_1080), ("4K", picked_4k), ("BluRay", picked_bluray)):
         for idx, item in enumerate(grp, start=1):
             clean_v = {k: v for k, v in item.items() if not k.startswith("_")}
             clean_v["section"] = group_name
-            pfx = "1080p" if group_name == "1080p" else ("4k" if group_name == "4K" else "bluray")
+            pfx = group_name.lower()
             clean_v["slot"] = f"{pfx}_{idx}"
             final_list.append(clean_v)
 
@@ -492,18 +484,25 @@ def is_admin_item(rec):
 
 def merge_child_arrays(old_arr, new_arr, keys):
     out = []
-    seen = set()
+    seen_fids = set()
+    seen_sigs = set()
     for arr in (old_arr or [], new_arr or []):
         if not isinstance(arr, list):
             continue
         for item in arr:
             if not isinstance(item, dict):
                 continue
-            sig = tuple(str(item.get(k) or "").strip().lower() for k in keys)
-            if any(sig) and sig in seen:
-                continue
-            if any(sig):
-                seen.add(sig)
+            fid = str(item.get("file_id") or "").strip().lower()
+            if fid:
+                if fid in seen_fids:
+                    continue
+                seen_fids.add(fid)
+            else:
+                sig = tuple(str(item.get(k) or "").strip().lower() for k in keys)
+                if any(sig) and sig in seen_sigs:
+                    continue
+                if any(sig):
+                    seen_sigs.add(sig)
             out.append(item)
     return out
 
