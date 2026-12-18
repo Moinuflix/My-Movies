@@ -131,7 +131,8 @@
     "AAC",
     "5.1",
     "E-AC-3",
-    "Atmos"
+    "Atmos",
+    "AC-3"
   ],
   "available_languages": [
     "English",
@@ -163,11 +164,16 @@
     {"source": "gdflix","slot": "variant_720p_1","version": "720p","resolution": "720p","codec": "AVC","size": "1.2 GB","file_id": "q8bqUF0NJeRHQRE","display_name": "Captain Marvel (2019) [720p] [AVC] [1.2 GB].mkv","available_languages": [],"audio": [{"codec": "AAC","channels": "2.0"}]},
     {"source": "gdflix","slot": "variant_1080p_2","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.3 GB","file_id": "4jryCsLLMGuvBUc","display_name": "Captain Marvel (2019) [1080p] [AVC] [2.3 GB].mkv","available_languages": [],"audio": [{"codec": "AAC","channels": "2.0"}]},
     {"source": "gdflix","slot": "variant_1080p_3","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.6 GB","file_id": "qp8PHblvF4IdFpP","display_name": "Captain Marvel (2019) [1080p] [AVC] [2.6 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}]},
-    {"source": "gdflix","slot": "variant_1080p_4","version": "1080p","resolution": "1080p","codec": "AVC","size": "5.9 GB","file_id": "rMAPOu0P0LP3iRd","display_name": "Captain Marvel (2019) [1080p] [AVC] [5.9 GB].mkv","available_languages": ["English"],"audio": [{"codec": "E-AC-3","channels": "2.0","format": "Atmos","bitrate_kbps": 224}]},
     {"source": "gdflix","slot": "variant_4k_5","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "6.0 GB","file_id": "2zDpkoSdZA6gVkF","display_name": "Captain Marvel (2019) [2160p] [HEVC] [6.0 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"]},
     {"source": "gdflix","slot": "variant_1080p_6","version": "1080p","resolution": "1080p","codec": "AVC","size": "7.5 GB","file_id": "3CNrZpuJnZk5cn5","display_name": "Captain Marvel (2019) [1080p] [AVC] [7.5 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"format": "Atmos","bitrate_kbps": 224}]},
-    {"source": "gdflix","slot": "variant_4k_7","version": "4K UHD","resolution": "2160p","codec": "HDR HEVC","size": "15.46 GB","file_id": "tCjoxfkOyTy0kVA","display_name": "Captain Marvel (2019) [2160p] [HDR HEVC] [15.46 GB].mkv","available_languages": ["English"],"audio": [{"codec": "E-AC-3","channels": "2.0","format": "Atmos","bitrate_kbps": 224}]},
-    {"source": "gdflix","slot": "variant_4k_8","version": "4K UHD","resolution": "2160p","codec": "DV HEVC","size": "18.31 GB","file_id": "XaVfAJWtCJkhapk","display_name": "Captain Marvel (2019) [2160p] [DV HEVC] [18.31 GB].mkv","available_languages": ["English"],"audio": [{"codec": "E-AC-3","channels": "2.0","bitrate_kbps": 224}]}
+    {"source": "gdflix","slot": "4k_1","version": "720P","resolution": "720P","codec": "HEVC","size": "1.7GB","file_id": "KeHff6F3Slrnha7","display_name": "Captain Marvel (2019) [720P] [HEVC] [1.7GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"bitrate_kbps": 224}],"section": "4K"},
+    {"source": "gdflix","slot": "4k_2","version": "1080P","resolution": "1080P","codec": "HEVC","size": "3.6GB","file_id": "voGXt6k6dX06Jv8","display_name": "Captain Marvel (2019) [1080P] [HEVC] [3.6GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"bitrate_kbps": 224}],"section": "4K"},
+    {"source": "gdflix","slot": "4k_3","version": "1080P","resolution": "1080P","codec": "HEVC","size": "5.38GB","file_id": "D4jk6TrKx7QAFNw","display_name": "Captain Marvel (2019) [1080P] [HEVC] [5.38GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"bitrate_kbps": 224}],"section": "4K"},
+    {"source": "gdflix","slot": "4k_4","version": "1080P","resolution": "1080P","codec": "X264","size": "7.01 GB","file_id": "D0MsWxuz66ePvtc","display_name": "Captain Marvel (2019) [1080P] [X264] [7.01 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "2.0","format": "Atmos","bitrate_kbps": 224}],"section": "4K"},
+    {"source": "gdflix","slot": "4k_5","version": "2160P","resolution": "2160P","codec": "X265","size": "15.46 GB","file_id": "OcGFiWXD8VIp8kk","display_name": "Captain Marvel (2019) [2160P] [X265] [15.46 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "2.0","format": "Atmos","bitrate_kbps": 224}],"section": "4K"},
+    {"source": "gdflix","slot": "bluray_1","version": "1080P","resolution": "1080P","codec": "X264","size": "5.43 GB","file_id": "vSluFcXTDyJeyBG","display_name": "Captain Marvel (2019) [1080P] [X264] [5.43 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "2.0","format": "Atmos","bitrate_kbps": 224}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_2","version": "1080P","resolution": "1080P","codec": "AVC","size": "30.34GB","file_id": "sWIJHhn5WEskzpl","display_name": "Captain Marvel (2019) [1080P] [AVC] [30.34GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"bitrate_kbps": 224}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_3","version": "4K","resolution": "4K","codec": "HEVC","size": "43.77GB","file_id": "sU24D2DCMw3nVNN","display_name": "Captain Marvel (2019) [4K] [HEVC] [43.77GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"bitrate_kbps": 224}],"section": "BluRay"}
   ]
 },
 {
@@ -447,13 +453,10 @@
   ],
   "versions": [
     {"source": "gdflix","slot": "variant_720p_1","version": "720p","resolution": "720p","codec": "AVC","size": "1.5 GB","file_id": "TagBV4b2eVLwyb1","display_name": "Avengers: Endgame (2019) [720p] [AVC] [1.5 GB].mkv","available_languages": ["Tamil","Telugu"],"audio": [{"codec": "AAC","channels": "2.0"}]},
-    {"source": "gdflix","slot": "variant_1080p_2","version": "1080p","resolution": "1080p","codec": "AVC","size": "3.8 GB","file_id": "4I81mbuZIpKQefM","display_name": "Avengers: Endgame (2019) [1080p] [AVC] [3.8 GB].mkv","available_languages": ["English"],"audio": [{"codec": "AAC","channels": "2.0","bitrate_kbps": 128}]},
     {"source": "gdflix","slot": "variant_1080p_3","version": "1080p","resolution": "1080p","codec": "AVC","size": "4.0 GB","file_id": "lWrFNgooAMXTPGh","display_name": "Avengers: Endgame (2019) [1080p] [AVC] [4.0 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}]},
-    {"source": "gdflix","slot": "variant_1080p_4","version": "1080p","resolution": "1080p","codec": "AVC","size": "4.2 GB","file_id": "50HkZb39HCbMwyM","display_name": "Avengers: Endgame (2019) [1080p] [AVC] [4.2 GB].mkv","available_languages": ["English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 224}]},
     {"source": "gdflix","slot": "variant_1080p_5","version": "1080p","resolution": "1080p","codec": "HEVC","size": "4.3 GB","file_id": "UVSx9EwHtCsFPyo","display_name": "Avengers: Endgame (2019) [1080p] [HEVC] [4.3 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "5.1","bitrate_kbps": 192}]},
     {"source": "gdflix","slot": "variant_1080p_6","version": "1080p","resolution": "1080p","codec": "AVC","size": "5.8 GB","file_id": "b6ocNnIjGG70eav","display_name": "Avengers: Endgame (2019) [1080p] [AVC] [5.8 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "5.1","bitrate_kbps": 448}]},
     {"source": "gdflix","slot": "variant_1080p_7","version": "1080p","resolution": "1080p","codec": "AVC","size": "8.7 GB","file_id": "iDXy2tPRF0hHpQD","display_name": "Avengers: Endgame (2019) [1080p] [AVC] [8.7 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "5.1","bitrate_kbps": 640}]},
-    {"source": "gdflix","slot": "variant_1080p_8","version": "1080p","resolution": "1080p","codec": "AVC","size": "11.4 GB","file_id": "rCtjbY4sIGTa4eR","display_name": "Avengers: Endgame (2019) [1080p] [AVC] [11.4 GB].mkv","available_languages": ["English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 192}]},
     {"source": "gdflix","slot": "variant_1080p_9","version": "1080p","resolution": "1080p","codec": "AVC","size": "14.8 GB","file_id": "6P3axlzSDrzAPok","display_name": "Avengers: Endgame (2019) [1080p] [AVC] [14.8 GB].mkv","available_languages": ["Tamil","Telugu","English"],"audio": [{"channels": "5.1","bitrate_kbps": 192}]},
     {"source": "gdflix","slot": "variant_4k_10","version": "4K UHD","resolution": "2160p","codec": "HDR HEVC","size": "27.83 GB","file_id": "dXUybZ4nUxAdxRy","display_name": "Avengers: Endgame (2019) [2160p] [HDR HEVC] [27.83 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"channels": "7.1","format": "Atmos","bitrate_kbps": 192}]}
   ]
@@ -510,13 +513,16 @@
   "qualities": [
     "720p",
     "1080p",
-    "BluRay"
+    "BluRay",
+    "4K"
   ],
   "audio_tags": [
     "5.1",
     "E-AC-3",
     "2.0",
-    "AC-3"
+    "AC-3",
+    "Atmos",
+    "7.1"
   ],
   "available_languages": [
     "Telugu",
@@ -546,15 +552,20 @@
     "Crime"
   ],
   "versions": [
-    {"source": "gdflix","slot": "variant_720p_1","version": "720p","resolution": "720p","codec": "HEVC","size": "1.27 GB","file_id": "epZEPC79OIZJA4n","display_name": "John Wick: Chapter 3 - Parabellum (2019) [720p] [HEVC] [1.27 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_720p_2","version": "720p","resolution": "720p","codec": "HEVC","size": "1.45 GB","file_id": "EIESUq4jyOvGdRu","display_name": "John Wick: Chapter 3 - Parabellum (2019) [720p] [HEVC] [1.45 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Kannada","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}]},
-    {"source": "gdflix","slot": "variant_1080p_3","version": "1080p","resolution": "1080p","codec": "HEVC","size": "1.75 GB","file_id": "Xegq0RMHPKZG4l3","display_name": "John Wick: Chapter 3 - Parabellum (2019) [1080p] [HEVC] [1.75 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_1080p_4","version": "1080p","resolution": "1080p","codec": "HEVC","size": "1.92 GB","file_id": "yAMYyVtxMpUznTq","display_name": "John Wick: Chapter 3 - Parabellum (2019) [1080p] [HEVC] [1.92 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Kannada","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}]},
     {"source": "gdflix","slot": "variant_1080p_5","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.35 GB","file_id": "kCmmizztuT4QQIL","display_name": "John Wick: Chapter 3 - Parabellum (2019) [1080p] [AVC] [2.35 GB].mkv","available_languages": [],"audio": [{"codec": "AC-3","channels": "2.0","bitrate_kbps": 224}]},
     {"source": "gdflix","slot": "variant_1080p_6","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.83 GB","file_id": "NLbgBa8vN16llQG","display_name": "John Wick: Chapter 3 - Parabellum (2019) [1080p] [AVC] [2.83 GB].mkv","available_languages": [],"audio": [{"bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_720p_7","version": "720p","resolution": "720p","codec": "AVC","size": "2.92 GB","file_id": "FsVGZJ0ZALWDLYM","display_name": "John Wick: Chapter 3 - Parabellum (2019) [720p] [AVC] [2.92 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Kannada","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}]},
     {"source": "gdflix","slot": "variant_1080p_8","version": "1080p","resolution": "1080p","codec": "AVC","size": "4.97 GB","file_id": "cTuaVWxq75nEIsG","display_name": "John Wick: Chapter 3 - Parabellum (2019) [1080p] [AVC] [4.97 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Kannada","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
-    {"source": "gdflix","slot": "variant_1080p_9","version": "1080p","resolution": "1080p","codec": "AVC","size": "10.88 GB","file_id": "1i41XCWfsbJmo9Z","display_name": "John Wick: Chapter 3 - Parabellum (2019) [1080p] [AVC] [10.88 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Kannada","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]}
+    {"source": "gdflix","slot": "variant_1080p_9","version": "1080p","resolution": "1080p","codec": "AVC","size": "10.88 GB","file_id": "1i41XCWfsbJmo9Z","display_name": "John Wick: Chapter 3 - Parabellum (2019) [1080p] [AVC] [10.88 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Kannada","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
+    {"source": "gdflix","slot": "4k_1","version": "2160P","resolution": "2160P","codec": "HEVC","size": "28.83 GB","file_id": "x9nQlnO3Z7V9dwh","display_name": "John Wick: Chapter 3 - Parabellum (2019) [2160P] [HEVC] [28.83 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos"}],"section": "4K"},
+    {"source": "gdflix","slot": "4k_2","version": "2160P","resolution": "2160P","codec": "HEVC","size": "28.91 GB","file_id": "HNoIMh04KIHDWrN","display_name": "John Wick: Chapter 3 - Parabellum (2019) [2160P] [HEVC] [28.91 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos"}],"section": "4K"},
+    {"source": "gdflix","slot": "4k_3","version": "2160P","resolution": "2160P","codec": "HEVC","size": "28.95 GB","file_id": "9OSU7Zjkx3z8CMM","display_name": "John Wick: Chapter 3 - Parabellum (2019) [2160P] [HEVC] [28.95 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos"}],"section": "4K"},
+    {"source": "gdflix","slot": "bluray_1","version": "1080P","resolution": "1080P","codec": "X265","size": "18.32 GB","file_id": "djjiaibJqT8vHWz","display_name": "John Wick: Chapter 3 - Parabellum (2019) [1080P] [X265] [18.32 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos"}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_1","version": "2160P","resolution": "2160P","codec": "X265","size": "24.97 GB","file_id": "sUvKXRwBlxoJ6aX","display_name": "John Wick: Chapter 3 - Parabellum (2019) [2160P] [X265] [24.97 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "E-AC-3","channels": "7.1"}],"section": "BluRay"},
+    {"source": "gdflix","slot": "4k_1","version": "2160P","resolution": "2160P","codec": "H.265","size": "24.05 GB","file_id": "Zhs1Qw8V9b9b8bj","display_name": "John Wick: Chapter 3 - Parabellum (2019) [2160P] [H.265] [24.05 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos"}],"section": "4K"},
+    {"source": "gdflix","slot": "4k_1","version": "2160P","resolution": "2160P","codec": "HEVC","size": "27.74 GB","file_id": "nqZ67GaigKjsrbW","display_name": "John Wick: Chapter 3 - Parabellum (2019) [2160P] [HEVC] [27.74 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos"}],"section": "4K"}
   ]
 },
 {
@@ -597,6 +608,54 @@
   ]
 },
 {
+  "id": "m-14738",
+  "tmdb_id": 514999,
+  "imdb_id": "tt1618434",
+  "ott_tag": "",
+  "media_type": "movie",
+  "clean_name": "Murder Mystery",
+  "release_name": "Murder.Mystery.2019.1080p.NF.WEB-DL.(Tamil+Telugu+English)-(DDP.5.1-640K).H264-ZORO.mkv - [4.62 GB]",
+  "year": 2019,
+  "release_date": "2019-05-25",
+  "orig_lang": "en",
+  "genres": [
+    "Comedy",
+    "Mystery",
+    "Crime",
+    "Romance"
+  ],
+  "qualities": [
+    "1080p"
+  ],
+  "audio_tags": [
+    "5.1",
+    "E-AC-3"
+  ],
+  "available_languages": [
+    "Tamil",
+    "Telugu",
+    "English"
+  ],
+  "kodi_title": "Murder.Mystery.2019.1080p.NF.WEB-DL.(Tamil+Telugu+English)-(DDP.5.1-640K).H264-ZORO.mkv - [4.62 GB] • 1080p • 5.1 · E-AC-3 • Tamil + Telugu + English • 2019-05-25",
+  "plot": "On a long-awaited trip to Europe, a New York City cop and his hairdresser wife scramble to solve a baffling murder aboard a billionaire's yacht.",
+  "poster": "https://image.tmdb.org/t/p/original/bSMSO9xupd4R4vwTPqigHn2quLN.jpg",
+  "fanart": "https://image.tmdb.org/t/p/original/wL8KA3zIJQPbbU5hJlyIdmmLZit.jpg",
+  "source_site": "site5",
+  "source_url": "https://gdflix.dev/file/6KuzMioByDSog0M",
+  "collection": {
+    "collection_id": 929336,
+    "slug": "murder-mystery-collection",
+    "name": "Murder Mystery Collection",
+    "poster": "https://image.tmdb.org/t/p/original/tXvqgUtguLjVVYqyAOy0eYtm5lH.jpg",
+    "fanart": "https://image.tmdb.org/t/p/original/dsHP6PVJkMuJgftxHMHAhnYNqtG.jpg"
+  },
+  "clearlogo": "https://assets.fanart.tv/fanart/murder-mystery-5d0667b52db13.png",
+  "versions": [
+    {"source": "gdflix","slot": "1080p_1","version": "1080P","resolution": "1080P","codec": "H264","size": "2.66 GB","file_id": "KhU5DCW2S6GIz62","display_name": "Murder Mystery (2019) [1080P] [H264] [2.66 GB].mkv","available_languages": ["Tamil","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "1080p"},
+    {"source": "gdflix","slot": "1080p_2","version": "1080P","resolution": "1080P","codec": "H264","size": "4.62 GB","file_id": "6KuzMioByDSog0M","display_name": "Murder Mystery (2019) [1080P] [H264] [4.62 GB].mkv","available_languages": ["Tamil","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "1080p"}
+  ]
+},
+{
   "id": "m-10212",
   "tmdb_id": 373571,
   "imdb_id": "tt3741700",
@@ -609,12 +668,14 @@
   "qualities": [
     "1080p",
     "720p",
-    "BluRay"
+    "BluRay",
+    "4K"
   ],
   "audio_tags": [
     "AAC",
     "5.1",
-    "E-AC-3"
+    "E-AC-3",
+    "Atmos"
   ],
   "available_languages": [
     "Tamil",
@@ -644,7 +705,24 @@
   "versions": [
     {"source": "gdflix","slot": "variant_1080p_1","version": "1080p","resolution": "1080p","codec": "AVC","size": "500 MB","file_id": "0Nn3oglOex","display_name": "Godzilla: King of the Monsters (2019) [1080p] [AVC] [500 MB].mkv","available_languages": ["Tamil","Hindi","Telugu"],"audio": [{"codec": "AAC"}]},
     {"source": "gdflix","slot": "variant_720p_2","version": "720p","resolution": "720p","codec": "AVC","size": "1.8 GB","file_id": "DrXMutgkSX","display_name": "Godzilla: King of the Monsters (2019) [720p] [AVC] [1.8 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}]},
-    {"source": "gdflix","slot": "variant_1080p_3","version": "1080p","resolution": "1080p","codec": "AVC","size": "3.9 GB","file_id": "badsB9vcuc","display_name": "Godzilla: King of the Monsters (2019) [1080p] [AVC] [3.9 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]}
+    {"source": "gdflix","slot": "variant_1080p_3","version": "1080p","resolution": "1080p","codec": "AVC","size": "3.9 GB","file_id": "badsB9vcuc","display_name": "Godzilla: King of the Monsters (2019) [1080p] [AVC] [3.9 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
+    {"source": "gdflix","slot": "1080p_1","version": "1080P","resolution": "1080P","codec": "H265","size": "3.97 GB","file_id": "EyOPrvDqkNh0DNN","display_name": "Godzilla: King of the Monsters (2019) [1080P] [H265] [3.97 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "1080p"},
+    {"source": "gdflix","slot": "1080p_2","version": "1080P","resolution": "1080P","codec": "H264","size": "8.13 GB","file_id": "R4XW2JOpme4NNRK","display_name": "Godzilla: King of the Monsters (2019) [1080P] [H264] [8.13 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "1080p"},
+    {"source": "gdflix","slot": "1080p_3","version": "1080P","resolution": "1080P","codec": "H264","size": "9.07 GB","file_id": "EZa8MlXicdQowhD","display_name": "Godzilla: King of the Monsters (2019) [1080P] [H264] [9.07 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "1080p"},
+    {"source": "gdflix","slot": "4k_1","version": "2160P","resolution": "2160P","codec": "H.265","size": "24.86 GB","file_id": "nNouh6YvbF63uJ1","display_name": "Godzilla: King of the Monsters (2019) [2160P] [H.265] [24.86 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"format": "Atmos"}],"section": "4K"},
+    {"source": "gdflix","slot": "4k_2","version": "2160P","resolution": "2160P","codec": "H.265","size": "25.06 GB","file_id": "A3LY7w0dtEbMoWg","display_name": "Godzilla: King of the Monsters (2019) [2160P] [H.265] [25.06 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"format": "Atmos"}],"section": "4K"},
+    {"source": "gdflix","slot": "4k_3","version": "2160P","resolution": "2160P","codec": "H.265","size": "25.1 GB","file_id": "IaEz33waglxS7QS","display_name": "Godzilla: King of the Monsters (2019) [2160P] [H.265] [25.1 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"format": "Atmos"}],"section": "4K"},
+    {"source": "gdflix","slot": "4k_4","version": "2160P","resolution": "2160P","codec": "H.265","size": "27.73 GB","file_id": "4GE9cgMCMi8CjSg","display_name": "Godzilla: King of the Monsters (2019) [2160P] [H.265] [27.73 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 640}],"section": "4K"},
+    {"source": "gdflix","slot": "4k_5","version": "2160P","resolution": "2160P","codec": "H.265","size": "27.82 GB","file_id": "hhZJQnbV9KjnTkP","display_name": "Godzilla: King of the Monsters (2019) [2160P] [H.265] [27.82 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 640}],"section": "4K"},
+    {"source": "gdflix","slot": "bluray_1","version": "720P","resolution": "720P","codec": "HEVC","size": "1.68 GB","file_id": "EbiVoOmFUKA6Pjf","display_name": "Godzilla: King of the Monsters (2019) [720P] [HEVC] [1.68 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"bitrate_kbps": 192}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_2","version": "1080P","resolution": "1080P","codec": "HEVC","size": "3.64GB","file_id": "ip0GKR1VOBnHBdq","display_name": "Godzilla: King of the Monsters (2019) [1080P] [HEVC] [3.64GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"bitrate_kbps": 448}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_3","version": "1080P","resolution": "1080P","codec": "HEVC","size": "3.98GB","file_id": "EfEZBXoJee8PIP3","display_name": "Godzilla: King of the Monsters (2019) [1080P] [HEVC] [3.98GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"bitrate_kbps": 448}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_4","version": "1080P","resolution": "1080P","codec": "AVC","size": "4.52GB","file_id": "pXljRh0Xzqkuf49","display_name": "Godzilla: King of the Monsters (2019) [1080P] [AVC] [4.52GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"bitrate_kbps": 448}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_5","version": "1080P","resolution": "1080P","codec": "HEVC","size": "5.69GB","file_id": "TThaYSIcEQhcqc7","display_name": "Godzilla: King of the Monsters (2019) [1080P] [HEVC] [5.69GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"bitrate_kbps": 448}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_6","version": "4K","resolution": "4K","codec": "HEVC","size": "8.04GB","file_id": "W6b2oxB9hC42L42","display_name": "Godzilla: King of the Monsters (2019) [4K] [HEVC] [8.04GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"bitrate_kbps": 448}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_7","version": "1080P","resolution": "1080P","codec": "AVC","size": "12.96GB","file_id": "YniiqkXKZ1yHqGn","display_name": "Godzilla: King of the Monsters (2019) [1080P] [AVC] [12.96GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"bitrate_kbps": 448}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_8","version": "1080P","resolution": "1080P","codec": "AVC","size": "22.79GB","file_id": "Rm61dlLoRtJwkwI","display_name": "Godzilla: King of the Monsters (2019) [1080P] [AVC] [22.79GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"bitrate_kbps": 448}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_9","version": "4K","resolution": "4K","codec": "HEVC","size": "59.14GB","file_id": "KCdSi06jcMiQOek","display_name": "Godzilla: King of the Monsters (2019) [4K] [HEVC] [59.14GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"bitrate_kbps": 448}],"section": "BluRay"}
   ]
 },
 {
@@ -700,7 +778,62 @@
     {"source": "gdflix","slot": "variant_1080p_3","version": "1080p","resolution": "1080p","codec": "HEVC","size": "3.56 GB","file_id": "XOAOcUGFoONbWbw","display_name": "Dark Phoenix (2019) [1080p] [HEVC] [3.56 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "AC-3","channels": "5.1","bitrate_kbps": 448}]},
     {"source": "gdflix","slot": "variant_1080p_4","version": "1080p","resolution": "1080p","codec": "AVC","size": "4.83 GB","file_id": "Q1gp8n5dKCkZdko","display_name": "Dark Phoenix (2019) [1080p] [AVC] [4.83 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_1080p_5","version": "1080p","resolution": "1080p","codec": "AVC","size": "11.68 GB","file_id": "3yUqXPckfMh0Lw4","display_name": "Dark Phoenix (2019) [1080p] [AVC] [11.68 GB].mkv","available_languages": []},
-    {"source": "gdflix","slot": "variant_4k_6","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "15.86 GB","file_id": "LjPtPjIWz9FH36i","display_name": "Dark Phoenix (2019) [2160p] [HEVC] [15.86 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1"}]}
+    {"source": "gdflix","slot": "1080p_1","version": "1080P","resolution": "1080P","codec": "HEVC","size": "6.25 GB","file_id": "wx4m5FXxXCeNDNc","display_name": "Dark Phoenix (2019) [1080P] [HEVC] [6.25 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "5.1","bitrate_kbps": 640}],"section": "1080p"},
+    {"source": "gdflix","slot": "bluray_1","version": "1080P","resolution": "1080P","codec": "H.264","size": "11.68 GB","file_id": "WScrMGgo8NWpQa1","display_name": "Dark Phoenix (2019) [1080P] [H.264] [11.68 GB].mkv","available_languages": ["Tamil","Telugu","English"],"section": "BluRay"},
+    {"source": "gdflix","slot": "1080p_1","version": "1080P","resolution": "1080P","codec": "X264","size": "4.08 GB","file_id": "MkAVL2bbxeE26aT","display_name": "Dark Phoenix (2019) [1080P] [X264] [4.08 GB].mkv","available_languages": ["Tamil","English"],"audio": [{"channels": "5.1"}],"section": "1080p"}
+  ]
+},
+{
+  "id": "m-12143",
+  "tmdb_id": 479455,
+  "imdb_id": "tt2283336",
+  "ott_tag": "",
+  "media_type": "movie",
+  "clean_name": "Men in Black: International",
+  "release_name": "Men.in.Black.International.2019.1080p.AMZN.WEB-DL.DDP5.1.English-Hindi-Tamil-Telugu.H.265-MSD4K.mkv [4.37 GB]",
+  "year": 2019,
+  "release_date": "2019-06-12",
+  "orig_lang": "en",
+  "genres": [
+    "Comedy",
+    "Science Fiction",
+    "Action",
+    "Adventure"
+  ],
+  "qualities": [
+    "4K",
+    "BluRay"
+  ],
+  "audio_tags": [
+    "5.1",
+    "E-AC-3",
+    "Atmos"
+  ],
+  "available_languages": [
+    "Tamil",
+    "Hindi",
+    "Telugu",
+    "English"
+  ],
+  "kodi_title": "Men.in.Black.International.2019.1080p.AMZN.WEB-DL.DDP5.1.English-Hindi-Tamil-Telugu.H.265-MSD4K.mkv [4.37 GB] • 4K · BluRay • 5.1 · E-AC-3 · Atmos • Tamil + Hindi + Telugu + English • 2019-06-12",
+  "plot": "The Men in Black have always protected the Earth from the scum of the universe. In this new adventure, they tackle their biggest, most global threat to date: a mole in the Men in Black organization.",
+  "poster": "https://image.tmdb.org/t/p/original/dPrUPFcgLfNbmDL8V69vcrTyEfb.jpg",
+  "fanart": "https://image.tmdb.org/t/p/original/2FYzxgLNuNVwncilzUeCGbOQzP7.jpg",
+  "source_site": "site5",
+  "source_url": "https://gdflix.dev/file/LmJsLkaIkSWjJwi",
+  "clearlogo": "https://assets.fanart.tv/fanart/men-in-black-4-5c1bd86400586.png",
+  "versions": [
+    {"source": "gdflix","slot": "4k_1","version": "720P","resolution": "720P","codec": "H.265","size": "2.79 GB","file_id": "6EY3vm3V3RDGNyY","display_name": "Men in Black: International (2019) [720P] [H.265] [2.79 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"section": "4K"},
+    {"source": "gdflix","slot": "4k_2","version": "1080P","resolution": "1080P","codec": "H.265","size": "4.37 GB","file_id": "LmJsLkaIkSWjJwi","display_name": "Men in Black: International (2019) [1080P] [H.265] [4.37 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"section": "4K"},
+    {"source": "gdflix","slot": "4k_3","version": "720P","resolution": "720P","codec": "H.264","size": "4.72 GB","file_id": "WY0tWr9uwwioNgN","display_name": "Men in Black: International (2019) [720P] [H.264] [4.72 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"section": "4K"},
+    {"source": "gdflix","slot": "4k_4","version": "1080P","resolution": "1080P","codec": "H.264","size": "8.39 GB","file_id": "aP4QBnZT43q96Pi","display_name": "Men in Black: International (2019) [1080P] [H.264] [8.39 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"section": "4K"},
+    {"source": "gdflix","slot": "bluray_1","version": "1080P","resolution": "1080P","codec": "X264","size": "3.34 GB","file_id": "0rO5szwWX7seWik","display_name": "Men in Black: International (2019) [1080P] [X264] [3.34 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_2","version": "1080P","resolution": "1080P","codec": "HEVC","size": "12.63 GB","file_id": "lt6s7GM35qiHIfV","display_name": "Men in Black: International (2019) [1080P] [HEVC] [12.63 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 640}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_3","version": "1080P","resolution": "1080P","codec": "H.264","size": "14.24 GB","file_id": "pym5Dtga1Uy2gBQ","display_name": "Men in Black: International (2019) [1080P] [H.264] [14.24 GB].mkv","available_languages": ["Tamil","Telugu","English"],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_4","version": "2160P","resolution": "2160P","codec": "HEVC","size": "16.4 GB","file_id": "mPlKPjZpX4dect7","display_name": "Men in Black: International (2019) [2160P] [HEVC] [16.4 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 640}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_5","version": "1080P","resolution": "1080P","codec": "AVC","size": "25.35 GB","file_id": "NHas4eFHOEcZa7O","display_name": "Men in Black: International (2019) [1080P] [AVC] [25.35 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 640}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_6","version": "1080P","resolution": "1080P","codec": "AVC","size": "28.39 GB","file_id": "bhO7OAmPNHPOdbH","display_name": "Men in Black: International (2019) [1080P] [AVC] [28.39 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 640}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_7","version": "2160P","resolution": "2160P","codec": "HEVC","size": "41.8 GB","file_id": "onAX3HxvBLRNRsv","display_name": "Men in Black: International (2019) [2160P] [HEVC] [41.8 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 640}],"section": "BluRay"}
   ]
 },
 {
@@ -775,13 +908,55 @@
   "source_url": "https://v1.tamiltvtoons.sbs/movie/whistle-2019-in-telugu/",
   "release_date": "2019-06-21",
   "versions": [
-    {"source": "gdflix","slot": "variant_1","version": "480p","resolution": "480p","codec": "AVC","size": "400 MB","file_id": "2aCCQqE7ly","display_name": "The Whistle (2019) [480p] [AVC] [400 MB].mkv","available_languages": ["Telugu"]},
-    {"source": "gdflix","slot": "variant_720p_2","version": "720p","resolution": "720p","codec": "AVC","size": "700 MB","file_id": "rtxwTrg1TA","display_name": "The Whistle (2019) [720p] [AVC] [700 MB].mkv","available_languages": ["Telugu"]},
-    {"source": "gdflix","slot": "variant_720p_3","version": "720p","resolution": "720p","codec": "AVC","size": "1.4 GB","file_id": "lEpFfEptLJ","display_name": "The Whistle (2019) [720p] [AVC] [1.4 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 224}]},
-    {"source": "gdflix","slot": "variant_1080p_4","version": "1080p","resolution": "1080p","codec": "HEVC","size": "2.9 GB","file_id": "muSDdwi762","display_name": "The Whistle (2019) [1080p] [HEVC] [2.9 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
-    {"source": "gdflix","slot": "variant_1080p_5","version": "1080p","resolution": "1080p","codec": "AVC","size": "3.3 GB","file_id": "cOViRg3Jxq","display_name": "The Whistle (2019) [1080p] [AVC] [3.3 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_1080p_6","version": "1080p","resolution": "1080p","codec": "AVC","size": "5.1 GB","file_id": "25eJ8hat0P","display_name": "The Whistle (2019) [1080p] [AVC] [5.1 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_1080p_7","version": "1080p","resolution": "1080p","codec": "AVC","size": "7.4 GB","file_id": "hOQFvfFIba","display_name": "The Whistle (2019) [1080p] [AVC] [7.4 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]}
+  ]
+},
+{
+  "id": "m-14918",
+  "tmdb_id": 521029,
+  "imdb_id": "tt8350360",
+  "ott_tag": "",
+  "media_type": "movie",
+  "clean_name": "Annabelle Comes Home",
+  "release_name": "Annabelle Comes Home (2019) Blu-Ray - 1080p - x264 - Original Audios (DD+5.1 - 640kbps) [Tamil + Telugu + Hindi + Eng] - 3GB - ESub.mkv [3.08 GB ]",
+  "year": 2019,
+  "release_date": "2019-06-26",
+  "orig_lang": "en",
+  "genres": [
+    "Horror",
+    "Fantasy"
+  ],
+  "qualities": [
+    "BluRay"
+  ],
+  "audio_tags": [
+    "5.1",
+    "E-AC-3"
+  ],
+  "available_languages": [
+    "Tamil",
+    "Hindi",
+    "Telugu",
+    "English"
+  ],
+  "kodi_title": "Annabelle Comes Home (2019) Blu-Ray - 1080p - x264 - Original Audios (DD+5.1 - 640kbps) [Tamil + Telugu + Hindi + Eng] - 3GB - ESub.mkv [3.08 GB ] • BluRay • 5.1 · E-AC-3 • Tamil + Hindi + Telugu + English • 2019-06-26",
+  "plot": "Determined to keep Annabelle from wreaking more havoc, demonologists Ed and Lorraine Warren bring the possessed doll to the locked artifacts room in their home, placing her “safely” behind sacred glass and enlisting a priest’s holy blessing. But an unholy night of horror awaits as Annabelle awakens the evil spirits in the room, who all set their sights on a new target—the Warrens' ten-year-old daughter, Judy, and her friends.",
+  "poster": "https://image.tmdb.org/t/p/original/qFjtLOeVl4jpzPUhp4cl4ieANHY.jpg",
+  "fanart": "https://image.tmdb.org/t/p/original/tKgOSGe3f8qG5EqG0I82NHJmCRS.jpg",
+  "source_site": "site5",
+  "source_url": "https://gdflix.dev/file/aHJjnc4Vxi39Fxt",
+  "collection": {
+    "collection_id": 402074,
+    "slug": "annabelle-collection",
+    "name": "Annabelle Collection",
+    "poster": "https://image.tmdb.org/t/p/original/8ouiyGYcv3E1JPrPrC7pLjxlDhC.jpg",
+    "fanart": "https://image.tmdb.org/t/p/original/9e4RfbKBCrQIPKL8Ix8OgibxwJa.jpg"
+  },
+  "clearlogo": "https://assets.fanart.tv/fanart/annabelle-comes-home-5cf1bde00b5ea.png",
+  "versions": [
+    {"source": "gdflix","slot": "bluray_1","version": "720P","resolution": "720P","codec": "X264","size": "1.3GB","file_id": "9ia6zdOZOhDRmM0aFmUc","display_name": "Annabelle Comes Home (2019) [720P] [X264] [1.3GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"bitrate_kbps": 192}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_2","version": "1080P","resolution": "1080P","codec": "X264","size": "3GB","file_id": "aHJjnc4Vxi39Fxt","display_name": "Annabelle Comes Home (2019) [1080P] [X264] [3GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}],"section": "BluRay"}
   ]
 },
 {
@@ -847,7 +1022,14 @@
     {"source": "gdflix","slot": "variant_1080p_7","version": "1080p","resolution": "1080p","codec": "HEVC","size": "6.0 GB","file_id": "33pEBDc4wNqPETT","display_name": "Spider-Man: Far From Home (2019) [1080p] [HEVC] [6.0 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Malayalam","Kannada","English"],"audio": [{"bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_1080p_8","version": "1080p","resolution": "1080p","codec": "AVC","size": "6.9 GB","file_id": "8QDACohbZTzzrJc","display_name": "Spider-Man: Far From Home (2019) [1080p] [AVC] [6.9 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_4k_9","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "8.2 GB","file_id": "9vgFpPEvN24YZLU","display_name": "Spider-Man: Far From Home (2019) [2160p] [HEVC] [8.2 GB].mkv","available_languages": [],"audio": [{"codec": "AC-3","channels": "5.1","bitrate_kbps": 640}]},
-    {"source": "gdflix","slot": "variant_4k_10","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "25.66 GB","file_id": "OwXENw86IHpgyen","display_name": "Spider-Man: Far From Home (2019) [2160p] [HEVC] [25.66 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "E-AC-3","channels": "7.1","format": "Atmos"}]}
+    {"source": "gdflix","slot": "variant_4k_10","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "25.66 GB","file_id": "OwXENw86IHpgyen","display_name": "Spider-Man: Far From Home (2019) [2160p] [HEVC] [25.66 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "E-AC-3","channels": "7.1","format": "Atmos"}]},
+    {"source": "gdflix","slot": "4k_1","version": "720P","resolution": "720P","codec": "H.265","size": "1.41 GB","file_id": "jSx755Fcp2MTEHy","display_name": "Spider-Man: Far From Home (2019) [720P] [H.265] [1.41 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Malayalam","English"],"section": "4K"},
+    {"source": "gdflix","slot": "4k_2","version": "1080P","resolution": "1080P","codec": "H.265","size": "5.4 GB","file_id": "KpaowdIyFcaiDWX","display_name": "Spider-Man: Far From Home (2019) [1080P] [H.265] [5.4 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Malayalam","English"],"section": "4K"},
+    {"source": "gdflix","slot": "4k_3","version": "1080P","resolution": "1080P","codec": "H.264","size": "9.27 GB","file_id": "NTox0QcStSgbWiH","display_name": "Spider-Man: Far From Home (2019) [1080P] [H.264] [9.27 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Malayalam","English"],"section": "4K"},
+    {"source": "gdflix","slot": "bluray_1","version": "1080P","resolution": "1080P","codec": "X264","size": "3.76 GB","file_id": "jsPKEnPnaKAxIzV","display_name": "Spider-Man: Far From Home (2019) [1080P] [X264] [3.76 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "5.1","bitrate_kbps": 640}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_2","version": "1080P","resolution": "1080P","codec": "X264","size": "4.56 GB","file_id": "T17i7QYciy5HmgT","display_name": "Spider-Man: Far From Home (2019) [1080P] [X264] [4.56 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "5.1","bitrate_kbps": 640}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_3","version": "1080P","resolution": "1080P","codec": "X264","size": "5.54 GB","file_id": "G6lHcZvu5ZSc4bv","display_name": "Spider-Man: Far From Home (2019) [1080P] [X264] [5.54 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "5.1","bitrate_kbps": 640}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_4","version": "1080P","resolution": "1080P","codec": "X264","size": "9.88 GB","file_id": "Y0xHVHPJK4Drl3s","display_name": "Spider-Man: Far From Home (2019) [1080P] [X264] [9.88 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "5.1","bitrate_kbps": 640}],"section": "BluRay"}
   ]
 },
 {
@@ -942,7 +1124,11 @@
   "versions": [
     {"source": "gdflix","slot": "variant_720p_1","version": "720p","resolution": "720p","codec": "AVC","size": "1.64 GB","file_id": "JR2COqXGpsKqnSG","display_name": "Once Upon a Time in... Hollywood (2019) [720p] [AVC] [1.64 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "5.1","bitrate_kbps": 225}]},
     {"source": "gdflix","slot": "variant_1080p_2","version": "1080p","resolution": "1080p","codec": "AVC","size": "4.69 GB","file_id": "EGZiV72RwrxUGdM","display_name": "Once Upon a Time in... Hollywood (2019) [1080p] [AVC] [4.69 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "5.1","bitrate_kbps": 640}]},
-    {"source": "gdflix","slot": "variant_4k_3","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "5.05 GB","file_id": "HVOTzfuTXQDHotE","display_name": "Once Upon a Time in... Hollywood (2019) [2160p] [HEVC] [5.05 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]}
+    {"source": "gdflix","slot": "variant_4k_3","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "5.05 GB","file_id": "HVOTzfuTXQDHotE","display_name": "Once Upon a Time in... Hollywood (2019) [2160p] [HEVC] [5.05 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
+    {"source": "gdflix","slot": "4k_1","version": "720P","resolution": "720P","codec": "H.265","size": "3.65 GB","file_id": "R7zNFN6NOCYsK61","display_name": "Once Upon a Time in... Hollywood (2019) [720P] [H.265] [3.65 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"section": "4K"},
+    {"source": "gdflix","slot": "4k_2","version": "1080P","resolution": "1080P","codec": "H.265","size": "5.79 GB","file_id": "IETF2TShaiwBYTt","display_name": "Once Upon a Time in... Hollywood (2019) [1080P] [H.265] [5.79 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"section": "4K"},
+    {"source": "gdflix","slot": "4k_3","version": "720P","resolution": "720P","codec": "H.264","size": "6.73 GB","file_id": "t3uMzuCPXbdFYqz","display_name": "Once Upon a Time in... Hollywood (2019) [720P] [H.264] [6.73 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"section": "4K"},
+    {"source": "gdflix","slot": "4k_4","version": "1080P","resolution": "1080P","codec": "H.264","size": "13.24 GB","file_id": "2kZmcXqsi9pGpXa","display_name": "Once Upon a Time in... Hollywood (2019) [1080P] [H.264] [13.24 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"section": "4K"}
   ]
 },
 {
@@ -958,13 +1144,17 @@
   "qualities": [
     "720p",
     "1080p",
-    "4K"
+    "4K",
+    "BluRay"
   ],
   "audio_tags": [
     "2.0",
     "AAC",
     "E-AC-3",
-    "5.1"
+    "5.1",
+    "7.1",
+    "TrueHD",
+    "Atmos"
   ],
   "available_languages": [
     "Tamil",
@@ -996,14 +1186,17 @@
     {"source": "gdflix","slot": "variant_720p_1","version": "720p","resolution": "720p","codec": "AVC","size": "800 MB","file_id": "JpaJN1YbOK","display_name": "Fast & Furious Presents: Hobbs & Shaw (2019) [720p] [AVC] [800 MB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AAC","channels": "2.0"}]},
     {"source": "gdflix","slot": "variant_720p_2","version": "720p","resolution": "720p","codec": "AVC","size": "1.8 GB","file_id": "QSUCM0DQSZ","display_name": "Fast & Furious Presents: Hobbs & Shaw (2019) [720p] [AVC] [1.8 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "2.0","bitrate_kbps": 224}]},
     {"source": "gdflix","slot": "variant_1080p_3","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.3 GB","file_id": "fuwWnUdbtL","display_name": "Fast & Furious Presents: Hobbs & Shaw (2019) [1080p] [AVC] [2.3 GB].mkv","available_languages": ["Hindi"],"audio": [{"codec": "E-AC-3","channels": "2.0","bitrate_kbps": 224}]},
-    {"source": "gdflix","slot": "variant_1080p_4","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.7 GB","file_id": "z8BtuYscsL","display_name": "Fast & Furious Presents: Hobbs & Shaw (2019) [1080p] [AVC] [2.7 GB].mkv","available_languages": ["English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_1080p_5","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.7 GB","file_id": "rPwM1N9ogx","display_name": "Fast & Furious Presents: Hobbs & Shaw (2019) [1080p] [AVC] [2.7 GB].mkv","available_languages": ["Tamil"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
-    {"source": "gdflix","slot": "variant_1080p_6","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.7 GB","file_id": "0D3emZKgFA","display_name": "Fast & Furious Presents: Hobbs & Shaw (2019) [1080p] [AVC] [2.7 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_1080p_7","version": "1080p","resolution": "1080p","codec": "AVC","size": "3.2 GB","file_id": "VLEDTf6UAA","display_name": "Fast & Furious Presents: Hobbs & Shaw (2019) [1080p] [AVC] [3.2 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_1080p_8","version": "1080p","resolution": "1080p","codec": "AVC","size": "4.1 GB","file_id": "rbN9Sc6rT0","display_name": "Fast & Furious Presents: Hobbs & Shaw (2019) [1080p] [AVC] [4.1 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_1080p_9","version": "1080p","resolution": "1080p","codec": "AVC","size": "4.6 GB","file_id": "MVMpHTLFUM","display_name": "Fast & Furious Presents: Hobbs & Shaw (2019) [1080p] [AVC] [4.6 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
     {"source": "gdflix","slot": "variant_1080p_10","version": "1080p","resolution": "1080p","codec": "AVC","size": "6.7 GB","file_id": "LRY9Hs8rtf","display_name": "Fast & Furious Presents: Hobbs & Shaw (2019) [1080p] [AVC] [6.7 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
-    {"source": "gdflix","slot": "variant_1080p_11","version": "1080p","resolution": "1080p","codec": "AVC","size": "10 GB","file_id": "TRClC90pEO","display_name": "Fast & Furious Presents: Hobbs & Shaw (2019) [1080p] [AVC] [10 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]}
+    {"source": "gdflix","slot": "variant_1080p_11","version": "1080p","resolution": "1080p","codec": "AVC","size": "10 GB","file_id": "TRClC90pEO","display_name": "Fast & Furious Presents: Hobbs & Shaw (2019) [1080p] [AVC] [10 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}]},
+    {"source": "gdflix","slot": "bluray_1","version": "1080P","resolution": "1080P","codec": "X264","size": "16.3 GB","file_id": "MiyIH7NdMeN9T9S","display_name": "Fast & Furious Presents: Hobbs & Shaw (2019) [1080P] [X264] [16.3 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "E-AC-3","channels": "7.1"}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_2","version": "1080P","resolution": "1080P","codec": "X265","size": "17.63 GB","file_id": "OcycaUk4j99TYkS","display_name": "Fast & Furious Presents: Hobbs & Shaw (2019) [1080P] [X265] [17.63 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "E-AC-3","channels": "7.1"}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_3","version": "2160P","resolution": "2160P","codec": "HEVC","size": "23.35 GB","file_id": "SROQ07LAodL0Ofr","display_name": "Fast & Furious Presents: Hobbs & Shaw (2019) [2160P] [HEVC] [23.35 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "TrueHD","channels": "7.1","format": "Atmos"}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_4","version": "1080P","resolution": "1080P","codec": "AVC","size": "31.19 GB","file_id": "0nf4UKtCZVz1TBp","display_name": "Fast & Furious Presents: Hobbs & Shaw (2019) [1080P] [AVC] [31.19 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "TrueHD","channels": "7.1","format": "Atmos"}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_5","version": "2160P","resolution": "2160P","codec": "HEVC","size": "65.1 GB","file_id": "IZQdroK7uwbiSdR","display_name": "Fast & Furious Presents: Hobbs & Shaw (2019) [2160P] [HEVC] [65.1 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "TrueHD","channels": "7.1","format": "Atmos"}],"section": "BluRay"}
   ]
 },
 {
@@ -1096,6 +1289,106 @@
   ]
 },
 {
+  "id": "m-14922",
+  "tmdb_id": 423204,
+  "imdb_id": "tt6189022",
+  "ott_tag": "",
+  "media_type": "movie",
+  "clean_name": "Angel Has Fallen",
+  "release_name": "Angel Has Fallen (2019) BluRay - 1080p - x264 Multi Original Audios [Tamil + Telugu + Hindi (DD+ 2.0 - 224Kbps) + ESub.mkv - [9.17 GB]",
+  "year": 2019,
+  "release_date": "2019-08-21",
+  "orig_lang": "en",
+  "genres": [
+    "Action",
+    "Thriller"
+  ],
+  "qualities": [
+    "BluRay"
+  ],
+  "audio_tags": [
+    "2.0",
+    "AC-3"
+  ],
+  "available_languages": [
+    "Tamil",
+    "Hindi",
+    "Telugu"
+  ],
+  "kodi_title": "Angel Has Fallen (2019) BluRay - 1080p - x264 Multi Original Audios [Tamil + Telugu + Hindi (DD+ 2.0 - 224Kbps) + ESub.mkv - [9.17 GB] • BluRay • 2.0 · AC-3 • Tamil + Hindi + Telugu • 2019-08-21",
+  "plot": "After a treacherous attack, Secret Service agent Mike Banning is charged with attempting to assassinate President Trumbull. Chased by his own colleagues and the FBI, Banning begins a race against the clock to clear his name.",
+  "poster": "https://image.tmdb.org/t/p/original/fapXd3v9qTcNBTm39ZC4KUVQDNf.jpg",
+  "fanart": "https://image.tmdb.org/t/p/original/sGqqnvOqJg2HDHrjtCPIlCwF4Mu.jpg",
+  "source_site": "site5",
+  "source_url": "https://gdflix.dev/file/cutv16BBNsceYUo",
+  "collection": {
+    "collection_id": 386534,
+    "slug": "has-fallen-collection",
+    "name": "Has Fallen Collection",
+    "poster": "https://image.tmdb.org/t/p/original/kSHvhQ6RpmNgEfYEUqmPHEZbwxz.jpg",
+    "fanart": "https://image.tmdb.org/t/p/original/kLGF2qFYVuETxMtHZJgaSGmXK1c.jpg"
+  },
+  "clearlogo": "https://assets.fanart.tv/fanart/angel-has-fallen-5cf2f9d8d7d80.png",
+  "versions": [
+    {"source": "gdflix","slot": "bluray_1","version": "1080P","resolution": "1080P","codec": "X265","size": "3.18 GB","file_id": "7Zf7XJqujRE0lL3","display_name": "Angel Has Fallen (2019) [1080P] [X265] [3.18 GB].mkv","available_languages": ["Tamil","Hindi","Telugu"],"audio": [{"codec": "AC-3","channels": "2.0","bitrate_kbps": 224}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_2","version": "1080P","resolution": "1080P","codec": "X264","size": "9.17 GB","file_id": "cutv16BBNsceYUo","display_name": "Angel Has Fallen (2019) [1080P] [X264] [9.17 GB].mkv","available_languages": ["Tamil","Hindi","Telugu"],"audio": [{"codec": "AC-3","channels": "2.0","bitrate_kbps": 224}],"section": "BluRay"}
+  ]
+},
+{
+  "id": "m-14060",
+  "tmdb_id": 474350,
+  "imdb_id": "tt7349950",
+  "ott_tag": "",
+  "media_type": "movie",
+  "clean_name": "IT Chapter Two",
+  "release_name": "It - Chapter Two (2019) 2160p 4K UHD SDR BluRay 10bit HEVC [Org AMZN (Tamil + Telugu + Hindi) - DDP 5.1 ~ 640kbps + English DTS-HDMA TrueHD Atmos 7.1] ×265 - SWTYBLZ ~ FLASH.mkv [5",
+  "year": 2019,
+  "release_date": "2019-09-04",
+  "orig_lang": "en",
+  "genres": [
+    "Horror",
+    "Thriller",
+    "Drama"
+  ],
+  "qualities": [
+    "BluRay"
+  ],
+  "audio_tags": [
+    "5.1",
+    "E-AC-3",
+    "Atmos"
+  ],
+  "available_languages": [
+    "Tamil",
+    "Hindi",
+    "Telugu",
+    "English"
+  ],
+  "kodi_title": "It - Chapter Two (2019) 2160p 4K UHD SDR BluRay 10bit HEVC [Org AMZN (Tamil + Telugu + Hindi) - DDP 5.1 ~ 640kbps + English DTS-HDMA TrueHD Atmos 7.1] ×265 - SWTYBLZ ~ FLASH.mkv [5 • BluRay • 5.1 · E-AC-3 · Atmos • Tamil + Hindi + Telugu + English • 2019-09-04",
+  "plot": "27 years after overcoming the malevolent supernatural entity Pennywise, the former members of the Losers' Club, who have grown up and moved away from Derry, are brought back together by a devastating phone call.",
+  "poster": "https://image.tmdb.org/t/p/original/zfE0R94v1E8cuKAerbskfD3VfUt.jpg",
+  "fanart": "https://image.tmdb.org/t/p/original/8moTOzunF7p40oR5XhlDvJckOSW.jpg",
+  "source_site": "site5",
+  "source_url": "https://gdflix.dev/file/1Enzr1AGrZGZBFZ",
+  "collection": {
+    "collection_id": 477962,
+    "slug": "it-collection",
+    "name": "IT Collection",
+    "poster": "https://image.tmdb.org/t/p/original/tZ55C7gPExwzvBLCsZMqFZMbB2I.jpg",
+    "fanart": "https://image.tmdb.org/t/p/original/zTlvziOLzdUqUqQ3KZ4W9ex4sBD.jpg"
+  },
+  "clearlogo": "https://assets.fanart.tv/fanart/it-chapter-2-5bdb35cef259b.png",
+  "versions": [
+    {"source": "gdflix","slot": "bluray_1","version": "1080P","resolution": "1080P","codec": "HEVC","size": "4.72 GB","file_id": "LZMgXEfP61FOP8T","display_name": "IT Chapter Two (2019) [1080P] [HEVC] [4.72 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_2","version": "2160P","resolution": "2160P","codec": "HEVC","size": "10.11 GB","file_id": "CEnLOy10JDEyJfM","display_name": "IT Chapter Two (2019) [2160P] [HEVC] [10.11 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_3","version": "1080P","resolution": "1080P","codec": "HEVC","size": "22.92 GB","file_id": "5RpBAfy30oWiNCd","display_name": "IT Chapter Two (2019) [1080P] [HEVC] [22.92 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_4","version": "1080P","resolution": "1080P","codec": "AVC","size": "30.68 GB","file_id": "ZyBZ5n0YAJOshon","display_name": "IT Chapter Two (2019) [1080P] [AVC] [30.68 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 640}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_5","version": "2160P","resolution": "2160P","codec": "HEVC","size": "57.96 GB","file_id": "1Enzr1AGrZGZBFZ","display_name": "IT Chapter Two (2019) [2160P] [HEVC] [57.96 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 640}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_1","version": "2160P","resolution": "2160P","codec": "HEVC","size": "29.45 GB","file_id": "i8oJGrp0Zu5udfX","display_name": "IT Chapter Two (2019) [2160P] [HEVC] [29.45 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 640}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_1","version": "1080P","resolution": "1080P","codec": "HEVC","size": "8.36 GB","file_id": "rtT1w6lw1xKbCZD","display_name": "IT Chapter Two (2019) [1080P] [HEVC] [8.36 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}],"section": "BluRay"}
+  ]
+},
+{
   "id": "m-4917",
   "tmdb_id": 524251,
   "imdb_id": "tt6079516",
@@ -1141,6 +1434,84 @@
     {"source": "gdflix","slot": "variant_1080p_5","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.0 GB","file_id": "4iOni42wbbGorie","display_name": "I See You (2019) [1080p] [AVC] [2.0 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AAC","channels": "2.0"}]},
     {"source": "gdflix","slot": "variant_1080p_6","version": "1080p","resolution": "1080p","codec": "AVC","size": "3.1 GB","file_id": "oUTZ7S1OPtV2VLA","display_name": "I See You (2019) [1080p] [AVC] [3.1 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AAC","channels": "2.0"}]},
     {"source": "gdflix","slot": "variant_1080p_7","version": "1080p","resolution": "1080p","codec": "AVC","size": "6.3 GB","file_id": "SPiah80gWiZwBSC","display_name": "I See You (2019) [1080p] [AVC] [6.3 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AAC","channels": "2.0"}]}
+  ]
+},
+{
+  "id": "m-15245",
+  "tmdb_id": 625450,
+  "imdb_id": "tt9252508",
+  "ott_tag": "",
+  "media_type": "movie",
+  "clean_name": "Tall Girl",
+  "release_name": "Tall.Girl.2019.2160p.NF.WEB-DL.MULTI.DDP5.1.H.265-LRTX.mkv - 10.37 GB",
+  "year": 2019,
+  "release_date": "2019-09-13",
+  "orig_lang": "en",
+  "genres": [
+    "Comedy",
+    "Drama",
+    "Romance"
+  ],
+  "qualities": [],
+  "audio_tags": [],
+  "available_languages": [],
+  "kodi_title": "Tall.Girl.2019.2160p.NF.WEB-DL.MULTI.DDP5.1.H.265-LRTX.mkv - 10.37 GB • 2019-09-13",
+  "plot": "Jodi, the tallest girl in her high school, has always felt uncomfortable in her own skin. But after years of slouching, being made fun of, and avoiding attention at all costs, Jodi finally decides to find the confidence to stand tall.",
+  "poster": "https://image.tmdb.org/t/p/original/m0clsFEXidLVJ0TueqWOvvImOMh.jpg",
+  "fanart": "https://image.tmdb.org/t/p/original/8wfPjfUgmGpqCIW6gS0pS0pixnA.jpg",
+  "source_site": "site5",
+  "source_url": "https://gdflix.dev/file/qLAAewL9C3Ja05y",
+  "collection": {
+    "collection_id": 928789,
+    "slug": "tall-girl-collection",
+    "name": "Tall Girl Collection",
+    "poster": "https://image.tmdb.org/t/p/original/1d1Q6hrnd1SYCpyWQKxPwwGcU4u.jpg",
+    "fanart": "https://image.tmdb.org/t/p/original/r6IgfhRnF6Yb2dDWfvbdIu2PQ8N.jpg"
+  },
+  "clearlogo": "https://assets.fanart.tv/fanart/tall-girl-5d6ecb9c322a9.png",
+  "versions": [
+
+  ]
+},
+{
+  "id": "m-12395",
+  "tmdb_id": 623384,
+  "imdb_id": "tt11107738",
+  "ott_tag": "",
+  "media_type": "movie",
+  "clean_name": "Untitled",
+  "release_name": "1080p BluRay REMUX [Hindi VCD DD 2.0 + English DTS-HD MA 5.1] AVC (FraMeSToR-ALOK).mkv [24.89 GB]",
+  "year": 2019,
+  "release_date": "2019-09-15",
+  "orig_lang": "en",
+  "genres": [],
+  "qualities": [
+    "1080p",
+    "BluRay"
+  ],
+  "audio_tags": [
+    "5.1",
+    "E-AC-3",
+    "2.0",
+    "DTS-HD MA",
+    "Atmos"
+  ],
+  "available_languages": [
+    "Tamil",
+    "Hindi",
+    "Telugu",
+    "English"
+  ],
+  "kodi_title": "1080p BluRay REMUX [Hindi VCD DD 2.0 + English DTS-HD MA 5.1] AVC (FraMeSToR-ALOK).mkv [24.89 GB] (2019) • 1080p · BluRay • 5.1 · E-AC-3 · 2.0 · DTS-HD MA · Atmos • Tamil + Hindi + Telugu + English • 2019-09-15",
+  "plot": "A performance film consisting of a string of five slow motion portraits of a young woman—recalling the stillness of photographs. Each portrait varies in length and gesture as her myriad expressions invite our gaze. With each action performed in dead silence, stretched to the limits of voyeuristic levels of comfort, the simple act of looking is made fragile. A curious exchange is established between spectator, creator, and subject through a careful appropriation and reframing of social media conventions and advertising iconography transposed into a cinematic space—pointing to a cycle of regressive media consumption. This piece continues a series of cinematic works finding the colonial gaze in both the ethnographic image and forms of dominant media as a means to dismantle hegemonic structures found in the culture of image consumption.",
+  "poster": "https://image.tmdb.org/t/p/original/tvnwApYwr9zWiskbPJck1FpE0D8.jpg",
+  "fanart": "https://image.tmdb.org/t/p/original/zai3EDEy2KyfMB7ckHE5HBB2F0o.jpg",
+  "source_site": "site5",
+  "source_url": "https://gdflix.dev/file/psjhNtU2oSubc1v",
+  "versions": [
+    {"source": "gdflix","slot": "1080p_1","version": "1080p","resolution": "1080p","codec": "H265","size": "11.24 GB","file_id": "AiGtTBnMEmNsdEm","display_name": "Untitled (2019) [1080p] [H265] [11.24 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "1080p"},
+    {"source": "gdflix","slot": "bluray_1","version": "1080P","resolution": "1080P","codec": "AVC","size": "24.89 GB","file_id": "psjhNtU2oSubc1v","display_name": "Untitled (2019) [1080P] [AVC] [24.89 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "DTS-HD MA","channels": "2.0"}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_2","version": "2160P","resolution": "2160P","codec": "HEVC","size": "47.43 GB","file_id": "FuR8Y2P7edMMJdP","display_name": "Untitled (2019) [2160P] [HEVC] [47.43 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos"}],"section": "BluRay"}
   ]
 },
 {
@@ -1215,7 +1586,12 @@
   "audio_tags": [
     "AAC"
   ],
-  "available_languages": [],
+  "available_languages": [
+    "Tamil",
+    "Hindi",
+    "Telugu",
+    "English"
+  ],
   "kodi_title": "Bare Knuckle Brawler (2019) HQ 720p + 1080p HDRip x264 AVC Multi Audio [Hindi + Tamil + Telugu + English] ESub • 1080p · 720p • AAC",
   "plot": "When cop Steve returns home in the midst of his brother Joey's investigation into the murder of two bare knuckle fighters, the case becomes personal when Joey is found brutally murdered. With a sense of justice and revenge Steve knows what he has to do. Enter the underground world of Bare Knuckle Brawling; run by the brutal Mereta Crime family where there is only one rule. There are no rules!",
   "poster": "https://image.tmdb.org/t/p/original/8q3PXF0VgqIBBUaAUmo8kBseY9M.jpg",
@@ -1230,6 +1606,35 @@
     {"source": "gdflix","slot": "variant_1080p_1","version": "1080p","resolution": "1080p","codec": "AVC","size": "400 MB","file_id": "jfHzgmteD7","display_name": "Bare Knuckle Brawler (2019) [1080p] [AVC] [400 MB].mkv","available_languages": [],"audio": [{"codec": "AAC"}]},
     {"source": "gdflix","slot": "variant_720p_2","version": "720p","resolution": "720p","codec": "AVC","size": "1 GB","file_id": "JIOb9mcr4r","display_name": "Bare Knuckle Brawler (2019) [720p] [AVC] [1 GB].mkv","available_languages": [],"audio": [{"codec": "AAC"}]},
     {"source": "gdflix","slot": "variant_1080p_3","version": "1080p","resolution": "1080p","codec": "AVC","size": "1.8 GB","file_id": "XsiNQ0nXkU","display_name": "Bare Knuckle Brawler (2019) [1080p] [AVC] [1.8 GB].mkv","available_languages": [],"audio": [{"codec": "AAC"}]}
+  ]
+},
+{
+  "id": "m-14423",
+  "tmdb_id": 530382,
+  "imdb_id": "tt8110640",
+  "ott_tag": "",
+  "media_type": "movie",
+  "clean_name": "In the Shadow of the Moon",
+  "release_name": "In.the.Shadow.of.the.Moon.2019.2160p.NF.WEB-DL.MULTi.DDP5.1.Atmos.DV.HDR.H.265-[APeX-CloudMovieZ.Sbs].mkv [16.9 GB]",
+  "year": 2019,
+  "release_date": "2019-09-27",
+  "orig_lang": "en",
+  "genres": [
+    "Science Fiction",
+    "Thriller"
+  ],
+  "qualities": [],
+  "audio_tags": [],
+  "available_languages": [],
+  "kodi_title": "In.the.Shadow.of.the.Moon.2019.2160p.NF.WEB-DL.MULTi.DDP5.1.Atmos.DV.HDR.H.265-[APeX-CloudMovieZ.Sbs].mkv [16.9 GB] • 2019-09-27",
+  "plot": "In 1988, Philadelphia police officer Thomas \"Locke\" Lockhart, hungry to become a detective, begins tracking a serial killer whose crimes defy scientific explanation. When the killer mysteriously resurfaces nine years later, Locke's obsession with finding the truth threatens to destroy his career, his family, and possibly his sanity.",
+  "poster": "https://image.tmdb.org/t/p/original/5DSVYlKwEzGBxTkS95L73c3oxLs.jpg",
+  "fanart": "https://image.tmdb.org/t/p/original/eZKJ6Ez3DhVamz1CG1zwUpdwaAS.jpg",
+  "source_site": "site5",
+  "source_url": "https://gdflix.dev/file/H8gobETeqeA0R3t",
+  "clearlogo": "https://assets.fanart.tv/fanart/in-the-shadow-of-the-moon-5d93192a20d6f.png",
+  "versions": [
+
   ]
 },
 {
@@ -1275,10 +1680,7 @@
     "Drama"
   ],
   "versions": [
-    {"source": "gdflix","slot": "variant_1080p_1","version": "1080p","resolution": "1080p","codec": "AVC","size": "400 MB","file_id": "GR26Ns8iCa","display_name": "Joker (2019) [1080p] [AVC] [400 MB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "AAC"}]},
-    {"source": "gdflix","slot": "variant_1080p_2","version": "1080p","resolution": "1080p","codec": "AVC","size": "700 MB","file_id": "Qc5H7sJpS2","display_name": "Joker (2019) [1080p] [AVC] [700 MB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "AAC"}]},
-    {"source": "gdflix","slot": "variant_720p_3","version": "720p","resolution": "720p","codec": "AVC","size": "1.3 GB","file_id": "ERccNTwVgS","display_name": "Joker (2019) [720p] [AVC] [1.3 GB].mkv","available_languages": [],"audio": [{"codec": "AAC","channels": "2.0"}]},
-    {"source": "gdflix","slot": "variant_1080p_4","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.5 GB","file_id": "nRjIKqKUYK","display_name": "Joker (2019) [1080p] [AVC] [2.5 GB].mkv","available_languages": ["Telugu"],"audio": [{"codec": "E-AC-3","channels": "2.0","bitrate_kbps": 224}]}
+    {"source": "gdflix","slot": "variant_720p_3","version": "720p","resolution": "720p","codec": "AVC","size": "1.3 GB","file_id": "ERccNTwVgS","display_name": "Joker (2019) [720p] [AVC] [1.3 GB].mkv","available_languages": [],"audio": [{"codec": "AAC","channels": "2.0"}]}
   ]
 },
 {
@@ -1368,11 +1770,7 @@
     "Thriller"
   ],
   "versions": [
-    {"source": "gdflix","slot": "variant_1080p_1","version": "1080p","resolution": "1080p","codec": "HEVC","size": "1.59 GB","file_id": "DYVEjlfyZ37Hxbl","display_name": "El Camino: A Breaking Bad Movie (2019) [1080p] [HEVC] [1.59 GB].mkv","available_languages": ["English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 768}]},
-    {"source": "gdflix","slot": "variant_1080p_2","version": "1080p","resolution": "1080p","codec": "DV HEVC","size": "2.21 GB","file_id": "VlBXCyeVyKf2RRf","display_name": "El Camino: A Breaking Bad Movie (2019) [1080p] [DV HEVC] [2.21 GB].mkv","available_languages": ["English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 768}]},
-    {"source": "gdflix","slot": "variant_1080p_3","version": "1080p","resolution": "1080p","codec": "AVC","size": "4.88 GB","file_id": "65GEcQgDmfH5ghl","display_name": "El Camino: A Breaking Bad Movie (2019) [1080p] [AVC] [4.88 GB].mkv","available_languages": ["English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 768}]},
-    {"source": "gdflix","slot": "variant_4k_4","version": "4K UHD","resolution": "2160p","codec": "HEVC","size": "14.45 GB","file_id": "P2fPzOfZBApXtmJ","display_name": "El Camino: A Breaking Bad Movie (2019) [2160p] [HEVC] [14.45 GB].mkv","available_languages": ["English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 768}]},
-    {"source": "gdflix","slot": "variant_4k_5","version": "4K UHD","resolution": "2160p","codec": "DV HEVC","size": "16.58 GB","file_id": "cM5PPllxNRx2FAF","display_name": "El Camino: A Breaking Bad Movie (2019) [2160p] [DV HEVC] [16.58 GB].mkv","available_languages": ["English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos","bitrate_kbps": 768}]}
+
   ]
 },
 {
@@ -1411,6 +1809,43 @@
     {"source": "gdflix","slot": "variant_1080p_1","version": "1080p","resolution": "1080p","codec": "AVC","size": "450 MB","file_id": "QSOPIhNgyL","display_name": "Echoes of Fear (2019) [1080p] [AVC] [450 MB].mkv","available_languages": []},
     {"source": "gdflix","slot": "variant_720p_2","version": "720p","resolution": "720p","codec": "AVC","size": "1 GB","file_id": "H0rXCe7gnp","display_name": "Echoes of Fear (2019) [720p] [AVC] [1 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Kannada","English"]},
     {"source": "gdflix","slot": "variant_1080p_3","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.1 GB","file_id": "CDpGgbRHTX","display_name": "Echoes of Fear (2019) [1080p] [AVC] [2.1 GB].mkv","available_languages": []}
+  ]
+},
+{
+  "id": "m-14641",
+  "tmdb_id": 420809,
+  "imdb_id": "tt4777008",
+  "ott_tag": "",
+  "media_type": "movie",
+  "clean_name": "Maleficent: Mistress of Evil",
+  "release_name": "Maleficent - Mistress of Evil (2019) DS4K DUAL (1080p WEB-Rip DDP5.1 10bit HEVC - SP1EG3L).mkv - [3.22 GB]",
+  "year": 2019,
+  "release_date": "2019-10-16",
+  "orig_lang": "en",
+  "genres": [
+    "Family",
+    "Fantasy",
+    "Adventure"
+  ],
+  "qualities": [],
+  "audio_tags": [],
+  "available_languages": [],
+  "kodi_title": "Maleficent - Mistress of Evil (2019) DS4K DUAL (1080p WEB-Rip DDP5.1 10bit HEVC - SP1EG3L).mkv - [3.22 GB] • 2019-10-16",
+  "plot": "Maleficent and her goddaughter Aurora begin to question the complex family ties that bind them as they are pulled in different directions by impending nuptials, unexpected allies, and dark new forces at play.",
+  "poster": "https://image.tmdb.org/t/p/original/vloNTScJ3w7jwNwtNGoG8DbTThv.jpg",
+  "fanart": "https://image.tmdb.org/t/p/original/skvI4rYFrKXS73BJxWGH54Omlvv.jpg",
+  "source_site": "site5",
+  "source_url": "https://gdflix.dev/file/kuz8uN0rxplXhTy",
+  "collection": {
+    "collection_id": 531331,
+    "slug": "maleficent-collection",
+    "name": "Maleficent Collection",
+    "poster": "https://image.tmdb.org/t/p/original/bRwN9bU1KTggwyXO8BjZa1FRvKt.jpg",
+    "fanart": "https://image.tmdb.org/t/p/original/lTwaU142KVz4wFPjuGq0OKVjl7P.jpg"
+  },
+  "clearlogo": "https://assets.fanart.tv/fanart/maleficent-2-5d7cef3a65f54.png",
+  "versions": [
+
   ]
 },
 {
@@ -1453,6 +1888,61 @@
     {"source": "gdflix","slot": "variant_1080p_1","version": "1080p","resolution": "1080p","codec": "AVC","size": "450 MB","file_id": "CoJrFKJz5r","display_name": "The Ascent (2019) [1080p] [AVC] [450 MB].mkv","available_languages": [],"audio": [{"codec": "AAC"}]},
     {"source": "gdflix","slot": "variant_720p_2","version": "720p","resolution": "720p","codec": "AVC","size": "1.2 GB","file_id": "9kLzt1jR7O","display_name": "The Ascent (2019) [720p] [AVC] [1.2 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AAC"}]},
     {"source": "gdflix","slot": "variant_1080p_3","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.3 GB","file_id": "ApD5pyCrQm","display_name": "The Ascent (2019) [1080p] [AVC] [2.3 GB].mkv","available_languages": [],"audio": [{"codec": "AAC"}]}
+  ]
+},
+{
+  "id": "m-14900",
+  "tmdb_id": 290859,
+  "imdb_id": "tt6450804",
+  "ott_tag": "",
+  "media_type": "movie",
+  "clean_name": "Terminator: Dark Fate",
+  "release_name": "Terminator Dark Fate (2019) 1080p Open Matte Multi [Tamil + Telugu + Hindi + Eng] BD5.1.mkv [4.22 GB ]",
+  "year": 2019,
+  "release_date": "2019-10-23",
+  "orig_lang": "en",
+  "genres": [
+    "Science Fiction",
+    "Action",
+    "Adventure",
+    "Thriller"
+  ],
+  "qualities": [
+    "1080p",
+    "BluRay"
+  ],
+  "audio_tags": [
+    "5.1",
+    "AC-3",
+    "E-AC-3"
+  ],
+  "available_languages": [
+    "Tamil",
+    "Hindi",
+    "Telugu",
+    "English"
+  ],
+  "kodi_title": "Terminator Dark Fate (2019) 1080p Open Matte Multi [Tamil + Telugu + Hindi + Eng] BD5.1.mkv [4.22 GB ] • 1080p · BluRay • 5.1 · AC-3 · E-AC-3 • Tamil + Hindi + Telugu + English • 2019-10-23",
+  "plot": "Decades after Sarah Connor prevented Judgment Day, a lethal new Terminator is sent to eliminate the future leader of the resistance. In a fight to save mankind, battle-hardened Sarah Connor teams up with an unexpected ally and an enhanced super soldier to stop the deadliest Terminator yet.",
+  "poster": "https://image.tmdb.org/t/p/original/vqzNJRH4YyquRiWxCCOH0aXggHI.jpg",
+  "fanart": "https://image.tmdb.org/t/p/original/a6cDxdwaQIFjSkXf7uskg78ZyTq.jpg",
+  "source_site": "site5",
+  "source_url": "https://gdflix.dev/file/ldvoasUltF6JrcY",
+  "collection": {
+    "collection_id": 528,
+    "slug": "the-terminator-collection",
+    "name": "The Terminator Collection",
+    "poster": "https://image.tmdb.org/t/p/original/kpZxdNsAV7qTdTLwKM5NLqa7GEo.jpg",
+    "fanart": "https://image.tmdb.org/t/p/original/sCnBEw2Yu6foEjs4Xb4eMddYHRo.jpg"
+  },
+  "clearlogo": "https://assets.fanart.tv/fanart/terminator-dark-fate-5d4d889f33e0f.png",
+  "versions": [
+    {"source": "gdflix","slot": "1080p_1","version": "1080P","resolution": "1080P","codec": "HEVC","size": "4.22 GB","file_id": "ldvoasUltF6JrcY","display_name": "Terminator: Dark Fate (2019) [1080P] [HEVC] [4.22 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"section": "1080p"},
+    {"source": "gdflix","slot": "bluray_1","version": "720P","resolution": "720P","codec": "X264","size": "1.55 GB","file_id": "GVqHZm6PNxRzX9s","display_name": "Terminator: Dark Fate (2019) [720P] [X264] [1.55 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"bitrate_kbps": 160}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_2","version": "1080P","resolution": "1080P","codec": "X264","size": "3.66 GB","file_id": "DOSHYVUtuDywqZD","display_name": "Terminator: Dark Fate (2019) [1080P] [X264] [3.66 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"bitrate_kbps": 448}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_3","version": "2160P","resolution": "2160P","codec": "X265","size": "4.14 GB","file_id": "OHUacPE6gvbMWQv","display_name": "Terminator: Dark Fate (2019) [2160P] [X265] [4.14 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "5.1"}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_4","version": "1080P","resolution": "1080P","codec": "X264","size": "16.54 GB","file_id": "Ir1f8Rf0Wj5KCZY","display_name": "Terminator: Dark Fate (2019) [1080P] [X264] [16.54 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "BluRay"},
+    {"source": "gdflix","slot": "bluray_1","version": "1080P","resolution": "1080P","codec": "X264","size": "6.11 GB","file_id": "eBoAIQ7QYFaFcz5","display_name": "Terminator: Dark Fate (2019) [1080P] [X264] [6.11 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"channels": "5.1"}],"section": "BluRay"}
   ]
 },
 {
@@ -1549,7 +2039,14 @@
     "720p"
   ],
   "audio_tags": [],
-  "available_languages": [],
+  "available_languages": [
+    "Tamil",
+    "Hindi",
+    "Telugu",
+    "Malayalam",
+    "Kannada",
+    "English"
+  ],
   "kodi_title": "Blood Hunters: Rise of the Hybrids (2019) HQ 720p + 1080p HDRip x264 AVC Multi Audio [Hindi + Tamil + Telugu + Malayalam + Kannada + English] ESub • 1080p · 720p",
   "plot": "An avenging aswang killer teams up with a hybrid and a team of demon hunters to attack the lair of the most powerful underworld warlords, only to find themselves in a twisted trap and a fight to the death.",
   "poster": "https://image.tmdb.org/t/p/original/1wNYtbKO5lMYCZEncqI8fZMtvKp.jpg",
@@ -1602,6 +2099,86 @@
     {"source": "gdflix","slot": "variant_1080p_1","version": "1080p","resolution": "1080p","codec": "AVC","size": "400 MB","file_id": "DJfvauowo3","display_name": "Pagan Warrior (2019) [1080p] [AVC] [400 MB].mkv","available_languages": []},
     {"source": "gdflix","slot": "variant_720p_2","version": "720p","resolution": "720p","codec": "AVC","size": "900 MB","file_id": "p1XqjlvtUF","display_name": "Pagan Warrior (2019) [720p] [AVC] [900 MB].mkv","available_languages": []},
     {"source": "gdflix","slot": "variant_1080p_3","version": "1080p","resolution": "1080p","codec": "AVC","size": "1.7 GB","file_id": "JQi9YxHDJ3","display_name": "Pagan Warrior (2019) [1080p] [AVC] [1.7 GB].mkv","available_languages": ["Tamil","Telugu","English"]}
+  ]
+},
+{
+  "id": "m-12499",
+  "tmdb_id": 359724,
+  "imdb_id": "tt1950186",
+  "ott_tag": "",
+  "media_type": "movie",
+  "clean_name": "Ford v Ferrari",
+  "release_name": "Ford v Ferrari (2019) 2160p MA WEB-DL [Hindi ORG BD5.1+English TrueHD 7.1-DDP5.1 Atmos] SDR H.265 ~ PR_NB (Friday4KPopcorn) [32.53 GB]",
+  "year": 2019,
+  "release_date": "2019-11-13",
+  "orig_lang": "en",
+  "genres": [
+    "Drama",
+    "History",
+    "Action"
+  ],
+  "qualities": [
+    "4K"
+  ],
+  "audio_tags": [
+    "7.1",
+    "TrueHD",
+    "Atmos"
+  ],
+  "available_languages": [
+    "Hindi",
+    "English"
+  ],
+  "kodi_title": "Ford v Ferrari (2019) 2160p MA WEB-DL [Hindi ORG BD5.1+English TrueHD 7.1-DDP5.1 Atmos] SDR H.265 ~ PR_NB (Friday4KPopcorn) [32.53 GB] • 4K • 7.1 · TrueHD · Atmos • Hindi + English • 2019-11-13",
+  "plot": "American car designer Carroll Shelby and the British-born driver Ken Miles work together to battle corporate interference, the laws of physics, and their own personal demons to build a revolutionary race car for Ford Motor Company and take on the dominating race cars of Enzo Ferrari at the 24 Hours of Le Mans in France in 1966.",
+  "poster": "https://image.tmdb.org/t/p/original/dR1Ju50iudrOh3YgfwkAU1g2HZe.jpg",
+  "fanart": "https://image.tmdb.org/t/p/original/2vq5GTJOahE03mNYZGxIynlHcWr.jpg",
+  "source_site": "site5",
+  "source_url": "https://gdflix.dev/file/V2XOY4YFIVvthHc",
+  "clearlogo": "https://assets.fanart.tv/fanart/untitled-ford-vs-ferrari-project-5cf18e4174bb0.png",
+  "versions": [
+    {"source": "gdflix","slot": "4k_1","version": "2160P","resolution": "2160P","codec": "H.265","size": "32.53 GB","file_id": "V2XOY4YFIVvthHc","display_name": "Ford v Ferrari (2019) [2160P] [H.265] [32.53 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "TrueHD","channels": "7.1","format": "Atmos"}],"section": "4K"},
+    {"source": "gdflix","slot": "4k_2","version": "2160P","resolution": "2160P","codec": "H.265","size": "32.55 GB","file_id": "skcRxre0cGhyK4e","display_name": "Ford v Ferrari (2019) [2160P] [H.265] [32.55 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "TrueHD","channels": "7.1","format": "Atmos"}],"section": "4K"}
+  ]
+},
+{
+  "id": "m-14791",
+  "tmdb_id": 458897,
+  "imdb_id": "tt5033998",
+  "ott_tag": "",
+  "media_type": "movie",
+  "clean_name": "Charlie's Angels",
+  "release_name": "Charlies Angels (2019) - OPENMATTE 1080p WEBRip HEVC [DDP 5.1 (Tamil, Telugu, Hindi - 640K), DD 5.1 (English - 384K) ESub] 6.70GB - [Club Conquer].mkv - [6.7 GB]",
+  "year": 2019,
+  "release_date": "2019-11-14",
+  "orig_lang": "en",
+  "genres": [
+    "Action",
+    "Adventure",
+    "Comedy"
+  ],
+  "qualities": [
+    "4K"
+  ],
+  "audio_tags": [
+    "5.1",
+    "E-AC-3"
+  ],
+  "available_languages": [
+    "Tamil",
+    "Hindi",
+    "Telugu",
+    "English"
+  ],
+  "kodi_title": "Charlies Angels (2019) - OPENMATTE 1080p WEBRip HEVC [DDP 5.1 (Tamil, Telugu, Hindi - 640K), DD 5.1 (English - 384K) ESub] 6.70GB - [Club Conquer].mkv - [6.7 GB] • 4K • 5.1 · E-AC-3 • Tamil + Hindi + Telugu + English • 2019-11-14",
+  "plot": "Elena Houghlin is a scientist, engineer and inventor of Calisto -- a sustainable energy source that will revolutionize the way people use power. It will be ready as soon as she works out the last issue, if not it could be turned into a dangerous weapon. But when the cutting edge technology is pushed to an investor before she can do that, Elena turns to the Townsend Agency for help. Now, it's up to the Angels -- Jane, Sabina, and the newly recruited Elena -- to retrieve Calisto before it can be transformed into a weapon of mass destruction.",
+  "poster": "https://image.tmdb.org/t/p/original/1DPUFG6QnGqzpvEaDEv7TaepycM.jpg",
+  "fanart": "https://image.tmdb.org/t/p/original/a0xTB1vBxMGt6LGG4N7k1wO9lfL.jpg",
+  "source_site": "site5",
+  "source_url": "https://gdflix.dev/file/kpxf0gtiOWmHDTa",
+  "clearlogo": "https://assets.fanart.tv/fanart/charlies-angels-5dd958d325fbf.png",
+  "versions": [
+    {"source": "gdflix","slot": "4k_1","version": "1080P","resolution": "1080P","codec": "HEVC","size": "6.70GB","file_id": "kpxf0gtiOWmHDTa","display_name": "Charlie's Angels (2019) [1080P] [HEVC] [6.70GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "4K"}
   ]
 },
 {
@@ -1690,10 +2267,140 @@
   ],
   "versions": [
     {"source": "gdflix","slot": "variant_1","version": "480p","resolution": "480p","codec": "AVC","size": "400 MB","file_id": "b2qVtXM2FV","display_name": "Berlin, I Love You (2019) [480p] [AVC] [400 MB].mkv","available_languages": []},
-    {"source": "gdflix","slot": "variant_720p_2","version": "720p","resolution": "720p","codec": "AVC","size": "700 MB","file_id": "zj3uPhU2om","display_name": "Berlin, I Love You (2019) [720p] [AVC] [700 MB].mkv","available_languages": ["Kannada"],"audio": [{"codec": "AAC","channels": "2.0"}]},
-    {"source": "gdflix","slot": "variant_720p_3","version": "720p","resolution": "720p","codec": "AVC","size": "1.4 GB","file_id": "B4yeflVz5M","display_name": "Berlin, I Love You (2019) [720p] [AVC] [1.4 GB].mkv","available_languages": ["Kannada"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}]},
-    {"source": "gdflix","slot": "variant_1080p_4","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.5 GB","file_id": "27lBSbAk0d","display_name": "Berlin, I Love You (2019) [1080p] [AVC] [2.5 GB].mkv","available_languages": ["Kannada"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}]},
     {"source": "gdflix","slot": "variant_1080p_5","version": "1080p","resolution": "1080p","codec": "AVC","size": "4.6 GB","file_id": "vCG9IcSk8J","display_name": "Berlin, I Love You (2019) [1080p] [AVC] [4.6 GB].mkv","available_languages": [],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 192}]}
+  ]
+},
+{
+  "id": "m-13900",
+  "tmdb_id": 512200,
+  "imdb_id": "tt7975244",
+  "ott_tag": "",
+  "media_type": "movie",
+  "clean_name": "Jumanji: The Next Level",
+  "release_name": "Jumanji.The.Next.Level.2019.2160p.UHD.BluRay.REMUX.HEVC.HDR10.MULTi.DTS-X.7.1-SPiDEY.mkv [48.16 GB]",
+  "year": 2019,
+  "release_date": "2019-12-04",
+  "orig_lang": "en",
+  "genres": [
+    "Adventure",
+    "Comedy",
+    "Fantasy"
+  ],
+  "qualities": [
+    "4K"
+  ],
+  "audio_tags": [],
+  "available_languages": [
+    "Tamil",
+    "Hindi",
+    "Telugu",
+    "Malayalam",
+    "English"
+  ],
+  "kodi_title": "Jumanji.The.Next.Level.2019.2160p.UHD.BluRay.REMUX.HEVC.HDR10.MULTi.DTS-X.7.1-SPiDEY.mkv [48.16 GB] • 4K • Tamil + Hindi + Telugu + Malayalam + English • 2019-12-04",
+  "plot": "As the gang return to Jumanji to rescue one of their own, they discover that nothing is as they expect. The players will have to brave parts unknown and unexplored in order to escape the world’s most dangerous game.",
+  "poster": "https://image.tmdb.org/t/p/original/2RyMYPKmlUcT4BkVmPIOUV4X2iC.jpg",
+  "fanart": "https://image.tmdb.org/t/p/original/oLma4sWjqlXVr0E3jpaXQCytuG9.jpg",
+  "source_site": "site5",
+  "source_url": "https://gdflix.dev/file/PmCJGmcQVWrbEo2",
+  "collection": {
+    "collection_id": 495527,
+    "slug": "jumanji-collection",
+    "name": "Jumanji Collection",
+    "poster": "https://image.tmdb.org/t/p/original/AetcZzB9dcbzEWmnvvTF74HjCOU.jpg",
+    "fanart": "https://image.tmdb.org/t/p/original/lk1rUYIZZ8yBIfkPhr0Llwdda28.jpg"
+  },
+  "clearlogo": "https://assets.fanart.tv/fanart/jumanji-welcome-to-the-jungle-sequel-5d20d4803461e.png",
+  "versions": [
+    {"source": "gdflix","slot": "4k_1","version": "2160P","resolution": "2160P","codec": "H.265","size": "25.1 GB","file_id": "cwahzEinbmiJPJ7","display_name": "Jumanji: The Next Level (2019) [2160P] [H.265] [25.1 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Malayalam","English"],"section": "4K"},
+    {"source": "gdflix","slot": "4k_2","version": "2160P","resolution": "2160P","codec": "H.265","size": "25.19 GB","file_id": "Dm8oiwb9HAlsFMX","display_name": "Jumanji: The Next Level (2019) [2160P] [H.265] [25.19 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","Malayalam","English"],"section": "4K"}
+  ]
+},
+{
+  "id": "m-12376",
+  "tmdb_id": 473033,
+  "imdb_id": "tt5727208",
+  "ott_tag": "",
+  "media_type": "movie",
+  "clean_name": "Uncut Gems",
+  "release_name": "​Uncut Gems (2019) 2160p 10bit Criterion Collection UHD BluRay REMUX HDR10 HEVC [Hindi NF DDP 5.1 + English DTS HD-MA 7.1 Atmos] ESub (Rishi - LEGi0N).mkv - [77.24 GB]",
+  "year": 2019,
+  "release_date": "2019-12-13",
+  "orig_lang": "en",
+  "genres": [
+    "Drama",
+    "Thriller",
+    "Crime"
+  ],
+  "qualities": [
+    "BluRay"
+  ],
+  "audio_tags": [
+    "5.1",
+    "E-AC-3",
+    "Atmos"
+  ],
+  "available_languages": [
+    "Hindi",
+    "English"
+  ],
+  "kodi_title": "​Uncut Gems (2019) 2160p 10bit Criterion Collection UHD BluRay REMUX HDR10 HEVC [Hindi NF DDP 5.1 + English DTS HD-MA 7.1 Atmos] ESub (Rishi - LEGi0N).mkv - [77.24 GB] • BluRay • 5.1 · E-AC-3 · Atmos • Hindi + English • 2019-12-13",
+  "plot": "A charismatic New York City jeweler always on the lookout for the next big score makes a series of high-stakes bets that could lead to the windfall of a lifetime. Howard must perform a precarious high-wire act, balancing business, family, and encroaching adversaries on all sides in his relentless pursuit of the ultimate win.",
+  "poster": "https://image.tmdb.org/t/p/original/6XN1vxHc7kUSqNWtaQKN45J5x2v.jpg",
+  "fanart": "https://image.tmdb.org/t/p/original/eGljNfNCrPhFYG2RXXmmE0OKu5.jpg",
+  "source_site": "site5",
+  "source_url": "https://gdflix.dev/file/RjENMW33Id6b3vS",
+  "clearlogo": "https://assets.fanart.tv/fanart/uncut-gems-5e45ac2eb90df.png",
+  "versions": [
+    {"source": "gdflix","slot": "bluray_1","version": "2160p","resolution": "2160p","codec": "HEVC","size": "77.24 GB","file_id": "RjENMW33Id6b3vS","display_name": "Uncut Gems (2019) [2160p] [HEVC] [77.24 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","format": "Atmos"}],"section": "BluRay"}
+  ]
+},
+{
+  "id": "m-14765",
+  "tmdb_id": 181812,
+  "imdb_id": "tt2527338",
+  "ott_tag": "",
+  "media_type": "movie",
+  "clean_name": "Star Wars: The Rise of Skywalker",
+  "release_name": "Star.Wars.The.Rise.Of.Skywalker.1080p.JIOHS.WEB-DL.Tamil+Telugu+English.DDP.5.1.197K.H264-ZORO.mkv - [3.85 GB]",
+  "year": 2019,
+  "release_date": "2019-12-18",
+  "orig_lang": "en",
+  "genres": [
+    "Adventure",
+    "Action",
+    "Science Fiction"
+  ],
+  "qualities": [
+    "720p",
+    "1080p"
+  ],
+  "audio_tags": [
+    "5.1",
+    "E-AC-3"
+  ],
+  "available_languages": [
+    "Tamil",
+    "Telugu",
+    "English"
+  ],
+  "kodi_title": "Star.Wars.The.Rise.Of.Skywalker.1080p.JIOHS.WEB-DL.Tamil+Telugu+English.DDP.5.1.197K.H264-ZORO.mkv - [3.85 GB] (2019) • 720p · 1080p • 5.1 · E-AC-3 • Tamil + Telugu + English • 2019-12-18",
+  "plot": "The surviving Resistance faces the First Order once again as the journey of Rey, Finn and Poe Dameron continues. With the power and knowledge of generations behind them, the final battle begins.",
+  "poster": "https://image.tmdb.org/t/p/original/db32LaOibwEliAmSL2jjDF6oDdj.jpg",
+  "fanart": "https://image.tmdb.org/t/p/original/auJKGst3vXpJozHZh4nMFs0xWIU.jpg",
+  "source_site": "site5",
+  "source_url": "https://gdflix.dev/file/MnkC6k7uB2gmqBf",
+  "collection": {
+    "collection_id": 10,
+    "slug": "star-wars-collection",
+    "name": "Star Wars Collection",
+    "poster": "https://image.tmdb.org/t/p/original/aSrMJYmQX8kpF26LijkCsYhBMvm.jpg",
+    "fanart": "https://image.tmdb.org/t/p/original/iY2ujEY2m68OTTlPFTiHub9joHS.jpg"
+  },
+  "clearlogo": "https://assets.fanart.tv/fanart/star-wars-episode-ix-5cbca6799d03e.png",
+  "versions": [
+    {"source": "gdflix","slot": "720p_1","version": "720P","resolution": "720P","codec": "H264","size": "1.87 GB","file_id": "jhnK6NhXRnbbNcA","display_name": "Star Wars: The Rise of Skywalker (2019) [720P] [H264] [1.87 GB].mkv","available_languages": ["Tamil","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "720p"},
+    {"source": "gdflix","slot": "1080p_1","version": "1080P","resolution": "1080P","codec": "H264","size": "3.85 GB","file_id": "MnkC6k7uB2gmqBf","display_name": "Star Wars: The Rise of Skywalker (2019) [1080P] [H264] [3.85 GB].mkv","available_languages": ["Tamil","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "1080p"}
   ]
 }
 ]
