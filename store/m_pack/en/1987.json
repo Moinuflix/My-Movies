@@ -39,10 +39,8 @@
     "fanart": "https://image.tmdb.org/t/p/original/377E9KSoUGxKWuvyR1Zu9aXcU4I.jpg"
   },
   "versions": [
-    {"source": "gdflix","slot": "1080_1_3","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.39 GB","file_id": "k5qyGVA2CpMwTLe","display_name": "Evil Dead II (1987) [1080p] [AVC] [2.39 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "2.0","bitrate_kbps": 224}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080_extra_3","version": "1080P","resolution": "1080P","codec": "AVC","size": "2.77 GB","file_id": "ep4sJkx0RSA5hwz","display_name": "Evil Dead II (1987) [1080P] [AVC] [2.77 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "2.0"}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080_3_8","version": "1080p","resolution": "1080p","codec": "DV HEVC","size": "3.29 GB","file_id": "hgAy4fiUAflIQDL","display_name": "Evil Dead II (1987) [1080p] [DV HEVC] [3.29 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "2.0","bitrate_kbps": 224}],"section": "1080p"},
-    {"source": "gdflix","slot": "4k_3_8","version": "4K UHD","resolution": "2160p","codec": "DV HEVC","size": "7.25 GB","file_id": "AOS2Yxqxn555Nyd","display_name": "Evil Dead II (1987) [2160p] [DV HEVC] [7.25 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "2.0","bitrate_kbps": 224}],"section": "4K"}
+    {"source": "gdflix","slot": "b_1_3_1","version": "1080P","resolution": "1080P","codec": "AVC","size": "2.77 GB","file_id": "ep4sJkx0RSA5hwz","display_name": "Evil Dead II (1987) [1080P] [AVC] [2.77 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "2.0"}],"section": "1080p","bucket": "b_1_3"},
+    {"source": "gdflix","slot": "b_3_8_1","version": "4K UHD","resolution": "2160p","codec": "DV HEVC","size": "7.25 GB","file_id": "AOS2Yxqxn555Nyd","display_name": "Evil Dead II (1987) [2160p] [DV HEVC] [7.25 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AC-3","channels": "2.0","bitrate_kbps": 224}],"section": "4K","bucket": "b_3_8"}
   ]
 },
 {
@@ -90,9 +88,9 @@
   },
   "clearlogo": "https://assets.fanart.tv/fanart/predator-59a98b7eabccb.png",
   "versions": [
-    {"source": "gdflix","slot": "1080_1_3","version": "1080P","resolution": "1080P","codec": "X264","size": "2.46 GB","file_id": "GXBt3iVlo6rVFRS","display_name": "Predator (1987) [1080P] [X264] [2.46 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "2.0","bitrate_kbps": 128}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080_3_8","version": "1080P","resolution": "1080P","codec": "X264","size": "3.51 GB","file_id": "cJm8SqdrmfRbA7T","display_name": "Predator (1987) [1080P] [X264] [3.51 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "2.0","bitrate_kbps": 128}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080_8_16","version": "1080P","resolution": "1080P","codec": "AVC","size": "8.18 GB","file_id": "01Fl5HgjrbDyDNy","display_name": "Predator (1987) [1080P] [AVC] [8.18 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "2.0","bitrate_kbps": 128}],"section": "1080p"}
+    {"source": "gdflix","slot": "b_1_3_1","version": "1080P","resolution": "1080P","codec": "X264","size": "2.46 GB","file_id": "GXBt3iVlo6rVFRS","display_name": "Predator (1987) [1080P] [X264] [2.46 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "2.0","bitrate_kbps": 128}],"section": "1080p","bucket": "b_1_3"},
+    {"source": "gdflix","slot": "b_3_8_1","version": "1080P","resolution": "1080P","codec": "X264","size": "3.51 GB","file_id": "cJm8SqdrmfRbA7T","display_name": "Predator (1987) [1080P] [X264] [3.51 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "2.0","bitrate_kbps": 128}],"section": "1080p","bucket": "b_3_8"},
+    {"source": "gdflix","slot": "b_8_16_1","version": "1080P","resolution": "1080P","codec": "AVC","size": "8.18 GB","file_id": "01Fl5HgjrbDyDNy","display_name": "Predator (1987) [1080P] [AVC] [8.18 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "2.0","bitrate_kbps": 128}],"section": "1080p","bucket": "b_8_16"}
   ]
 },
 {
@@ -108,11 +106,9 @@
   "qualities": [
     "1080p"
   ],
-  "audio_tags": [
-    "DTS-HD MA"
-  ],
+  "audio_tags": [],
   "available_languages": [],
-  "kodi_title": "Robo (2010) 480p + 576p + 720p + 1080p BluRay x264 AVC x265 HEVC [Telugu] DTS-HDMA 5.1 ESub (1987) • 1080p • DTS-HD MA • 1987-07-17",
+  "kodi_title": "Robo (2010) 480p + 576p + 720p + 1080p BluRay x264 AVC x265 HEVC [Telugu] DTS-HDMA 5.1 ESub (1987) • 1080p • 1987-07-17",
   "plot": "In a violent, near-apocalyptic Detroit, evil corporation Omni Consumer Products wins a contract from the city government to privatize the police force. To test their crime-eradicating cyborgs, the company leads street cop Alex Murphy into an armed confrontation with crime lord Boddicker so they can use his body to support their untested RoboCop prototype. But when RoboCop learns of the company's nefarious plans, he turns on his masters.",
   "poster": "https://image.tmdb.org/t/p/original/hHtOgGb3NihlyRATHlKPaFApbrd.jpg",
   "fanart": "https://image.tmdb.org/t/p/original/xcaX6BZ1JUPSVMH2gBkWIckLLaA.jpg",
@@ -128,9 +124,7 @@
     "fanart": "https://image.tmdb.org/t/p/original/w3bJ67cDfdRqQPenb84eHUBbeys.jpg"
   },
   "versions": [
-    {"source": "gdflix","slot": "1080_extra_3","version": "1080p","resolution": "1080p","codec": "AVC","size": "3.7 GB","file_id": "bcRwwnAoXZ","display_name": "RoboCop (1987) [1080p] [AVC] [3.7 GB].mkv","available_languages": [],"audio": [{"bitrate_kbps": 448}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080_3_8","version": "1080p","resolution": "1080p","codec": "AVC","size": "4.9 GB","file_id": "iFtjzYQ0nw","display_name": "RoboCop (1987) [1080p] [AVC] [4.9 GB].mkv","available_languages": [],"audio": [{"bitrate_kbps": 448}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080_16_plus","version": "1080p","resolution": "1080p","codec": "AVC","size": "25 GB","file_id": "ks9sDeafLa","display_name": "RoboCop (1987) [1080p] [AVC] [25 GB].mkv","available_languages": [],"audio": [{"codec": "DTS-HD MA","bitrate_kbps": 448}],"section": "1080p"}
+    {"source": "gdflix","slot": "b_3_8_1","version": "1080p","resolution": "1080p","codec": "AVC","size": "4.9 GB","file_id": "iFtjzYQ0nw","display_name": "RoboCop (1987) [1080p] [AVC] [4.9 GB].mkv","available_languages": [],"audio": [{"bitrate_kbps": 448}],"section": "1080p","bucket": "b_3_8"}
   ]
 },
 {
@@ -189,9 +183,9 @@
   "clearlogo": "https://assets.fanart.tv/fanart/the-principal-555e0f52718c6.png",
   "release_date": "1987-09-18",
   "versions": [
-    {"source": "gdflix","slot": "1080_1_3","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.2 GB","file_id": "anULWvdfNZP9vpw","display_name": "The Principal (1987) [1080p] [AVC] [2.2 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AAC"}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080_3_8","version": "1080P","resolution": "1080P","codec": "X264","size": "4.86 GB","file_id": "ONiwfIYkiaYwAdU","display_name": "The Principal (1987) [1080P] [X264] [4.86 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AAC","channels": "2.0"}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080_8_16","version": "1080P","resolution": "1080P","codec": "X264","size": "12.48 GB","file_id": "dOImiRhpgl2lhMm","display_name": "The Principal (1987) [1080P] [X264] [12.48 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AAC","channels": "2.0"}],"section": "1080p"}
+    {"source": "gdflix","slot": "b_1_3_1","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.2 GB","file_id": "anULWvdfNZP9vpw","display_name": "The Principal (1987) [1080p] [AVC] [2.2 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AAC"}],"section": "1080p","bucket": "b_1_3"},
+    {"source": "gdflix","slot": "b_3_8_1","version": "1080P","resolution": "1080P","codec": "X264","size": "4.86 GB","file_id": "ONiwfIYkiaYwAdU","display_name": "The Principal (1987) [1080P] [X264] [4.86 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AAC","channels": "2.0"}],"section": "1080p","bucket": "b_3_8"},
+    {"source": "gdflix","slot": "b_8_16_1","version": "1080P","resolution": "1080P","codec": "X264","size": "12.48 GB","file_id": "dOImiRhpgl2lhMm","display_name": "The Principal (1987) [1080P] [X264] [12.48 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "AAC","channels": "2.0"}],"section": "1080p","bucket": "b_8_16"}
   ]
 }
 ]

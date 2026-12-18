@@ -38,10 +38,9 @@
     "fanart": "https://image.tmdb.org/t/p/original/6kh59mZizZsttZPR0HAdXk6Ve2n.jpg"
   },
   "versions": [
-    {"source": "gdflix","slot": "1080_1_3","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.1 GB","file_id": "qNRyx2Zv6Y","display_name": "Indiana Jones and the Last Crusade (1989) [1080p] [AVC] [2.1 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 224}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080_3_8","version": "1080p","resolution": "1080p","codec": "AVC","size": "5.8 GB","file_id": "UjxGXq5Smn","display_name": "Indiana Jones and the Last Crusade (1989) [1080p] [AVC] [5.8 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080_extra_4","version": "1080P","resolution": "1080P","codec": "AVC","size": "6.12 GB","file_id": "Ku6eTfumLGhCOIo","display_name": "Indiana Jones and the Last Crusade (1989) [1080P] [AVC] [6.12 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "1080p"},
-    {"source": "gdflix","slot": "1080_8_16","version": "1080p","resolution": "1080p","codec": "AVC","size": "11 GB","file_id": "I3gH7B8YdV","display_name": "Indiana Jones and the Last Crusade (1989) [1080p] [AVC] [11 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}],"section": "1080p"}
+    {"source": "gdflix","slot": "b_1_3_1","version": "1080p","resolution": "1080p","codec": "AVC","size": "2.1 GB","file_id": "qNRyx2Zv6Y","display_name": "Indiana Jones and the Last Crusade (1989) [1080p] [AVC] [2.1 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 224}],"section": "1080p","bucket": "b_1_3"},
+    {"source": "gdflix","slot": "b_3_8_1","version": "1080P","resolution": "1080P","codec": "AVC","size": "6.12 GB","file_id": "Ku6eTfumLGhCOIo","display_name": "Indiana Jones and the Last Crusade (1989) [1080P] [AVC] [6.12 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1"}],"section": "1080p","bucket": "b_3_8"},
+    {"source": "gdflix","slot": "b_8_16_1","version": "1080p","resolution": "1080p","codec": "AVC","size": "11 GB","file_id": "I3gH7B8YdV","display_name": "Indiana Jones and the Last Crusade (1989) [1080p] [AVC] [11 GB].mkv","available_languages": ["Tamil","Hindi","Telugu","English"],"audio": [{"codec": "E-AC-3","channels": "5.1","bitrate_kbps": 640}],"section": "1080p","bucket": "b_8_16"}
   ]
 },
 {
@@ -75,7 +74,7 @@
     "fanart": "https://image.tmdb.org/t/p/original/vG9eCvIfSoucQZ9EFEOrSXhesws.jpg"
   },
   "versions": [
-    {"source": "gdflix","slot": "1080_1_3","version": "1080p","resolution": "1080p","codec": "AVC","size": "1.84 GB","file_id": "iGesXd9Ab7","display_name": "The Karate Kid Part III (1989) [1080p] [AVC] [1.84 GB].mkv","available_languages": [],"section": "1080p"}
+    {"source": "gdflix","slot": "b_1_3_1","version": "1080p","resolution": "1080p","codec": "AVC","size": "1.84 GB","file_id": "iGesXd9Ab7","display_name": "The Karate Kid Part III (1989) [1080p] [AVC] [1.84 GB].mkv","available_languages": [],"section": "1080p","bucket": "b_1_3"}
   ]
 },
 {
@@ -121,7 +120,7 @@
   },
   "clearlogo": "https://assets.fanart.tv/fanart/batman-56750f9bb1daf.png",
   "versions": [
-    {"source": "gdflix","slot": "1080_3_8","version": "1080P","resolution": "1080P","codec": "AVC","size": "3.10GB","file_id": "ibNZ14Y0txwWcHm","display_name": "Batman (1989) [1080P] [AVC] [3.10GB].mkv","available_languages": ["Tamil","Hindi","English"],"audio": [{"codec": "E-AC-3","channels": "2.0"}],"section": "1080p"}
+    {"source": "gdflix","slot": "b_3_8_1","version": "1080P","resolution": "1080P","codec": "AVC","size": "3.10GB","file_id": "ibNZ14Y0txwWcHm","display_name": "Batman (1989) [1080P] [AVC] [3.10GB].mkv","available_languages": ["Tamil","Hindi","English"],"audio": [{"codec": "E-AC-3","channels": "2.0"}],"section": "1080p","bucket": "b_3_8"}
   ]
 },
 {
@@ -165,18 +164,10 @@
     "Comedy",
     "Science Fiction"
   ],
-  "qualities": [
-    "1080p"
-  ],
-  "audio_tags": [
-    "2.0",
-    "E-AC-3"
-  ],
-  "available_languages": [
-    "Hindi",
-    "English"
-  ],
-  "kodi_title": "Back to the Future Part II (1989) 1080p BluRay REMUX [Hindi VCD DDP 2.0 + Hindi BD DTS 5.1 + English DTS-HD MA 5.1] AVC ~ (playBD ~ VYNCE).mkv [26.63 GB] • 1080p • 2.0 · E-AC-3 • Hindi + English • 1989-11-22",
+  "qualities": [],
+  "audio_tags": [],
+  "available_languages": [],
+  "kodi_title": "Back to the Future Part II (1989) 1080p BluRay REMUX [Hindi VCD DDP 2.0 + Hindi BD DTS 5.1 + English DTS-HD MA 5.1] AVC ~ (playBD ~ VYNCE).mkv [26.63 GB] • 1989-11-22",
   "plot": "Marty and Doc are at it again as the time-traveling duo head to 2015 to nip some McFly family woes in the bud. But things go awry thanks to bully Biff Tannen and a pesky sports almanac. In a last-ditch attempt to set things straight, Marty finds himself bound for 1955 and face to face with his teenage parents -- again.",
   "poster": "https://image.tmdb.org/t/p/original/hQq8xZe5uLjFzSBt4LanNP7SQjl.jpg",
   "fanart": "https://image.tmdb.org/t/p/original/w6tPctxWAsHoQXeKxxNOT6lYKpx.jpg",
@@ -191,7 +182,7 @@
   },
   "clearlogo": "https://assets.fanart.tv/fanart/back-to-the-future-part-ii-51f57a67d4123.png",
   "versions": [
-    {"source": "gdflix","slot": "1080_16_plus","version": "1080P","resolution": "1080P","codec": "AVC","size": "26.63 GB","file_id": "b2VEvwWDkV376hf","display_name": "Back to the Future Part II (1989) [1080P] [AVC] [26.63 GB].mkv","available_languages": ["Hindi","English"],"audio": [{"codec": "E-AC-3","channels": "2.0"}],"section": "1080p"}
+
   ]
 }
 ]
