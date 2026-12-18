@@ -269,28 +269,35 @@ def parse_size_gb(text):
 
 
 def parse_langs_from_text(text, fallback_lang=""):
-    txt = str(text or "")
+    # Normalize line breaks/spaces so wrapped words like "Tami\nl" or "Hi\nndi" still match cleanly
+    txt = re.sub(r"\s+", " ", str(text or "")).strip()
     m = re.search(r"\[([^\]]+)\]", txt)
-    target = m.group(1) if m else txt
+    target = f"{m.group(1)} {txt}" if m else txt
     found = []
     patterns = [
-        (r"\b(?:Tam|Tamil)\b", "Tamil"),
-        (r"\b(?:Hin|Hindi)\b", "Hindi"),
-        (r"\b(?:Tel|Telugu)\b", "Telugu"),
-        (r"\b(?:Mal|Malayalam)\b", "Malayalam"),
-        (r"\b(?:Kan|Kannada)\b", "Kannada"),
-        (r"\b(?:Eng|English)\b", "English"),
-        (r"\b(?:Kor|Korean)\b", "Korean"),
-        (r"\b(?:Jap|Japanese)\b", "Japanese"),
+        (r"(?:^|[^a-zA-Z])(?:tam(?:il)?)(?:$|[^a-zA-Z])", "Tamil"),
+        (r"(?:^|[^a-zA-Z])(?:hin(?:di)?)(?:$|[^a-zA-Z])", "Hindi"),
+        (r"(?:^|[^a-zA-Z])(?:tel(?:ugu)?)(?:$|[^a-zA-Z])", "Telugu"),
+        (r"(?:^|[^a-zA-Z])(?:mal(?:ayalam)?)(?:$|[^a-zA-Z])", "Malayalam"),
+        (r"(?:^|[^a-zA-Z])(?:kan(?:nada)?)(?:$|[^a-zA-Z])", "Kannada"),
+        (r"(?:^|[^a-zA-Z])(?:eng(?:lish)?)(?:$|[^a-zA-Z])", "English"),
+        (r"(?:^|[^a-zA-Z])(?:kor(?:ean)?)(?:$|[^a-zA-Z])", "Korean"),
+        (r"(?:^|[^a-zA-Z])(?:jap(?:anese)?)(?:$|[^a-zA-Z])", "Japanese"),
     ]
     for pat, label in patterns:
         if re.search(pat, target, re.I) and label not in found:
             found.append(label)
-    if not found and fallback_lang:
-        lbl = LANG_LABELS.get(to_pack_lang_code(fallback_lang))
-        if lbl:
-            found.append(lbl)
     return found
+
+
+def variant_has_tamil_or_hindi(langs, raw_desc="", fallback_lang=""):
+    lang_set = {str(x).strip().lower() for x in (langs or []) if x}
+    if "tamil" in lang_set or "hindi" in lang_set:
+        return True
+    blob = re.sub(r"\s+", " ", f"{raw_desc} {fallback_lang or ''}").lower()
+    if re.search(r"(?:^|[^a-z])(?:tam(?:il)?|hin(?:di)?)(?:$|[^a-z])", blob):
+        return True
+    return False
 
 
 def parse_audio_info(text):
@@ -385,9 +392,9 @@ def _pick_closest_to_target(candidates, target_gb, max_gb=None, exclude_ids=None
 
 def select_curated_movie_versions(raw_entries):
     """
-    Simplified clean rule:
+    Clean curated rule:
     - Drop 480p completely
-    - 720p: keep ONLY 1 link (highest GB / best audio)
+    - 720p: keep ONLY top 1 (highest GB / best audio)
     - 1080p, 4K, BluRay: keep ALL deduplicated links (strictly deduped by file_id)
     """
     dedup_entries = []
@@ -427,7 +434,6 @@ def select_curated_movie_versions(raw_entries):
             final_list.append(clean_v)
 
     return final_list
-
 
 def build_kodi_title(clean_name, release_name, year, qualities, audio_tags, avail_langs, release_date=""):
     yr_part = f" ({year})" if year else ""
@@ -492,6 +498,15 @@ def merge_child_arrays(old_arr, new_arr, keys):
         for item in arr:
             if not isinstance(item, dict):
                 continue
+            # If item explicitly specifies available_languages and has neither Tamil nor Hindi, skip it
+            item_langs = item.get("available_languages")
+            item_disp = str(item.get("display_name") or item.get("raw_desc") or "")
+            if isinstance(item_langs, list) and len(item_langs) > 0:
+                if not variant_has_tamil_or_hindi(item_langs, raw_desc="", fallback_lang=""):
+                    continue
+            elif item_disp and re.search(r"\b(?:telugu|malayalam|kannada|korean|japanese)\b", item_disp, re.I):
+                if not variant_has_tamil_or_hindi([], raw_desc=item_disp, fallback_lang=""):
+                    continue
             fid = str(item.get("file_id") or "").strip().lower()
             if fid:
                 if fid in seen_fids:
@@ -649,13 +664,15 @@ def build_movie_record(seed_item, seq_num):
         if not isinstance(v, dict) or not v.get("file_id"):
             continue
         raw_desc = clean_str(v.get("raw_desc") or v.get("display_name") or "")
+        langs = parse_langs_from_text(raw_desc, fallback_lang="")
+        if not variant_has_tamil_or_hindi(langs, raw_desc=raw_desc, fallback_lang=""):
+            # Skip GDFlix links that have neither Tamil nor Hindi
+            continue
         ver = clean_str(v.get("version") or "1080p")
         res = clean_str(v.get("resolution") or "1080p")
         codec = clean_str(v.get("codec") or "HEVC")
         sz = clean_str(v.get("size") or "")
         sz_gb = parse_size_gb(sz if sz else raw_desc)
-
-        langs = parse_langs_from_text(raw_desc, fallback_lang=scraped_lang)
         v_tags, audio_list = parse_audio_info(raw_desc)
         audio_rank = 3 if any(t in ("5.1", "7.1", "Atmos", "E-AC-3", "DTS-HD MA") for t in v_tags) else (1 if "2.0" in v_tags else 2)
         if audio_rank == 3:
@@ -1041,6 +1058,9 @@ def write_year_sharded_pack(pack, p_dir, prefix, child_key, spot_name, items):
             out_path = os.path.join(lang_dir, f"{yr_key}.json")
             with open(out_path, "w", encoding="utf-8") as f:
                 f.write(dump_compact_children(rows, child_key))
+            sz_mb = os.path.getsize(out_path) / (1024 * 1024)
+            if sz_mb > 2.0:
+                print(f"[SIZE WARN] {lc}/{yr_key}.json is {sz_mb:.2f} MB (>2 MB target)")
             file_count += 1
 
     print(f"[BUILD {pack}] total={len(items)} | {spot_name}={len(spot_rows)} | year_files={file_count}")
@@ -1112,7 +1132,7 @@ def main():
         write_year_sharded_pack(pack, p_dir, prefix, child_key, spot_name, grouped[pack])
 
     build_strict_collections(grouped["movies"], workers=workers)
-    print(f"[BUILD V4 DONE] Completed in {round(time.time() - t0, 2)}s (Option A year-wise + release_date + HQ drop)")
+    print(f"[BUILD V5 DONE] Completed in {round(time.time() - t0, 2)}s (Option A year-wise + release_date + HQ drop)")
 
 
 if __name__ == "__main__":
