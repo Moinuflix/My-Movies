@@ -45,21 +45,17 @@ OTT_PRIORITY = {
     "DSNP": 4, "ZEE5": 3, "SONYLIV": 3, "SUNXT": 3, "AHA": 3, "JC": 2, "JIO": 2,
 }
 
-# Max 4 links for 1080p/BluRay across size brackets, and max 4 links for 4K across size brackets
-BRACKETS_1080 = (
-    ("1080_1_3",   1.0,  3.0,  2.0),
-    ("1080_3_8",   3.0,  8.0,  5.5),
-    ("1080_8_16",  8.0,  16.0, 12.0),
-    ("1080_16_plus", 16.0, 9999.0, 22.0),
+# Custom 6 Size Buckets:
+# - 1-3, 3-8, 8-16, 16-20, 20-25 GB: pick 1 best link per bucket
+# - 30GB+ : keep ALL deduped links (4K HDR, DV, 1080p BluRay, etc.)
+SIZE_BUCKETS = (
+    ("b_1_3",     1.0,  3.0,    False),
+    ("b_3_8",     3.0,  8.0,    False),
+    ("b_8_16",    8.0,  16.0,   False),
+    ("b_16_20",   16.0, 20.0,   False),
+    ("b_20_25",   20.0, 25.0,   False),
+    ("b_30_plus", 30.0, 9999.0, True),
 )
-BRACKETS_4K = (
-    ("4k_3_8",     3.0,  8.0,  6.0),
-    ("4k_8_16",    8.0,  16.0, 12.5),
-    ("4k_16_25",   16.0, 25.0, 20.5),
-    ("4k_25_plus", 25.0, 9999.0, 35.0),
-)
-MAX_LINKS_1080 = 4
-MAX_LINKS_4K = 4
 
 KIDS_RE = re.compile(
     r"\b(?:chhota\s*bheem|motu\s*patlu|doraemon|nobita|shinchan|pokemon|ben\s*10|oggy|peppa\s*pig|"
@@ -71,8 +67,6 @@ ANIME_RE = re.compile(r"\b(?:anime|anilist|myanimelist|crunchyroll)\b", re.I)
 TVSHOW_RE = re.compile(r"\b(?:master\s*chef|bigg\s*boss|podcast)\b", re.I)
 KDRAMA_RE = re.compile(r"\b(?:k-?drama|korean\s*drama)\b", re.I)
 
-BLOCKED_CODEC_RE = re.compile(r"\b(?:AVC|x264|H\.?264)\b", re.I)
-BLOCKED_HDR_RE = re.compile(r"\b(?:HDR10\+|HDR10|DV|DoVi|Dolby\s*Vision)\b", re.I)
 BLURAY_RE = re.compile(r"\b(?:BluRay|Blu-Ray|BRRip|BDRip|Remux)\b", re.I)
 LOW_HQ_RE = re.compile(r"(?:\bHQ\b|HQ[-\s]?(?:CAM|RIP|PRINT|LINE|AUDIO|DUB)|\bCAM\b|\bCAMRIP\b|\bHD[-\s]?CAM\b|\bTS\b|\bTELESYNC\b|\bTC\b|\bTELECINE\b|\bPREDVD\b|\bPRE-?DVD\b|\bSCREENER\b|\bSCR\b)", re.I)
 CLEAN_HD_RE = re.compile(r"\b(?:1080p|2160p|4K|WEB-?DL|WEBRip|BluRay|Blu-Ray|BRRip|BDRip|Remux|HEVC|x265|H\.?265|AV1)\b", re.I)
@@ -352,9 +346,8 @@ def parse_audio_info(text):
 
 
 def is_variant_allowed(raw_desc, ver_label, res_label, codec_label, has_clean_hd=False):
+    # No codec/HDR block drop. Only drop pure low HQ/CAM when clean HD exists.
     blob = f"{raw_desc} {ver_label} {res_label} {codec_label}"
-    if BLOCKED_CODEC_RE.search(blob) or BLOCKED_HDR_RE.search(blob):
-        return False
     if LOW_HQ_RE.search(blob) and (has_clean_hd or not CLEAN_HD_RE.search(blob)):
         return False
     return True
@@ -371,67 +364,19 @@ def classify_stream_section(raw_desc, ver_label, res_label):
     return "1080p"
 
 
-def _pick_top_k_by_brackets(pool, brackets, max_count, used_fids, slot_prefix):
-    selected = []
-    # Step 1: pick 1 best match per size bracket
-    for b_name, lo, hi, target in brackets:
-        if len(selected) >= max_count:
-            break
-        cands = [
-            x for x in pool
-            if str(x["file_id"]).lower() not in used_fids
-            and x.get("_size_gb") is not None
-            and lo <= x["_size_gb"] < hi
-        ]
-        if not cands:
-            continue
-        cands.sort(key=lambda x: (
-            abs(x["_size_gb"] - target),
-            -x["_src_rank"],
-            -x["_audio_rank"],
-        ))
-        win = cands[0]
-        used_fids.add(str(win["file_id"]).lower())
-        out = dict(win)
-        out["slot"] = b_name
-        selected.append(out)
-
-    # Step 2: if fewer than 3 links found in brackets, top up up to 3-4 from remaining pool (preferring highest GB / best audio)
-    if len(selected) < max_count:
-        rem = [
-            x for x in pool
-            if str(x["file_id"]).lower() not in used_fids
-            and (x.get("_size_gb") is None or x["_size_gb"] >= 1.0)
-        ]
-        rem.sort(key=lambda x: (
-            x["_size_gb"] if x.get("_size_gb") is not None else 0.0,
-            x["_src_rank"],
-            x["_audio_rank"],
-        ), reverse=True)
-        for x in rem:
-            if len(selected) >= max_count:
-                break
-            fid = str(x["file_id"]).lower()
-            used_fids.add(fid)
-            out = dict(x)
-            out["slot"] = f"{slot_prefix}_extra_{len(selected) + 1}"
-            selected.append(out)
-
-    selected.sort(key=lambda x: (x.get("_size_gb") if x.get("_size_gb") is not None else 999.0))
-    return selected[:max_count]
-
-
 def select_curated_movie_versions(raw_entries):
     """
-    - Drop 480p & 720p completely
+    - Drop 480p & 720p completely (NO codec/HDR block drop)
     - Deduplicate strictly by file_id
-    - Prefer Tamil-bearing variants; fallback to Hindi only if no Tamil exists
-    - 1080p (incl. 1080p BluRay): 3 to 4 links max across size brackets
-    - 4K (2160p): 3 to 4 links max across size brackets
+    - Tamil-first priority (if any Tamil link exists, drop non-Tamil links); fallback to Hindi
+    - Size Buckets: 1-3, 3-8, 8-16, 16-20, 20-25 GB (1 best link per bucket)
+    - 30GB+ Bucket: preserve ALL deduped links (4K HDR, DV, 1080p BluRay, etc.)
     """
     dedup = []
     seen_fids = set()
-    for e in raw_entries:
+    for e in (raw_entries or []):
+        if not isinstance(e, dict):
+            continue
         fid = str(e.get("file_id") or "").strip().lower()
         if not fid or fid in seen_fids:
             continue
@@ -444,26 +389,43 @@ def select_curated_movie_versions(raw_entries):
         item["available_languages"] = order_languages_tamil_first(item.get("available_languages"))
         item["_has_ta"] = has_tamil(item["available_languages"], item.get("_raw_desc", ""))
         item["_src_rank"] = SOURCE_RANK.get(str(item.get("_source_site") or "").lower(), -1)
+        if item.get("_size_gb") is None:
+            item["_size_gb"] = parse_size_gb(item.get("size") or item.get("_raw_desc") or item.get("display_name") or "")
         dedup.append(item)
 
+    # Tamil-first, Hindi fallback
     if any(x["_has_ta"] for x in dedup):
-        dedup = [x for x in dedup if x["_has_ta"]]
+        pool = [x for x in dedup if x["_has_ta"]]
+    else:
+        hi_pool = [
+            x for x in dedup
+            if variant_has_tamil_or_hindi(x.get("available_languages"), raw_desc=x.get("_raw_desc", ""))
+        ]
+        pool = hi_pool if hi_pool else dedup
 
+    picked = []
     used_fids = set()
+    for b_name, lo, hi, keep_all in SIZE_BUCKETS:
+        in_b = [
+            x for x in pool
+            if x.get("_size_gb") is not None
+            and (lo <= x["_size_gb"] < hi if not keep_all else x["_size_gb"] >= lo)
+        ]
+        if not in_b:
+            continue
+        in_b.sort(key=lambda x: (x.get("_audio_rank", 0), x.get("_src_rank", -1), x.get("_size_gb") or 0.0), reverse=True)
+        chosen = in_b if keep_all else in_b[:1]
+        for idx, item in enumerate(chosen, start=1):
+            fid = str(item.get("file_id") or "").strip().lower()
+            if fid in used_fids:
+                continue
+            used_fids.add(fid)
+            clean_v = {k: v for k, v in item.items() if not k.startswith("_")}
+            clean_v["bucket"] = b_name
+            clean_v["slot"] = f"{b_name}_{idx}"
+            picked.append(clean_v)
 
-    pool_4k = [
-        x for x in dedup
-        if x["section"] == "4K"
-        or "2160" in f"{x.get('version', '')} {x.get('resolution', '')} {x.get('_raw_desc', '')}".lower()
-        or "4k" in f"{x.get('version', '')} {x.get('resolution', '')} {x.get('_raw_desc', '')}".lower()
-    ]
-    pool_1080 = [x for x in dedup if x not in pool_4k]
-
-    picked_1080 = _pick_top_k_by_brackets(pool_1080, BRACKETS_1080, MAX_LINKS_1080, used_fids, "1080")
-    picked_4k = _pick_top_k_by_brackets(pool_4k, BRACKETS_4K, MAX_LINKS_4K, used_fids, "4k")
-
-    final_list = picked_1080 + picked_4k
-    return [{k: v for k, v in item.items() if not k.startswith("_")} for item in final_list]
+    return picked
 
 
 def build_kodi_title(clean_name, release_name, year, qualities, audio_tags, avail_langs, release_date=""):
@@ -517,7 +479,6 @@ def _list_has_tamil(arr):
 
 
 def _rebalance_merged_versions(vers):
-    """Ensure merged versions also strictly respect max 4 1080p + max 4 4K and no duplicate file_ids."""
     if not vers:
         return []
     pseudo = []
@@ -536,6 +497,7 @@ def merge_child_arrays(old_arr, new_arr, keys, is_versions=False):
     old_list = [x for x in (old_arr or []) if isinstance(x, dict)]
     new_list = [x for x in (new_arr or []) if isinstance(x, dict)]
 
+    # If incoming has Tamil and existing does NOT, replace old non-Tamil links with new Tamil links
     if _list_has_tamil(new_list) and not _list_has_tamil(old_list):
         combined_sources = (new_list, [])
     else:
@@ -1203,7 +1165,7 @@ def main():
         write_year_sharded_pack(pack, p_dir, prefix, child_key, spot_name, grouped[pack])
 
     build_strict_collections(grouped["movies"], workers=workers)
-    print(f"[BUILD V7 DONE] Completed in {round(time.time() - t0, 2)}s (1080p max 4 + 4K max 4 + TA-first merge)")
+    print(f"[BUILD V8 DONE] Completed in {round(time.time() - t0, 2)}s (6 buckets + 30GB+ ALL + no HDR/codec block + TA-first)")
 
 
 if __name__ == "__main__":
