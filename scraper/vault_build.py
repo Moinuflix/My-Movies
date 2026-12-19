@@ -1174,6 +1174,13 @@ def main():
                 except Exception:
                     pass
 
+    # --- STATUS COUNTERS START ---
+    existing_keys = set(winners.keys())
+    new_movies = 0
+    updated_movies = 0
+    admin_locked_cnt = 0
+    # -----------------------------
+
     for idx, row in enumerate(raw_items, start=1):
         seq = existing_count + idx
         if row.get("kind") == "show":
@@ -1186,9 +1193,15 @@ def main():
         dkey = rec["_dedup_key"]
         if dkey in winners:
             old_pack, old_rec = winners[dkey]
+            if is_admin_item(old_rec):
+                admin_locked_cnt += 1
+            else:
+                updated_movies += 1
             merged = merge_pack_record(old_rec, rec)
             winners[dkey] = (old_pack if is_admin_item(old_rec) else pack, merged)
         else:
+            new_movies += 1
+            existing_keys.add(dkey)
             winners[dkey] = (pack, rec)
 
     if backfill:
@@ -1203,10 +1216,22 @@ def main():
         seen_per_pack[pack].add(dkey)
         grouped[pack].append(rec)
 
+    # --- PER-MOVIE LINK LOG & TOTAL LINKS ---
+    total_links = 0
+    for pack_name, recs in grouped.items():
+        for rec in recs:
+            v_cnt = len(rec.get("versions") or [])
+            e_cnt = len(rec.get("episodes") or [])
+            total_links += v_cnt + e_cnt
+            if pack_name == "movies" and rec.get("source_site") == "tvtoon":
+                print(f"[MOVIE] {rec.get('clean_name')} ({rec.get('year')}) tmdb={rec.get('tmdb_id')} links={v_cnt}")
+    # ----------------------------------------
+
     for pack, (p_dir, prefix, child_key, spot_name) in PACK_DIRS.items():
         write_year_sharded_pack(pack, p_dir, prefix, child_key, spot_name, grouped[pack])
 
     build_strict_collections(grouped["movies"], workers=workers)
+    print(f"[STATUS] +{new_movies} new | ~{updated_movies} updated | admin_locked={admin_locked_cnt} | total_links={total_links}")
     print(f"[BUILD V8 DONE] Completed in {round(time.time() - t0, 2)}s (6 buckets + 30GB+ ALL + no HDR/codec block + TA-first)")
 
 
