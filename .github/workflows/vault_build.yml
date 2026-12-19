@@ -17,6 +17,10 @@ on:
         description: "Parallel TMDb workers"
         required: false
         default: "10"
+      pages:
+        description: "tvtoon category pages to scrape"
+        required: false
+        default: "3"
 
 permissions:
   contents: write
@@ -34,6 +38,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
+      - name: Scrape tvtoon movies into store/_sources/tvtoon.json
+        env:
+          TVTOON_MAX_PAGES: ${{ github.event.inputs.pages || '3' }}
+        run: |
+          python3 scraper/tvtoon_scraper.py
 
       - name: Run scraper/vault_build.py
         env:
@@ -56,6 +66,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "No store changes to commit."
           else
-            git commit -m "chore(build): vault_build packs & spot feeds ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git commit -m "chore(build): scrape tvtoon + vault_build packs ($(date -u +'%Y-%m-%d %H:%M UTC'))"
             git push
           fi
