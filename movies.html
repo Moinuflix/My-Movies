@@ -3,434 +3,278 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#08090d">
-<title>MoinuFlix — Movies Catalog (store/m_pack)</title>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="theme-color" content="#070b14">
+<title>MoinuFlix — Movies</title>
 <style>
-:root{--bg:#08090d;--panel:#11131b;--panel2:#191c27;--line:#292d3a;--text:#f5f5f7;--muted:#a3a6b2;--pink:#e83d9b;--gold:#f2bd57;--cyan:#6dd6ed;--green:#54d49b}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+:root{
+  --bg:#070b14;--surface:#0e1524;--surface2:#152036;--line:#22304d;
+  --text:#f1f5ff;--muted:#90a0c0;--accent:#2563eb;--accent2:#06b6d4;
+  --gold:#f59e0b;--green:#10b981;--red:#ef4444;--red-bg:#2a0f17
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 12% 0%,#12203f 0%,var(--bg) 52%);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
 button,input,select{font:inherit}button{cursor:pointer}
-.topbar{position:sticky;top:0;z-index:30;background:#090a0fee;backdrop-filter:blur(16px);border-bottom:1px solid #ffffff12;padding:12px clamp(12px,3vw,34px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.brand{font-size:19px;font-weight:900;letter-spacing:-.5px}.brand span{color:var(--pink)}
-.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-input,select{min-width:0;background:#151722;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
-input:focus,select:focus{border-color:var(--pink);box-shadow:0 0 0 3px #e83d9b1c}
-button,.btn{border:1px solid var(--line);background:#171a24;color:var(--text);border-radius:10px;padding:10px 13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-button:hover,.btn:hover{border-color:#e83d9b88;background:#202330}
-.hero{min-height:330px;position:relative;display:flex;align-items:flex-end;padding:clamp(22px,5vw,54px);background:linear-gradient(90deg,#08090df5 0%,#08090dca 45%,#08090d22 100%),linear-gradient(0deg,#08090d 0%,transparent 55%),#151722;overflow:hidden}
-.hero:before{content:"";position:absolute;inset:0;background-image:var(--hero-img);background-position:center 28%;background-size:cover;opacity:.5;z-index:0}
-.hero-content{position:relative;z-index:1;max-width:760px}.eyebrow{color:var(--pink);font-weight:900;text-transform:uppercase;letter-spacing:2px;font-size:11px}
-.hero h1{font-size:clamp(28px,5vw,50px);line-height:1.05;margin:10px 0 12px;letter-spacing:-1.2px;text-shadow:0 3px 22px #000}
-.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#e5e5e8;font-size:13px;font-weight:700}.meta span{background:#ffffff16;border:1px solid #ffffff20;border-radius:6px;padding:5px 8px}
-.hero p{max-width:640px;color:#d2d2d7;line-height:1.55;font-size:14px;margin:14px 0}
-main{max-width:1600px;margin:auto;padding:20px clamp(12px,3vw,34px) 70px}
-.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}.toolbar #searchBox{flex:1;min-width:180px}.status{font-size:12px;color:var(--muted);margin-left:auto}
-.section-title{font-size:19px;font-weight:850;margin:18px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.section-left{display:flex;align-items:center;gap:10px}.section-left:before{content:"";width:4px;height:20px;background:var(--pink);border-radius:8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:15px}
-.card{min-width:0;border:1px solid #ffffff12;background:#11131b;border-radius:13px;overflow:hidden;cursor:pointer;transition:.18s transform,.18s border-color}
-.card:hover{transform:translateY(-3px);border-color:#e83d9b99}
-.poster{height:265px;position:relative;background:linear-gradient(140deg,#252938,#11131b);overflow:hidden}
-.poster img{width:100%;height:100%;object-fit:cover;display:block}.poster-fallback{height:100%;display:grid;place-items:center;color:#777;font-weight:900;font-size:36px}
-.year-tag,.count-tag{position:absolute;top:9px;background:#08090ddc;border:1px solid #ffffff25;border-radius:6px;padding:5px 7px;font-size:11px;font-weight:800}.year-tag{left:9px}.count-tag{right:9px;color:var(--cyan)}
-.card-info{padding:12px}.card-title{font-size:14px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card-sub{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.45;min-height:32px}
-.badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;align-items:center}.badge{font-size:10px;font-weight:800;padding:4px 7px;border-radius:5px;background:#e83d9b1c;border:1px solid #e83d9b4a;color:#ff9bcf}.badge.blue{background:#6dd6ed18;border-color:#6dd6ed44;color:#8ee5f5}.badge.gold{background:#f2bd5718;border-color:#f2bd5744;color:#f7d18a}.badge.green{background:#54d49b18;border-color:#54d49b44;color:#7ef0be}
-.ott-pill{display:inline-flex;align-items:center;gap:5px;background:#121520;border:1px solid #ffffff20;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:800;color:#e5e7eb}
-.ott-pill img{width:14px;height:14px;object-fit:contain;border-radius:3px;background:#fff;padding:1px}
-.pager{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:26px;padding:14px;background:#11131b;border:1px solid #ffffff12;border-radius:14px}
-.pager-info{font-size:13px;font-weight:800;color:var(--gold);padding:0 10px}
-.empty{padding:45px 15px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
-.backdrop{position:fixed;inset:0;z-index:60;background:#000d;display:none;align-items:center;justify-content:center;padding:14px}.backdrop.open{display:flex}
-.modal{width:min(840px,100%);max-height:92dvh;overflow:auto;background:#10121a;border:1px solid #ffffff20;border-radius:16px;box-shadow:0 20px 80px #000b}
-.modal-head{position:sticky;top:0;z-index:2;background:#10121af2;backdrop-filter:blur(10px);padding:15px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
-.modal-head h2{font-size:18px;margin:0}.modal-body{padding:18px;display:grid;gap:14px}
-.detail-hero{display:grid;grid-template-columns:145px 1fr;gap:18px}.detail-hero img{width:100%;border-radius:10px;max-height:220px;object-fit:cover}.detail-title{font-size:24px;font-weight:900;margin:0 0 8px}.overview{font-size:13px;line-height:1.6;color:#c6c8d0}
-.version{background:#171a24;border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
-.version-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}.version-name{font-weight:850;color:var(--cyan);font-size:15px}.version-meta{color:var(--muted);font-size:12px;line-height:1.6}
-.audio-box{background:#11131b;border:1px solid #ffffff12;border-radius:9px;padding:9px 11px;font-size:12px;line-height:1.6}
-.toast{position:fixed;z-index:100;bottom:18px;left:50%;transform:translateX(-50%);background:#f2bd57;color:#151515;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:850;display:none;max-width:calc(100% - 24px);box-shadow:0 8px 30px #0008}
-@media(max-width:700px){.topbar{align-items:flex-start}.brand{width:100%}.actions{width:100%}.actions button,.actions .btn{flex:1;justify-content:center}.hero{min-height:300px;padding:24px 16px}.hero h1{font-size:30px}.toolbar{display:grid;grid-template-columns:1fr 1fr}.toolbar #searchBox{grid-column:1/-1}.status{grid-column:1/-1;margin:0}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.poster{height:clamp(170px,58vw,250px)}.card-info{padding:9px}.card-title{font-size:12px}.card-sub{font-size:10px}.detail-hero{grid-template-columns:90px 1fr;gap:12px}.detail-title{font-size:19px}.modal-body{padding:13px}}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(7,11,20,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px 14px;display:grid;gap:8px}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:17px;text-decoration:none;color:var(--text)}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent2);box-shadow:0 0 12px var(--accent2)}
+.brand span{color:var(--accent2)}
+.quick-menu{display:flex;gap:6px;align-items:center}
+.nav-link,.btn{background:var(--surface);border:1px solid var(--line);color:var(--text);text-decoration:none;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:750;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.nav-link.active,.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.green{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.45);color:#6ee7b7}
+.search-wrap{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.search-wrap #searchBox{grid-column:1/-1}
+.inp{width:100%;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--text);font-size:12.5px;outline:none}
+.inp:focus{border-color:var(--accent2)}
+main{max-width:1480px;margin:0 auto;padding:12px 14px 64px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:9px 10px}
+.stat-k{font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase}.stat-v{font-size:15px;font-weight:900;margin-top:2px}
+.stat-v.green{color:var(--green)}.stat-v.gold{color:var(--gold)}.stat-v.cyan{color:var(--accent2)}.stat-v.red{color:var(--red)}
+.year-group{margin-bottom:14px}
+.year-head{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;margin-bottom:10px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent2);border-radius:10px;font-size:13px;font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+@media(min-width:680px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.search-wrap{grid-template-columns:2fr 1fr 1fr 1fr}.search-wrap #searchBox{grid-column:auto}}
+@media(min-width:1080px){.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}}
+.card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:13px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:border-color .16s ease}
+.card:hover{border-color:var(--accent2)}
+.card.zero-link{background:var(--red-bg);border:1.5px solid var(--red);box-shadow:0 0 0 1px rgba(239,68,68,.25)}
+.card.zero-link .meta{background:rgba(239,68,68,.12)}
+.poster-box{position:relative;aspect-ratio:2/3;background:var(--surface2);overflow:hidden}
+.poster-box img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.poster-ph{width:100%;height:100%;display:grid;place-items:center;font-weight:900;font-size:26px;color:rgba(255,255,255,.22)}
+.top-tags{position:absolute;top:7px;left:7px;display:flex;gap:4px;flex-wrap:wrap}
+.tag{background:rgba(7,11,20,.88);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:10px;font-weight:850;padding:3px 6px;border-radius:6px}
+.tag.gold{color:var(--gold);border-color:rgba(245,158,11,.45)}
+.bottom-strip{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 6px;background:linear-gradient(to top,rgba(7,11,20,.95),transparent);display:flex;justify-content:space-between;gap:6px}
+.id-pill{background:var(--accent);color:#fff;font-size:10px;font-weight:900;padding:2px 6px;border-radius:5px}
+.gb-pill{background:rgba(7,11,20,.92);color:var(--green);border:1px solid rgba(16,185,129,.45);font-size:10px;font-weight:900;padding:2px 6px;border-radius:5px}
+.gb-pill.zero{background:var(--red);color:#fff;border-color:var(--red)}
+.meta{padding:9px 10px 11px}.title{font-size:13px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sub{font-size:11px;color:var(--muted);margin-top:3px}
+.card.zero-link .sub{color:#fca5a5;font-weight:750}
+.pager{margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.backdrop{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.85);display:none;align-items:flex-end;justify-content:center}
+@media(min-width:720px){.backdrop{align-items:center;padding:18px}}.backdrop.open{display:flex}
+.sheet{background:var(--surface);border:1px solid var(--line);width:100%;max-width:820px;max-height:92dvh;overflow:auto;border-radius:18px 18px 0 0}
+@media(min-width:720px){.sheet{border-radius:16px}}
+.sheet-head{position:sticky;top:0;background:rgba(14,21,36,.96);padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sheet-head h2{margin:0;font-size:16px}
+.sheet-body{padding:16px;display:grid;gap:10px}
+.ver-card{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:11px 13px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:680px){.stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">🎬 MOINU<span>FLIX</span> <small style="font-size:10px;color:#9da0ad">MOVIES CATALOG</small></div>
-  <div class="actions">
-    <a class="btn" href="movies_admin.html">🛠 Admin Studio</a>
-    <button onclick="loadCatalog(true)" aria-label="Refresh">↻ Refresh</button>
+  <div class="top-row">
+    <a class="brand" href="movies.html"><span class="dot"></span> MOINU<span>FLIX</span></a>
+    <div class="quick-menu">
+      <a class="nav-link active" href="movies.html">Movies</a>
+      <a class="nav-link" href="series.html">Series</a>
+      <button class="btn" onclick="loadCatalog(true)" aria-label="Refresh">↻</button>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <input id="searchBox" class="inp" type="search" placeholder="Search movies, ID, OTT..." oninput="resetAndRender()">
+    <select id="langBox" class="inp" onchange="onLangChange()">
+      <option value="ALL">All Languages</option>
+      <option value="ta">Tamil</option>
+      <option value="hi">Hindi</option>
+      <option value="te">Telugu</option>
+      <option value="ml">Malayalam</option>
+      <option value="kn">Kannada</option>
+      <option value="en">English</option>
+      <option value="ja">Japanese</option>
+      <option value="ko">Korean</option>
+      <option value="z0">Other</option>
+    </select>
+    <select id="yearBox" class="inp" onchange="resetAndRender()">
+      <option value="ALL">All Years</option>
+    </select>
+    <select id="qualBox" class="inp" onchange="resetAndRender()">
+      <option value="ALL">All Qualities</option>
+      <option value="4K">4K UHD</option>
+      <option value="1080p">1080p</option>
+      <option value="ZERO">0 Links (Red)</option>
+    </select>
   </div>
 </header>
-
-<section class="hero" id="hero">
- <div class="hero-content">
-  <div class="eyebrow">MoinuFlix Synced Catalog • store/m_pack/ • Clean Viewer</div>
-  <h1 id="heroTitle">Your Movie Library</h1>
-  <div class="meta" id="heroMeta"><span>Loading store/m_pack/…</span></div>
-  <p id="heroPlot">Browse movies by language pack, quality, audio tracks, and OTT source.</p>
- </div>
-</section>
-
 <main>
- <div class="toolbar">
-  <input id="searchBox" type="search" placeholder="Search movie name, year, IMDb/TMDb, language..." oninput="resetPageAndRender()">
-  <select id="langBox" onchange="onLanguageChange()">
-    <option value="ALL">All Languages (m_pack merged)</option>
-    <option value="ta">Tamil (m_ta.json)</option>
-    <option value="hi">Hindi (m_hi.json)</option>
-    <option value="te">Telugu (m_te.json)</option>
-    <option value="ml">Malayalam (m_ml.json)</option>
-    <option value="kn">Kannada (m_kn.json)</option>
-    <option value="en">English (m_en.json)</option>
-    <option value="ja">Japanese (m_ja.json)</option>
-    <option value="ko">Korean (m_ko.json)</option>
-    <option value="z0">Other (m_z0.json)</option>
-  </select>
-  <select id="qualBox" onchange="resetPageAndRender()">
-    <option value="ALL">All Qualities</option>
-    <option value="4K">4K UHD / 2160p</option>
-    <option value="1080p">1080p</option>
-    <option value="720p">720p</option>
-  </select>
-  <select id="ottFilterBox" onchange="resetPageAndRender()"><option value="ALL">All OTT Sources</option></select>
-  <div class="status" id="statusLine">Loading store/m_pack/…</div>
- </div>
-
- <div class="section-title">
-   <div class="section-left" id="sectionHeading">All Movies (store/m_pack/)</div>
-   <div style="font-size:12px;color:var(--muted)" id="pageSummary">Page 1</div>
- </div>
- <div class="grid" id="grid"></div>
-
- <div class="pager" id="pagerBar">
-   <button id="prevBtn" onclick="changePage(-1)">◀ Prev 12</button>
-   <span class="pager-info" id="pageIndicator">Page 1 of 1</span>
-   <button id="nextBtn" onclick="changePage(1)">Next 12 ▶</button>
- </div>
+  <section class="stats">
+    <div class="stat"><div class="stat-k">Titles</div><div class="stat-v" id="stTotal">0</div></div>
+    <div class="stat"><div class="stat-k">Total GB</div><div class="stat-v green" id="stGb">0 GB</div></div>
+    <div class="stat"><div class="stat-k">4K</div><div class="stat-v gold" id="st4k">0</div></div>
+    <div class="stat"><div class="stat-k">0 Links</div><div class="stat-v red" id="stZero">0</div></div>
+  </section>
+  <div id="groupedGrid"></div>
+  <div class="pager">
+    <button class="btn" id="prevBtn" onclick="stepPage(-1)">◀ Prev</button>
+    <span id="pageLbl" style="font-weight:850;color:var(--gold)">1 / 1</span>
+    <button class="btn" id="nextBtn" onclick="stepPage(1)">Next ▶</button>
+  </div>
 </main>
-
-<div class="backdrop" id="detailModal" onclick="if(event.target===this)closeModal('detailModal')">
- <div class="modal">
-   <div class="modal-head"><h2 id="dTitle">Movie details</h2><button onclick="closeModal('detailModal')">✕</button></div>
-   <div class="modal-body" id="dBody"></div>
- </div>
+<div class="backdrop" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="mTitle">Details</h2><button class="btn" onclick="closeModal()">✕</button></div>
+    <div class="sheet-body" id="mBody"></div>
+  </div>
 </div>
-
-<div class="toast" id="toast"></div>
-
 <script>
-const STORE_MPACK_BASE = "https://raw.githubusercontent.com/Moinuflix/My-Movies/main/store/m_pack";
-const STORE_ROOT_BASE = "https://raw.githubusercontent.com/Moinuflix/My-Movies/main/store";
-const DATA_LEGACY_BASE = "https://raw.githubusercontent.com/Moinuflix/My-Movies/main/data";
+// Basic anti-scraping / automated headless deterrent
+(function(){
+  if (navigator.webdriver) {
+    document.body.innerHTML = "<div style='padding:40px;text-align:center;color:#ef4444;font-weight:800'>Automated scraping is not permitted.</div>";
+    throw new Error("Blocked");
+  }
+  document.addEventListener("contextmenu", e => e.preventDefault());
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && ["u","s","c","i","j"].includes(e.key.toLowerCase())) e.preventDefault();
+    if (e.key === "F12") e.preventDefault();
+  });
+})();
 
-const LANG_SHARDS = {
-  ta: {label: "Tamil", file: "m_ta.json"},
-  hi: {label: "Hindi", file: "m_hi.json"},
-  te: {label: "Telugu", file: "m_te.json"},
-  ml: {label: "Malayalam", file: "m_ml.json"},
-  kn: {label: "Kannada", file: "m_kn.json"},
-  en: {label: "English", file: "m_en.json"},
-  ja: {label: "Japanese", file: "m_ja.json"},
-  ko: {label: "Korean", file: "m_ko.json"},
-  z0: {label: "Other", file: "m_z0.json"}
-};
-
-const OTT_TAG_MAP = {
-  NF: "Netflix", AMZN: "Prime Video", DSNP: "JioHotstar", JHS: "JioHotstar",
-  SLIV: "SonyLIV", ZEE5: "ZEE5", SNXT: "Sun NXT", SUNXT: "Sun NXT",
-  AHA: "Aha", HOI: "Hoichoi", ETV: "ETV Win", MMAX: "ManoramaMAX",
-  MXP: "Amazon MX Player", ATVP: "Apple TV+", LGP: "Lionsgate Play",
-  MUBI: "MUBI", CR: "Crunchyroll", DSCP: "Discovery+", CHPL: "Chaupal",
-  SHMR: "ShemarooMe", FC: "FanCode", STG: "Stage", SS: "Simply South",
-  YT: "YouTube Movies", BLURAY: "BluRay"
-};
-
-const PAGE_SIZE = 12;
-let OTT_LOGOS = {};
-let SHARD_CACHE = {};
-let ACTIVE_LIST = [];
-let CURRENT_PAGE = 1;
+const MPACK_BASE = "https://raw.githubusercontent.com/Moinuflix/My-Movies/main/store/m_pack";
+const LANGS = {ta:"m_ta.json",hi:"m_hi.json",te:"m_te.json",ml:"m_ml.json",kn:"m_kn.json",en:"m_en.json",ja:"m_ja.json",ko:"m_ko.json",z0:"m_z0.json"};
+const PAGE_SIZE = 20;
+let CACHE = {}, ITEMS = [], PAGE = 1, TOTAL_PAGES = 1;
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const safeImage = s => {
-  if (!s) return "";
-  const fixed = String(s).trim().replace(/^http:\/\//i, "https://");
-  try { const u = new URL(fixed); return u.protocol === "https:" ? u.href : ""; } catch { return ""; }
-};
-const varsOf = m => Array.isArray(m.versions) ? m.versions : [];
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeImg = u => { if(!u) return ""; const f=String(u).trim().replace(/^http:\/\//i,"https://"); try{const p=new URL(f);return p.protocol==="https:"?p.href:"";}catch{return "";} };
 const titleOf = m => m.clean_name || m.title || m.release_name || "Untitled";
+const varsOf = m => Array.isArray(m.versions) ? m.versions.filter(v => v && (v.file_id || v.gdflix_id || v.gdflix_url)) : [];
+const parseSizeGb = v => { const m=String(v||"").replace(",",".").match(/(\d+(?:\.\d+)?)\s*(TB|GB|MB|KB)?/i); if(!m) return 0; const n=parseFloat(m[1]),u=(m[2]||"GB").toUpperCase(); return u==="TB"?n*1024:u==="MB"?n/1024:u==="KB"?n/(1024*1024):n; };
+const totalGb = m => { const s=new Set(); let sum=0; for(const v of varsOf(m)){ const id=String(v.file_id||v.gdflix_id||"").toLowerCase(); if(id&&s.has(id)) continue; if(id) s.add(id); sum+=parseSizeGb(v.size); } return sum; };
+const fmtGb = gb => gb>=1024?`${(gb/1024).toFixed(2)} TB`:`${gb.toFixed(2)} GB`;
+const gdLink = v => v.gdflix_url && /^https?:\/\//i.test(v.gdflix_url) ? v.gdflix_url : (v.file_id||v.gdflix_id ? `https://gdflix.dev/file/${v.file_id||v.gdflix_id}` : "");
+function closeModal(){ $("modal").classList.remove("open"); }
 
-function normLangCode(raw) {
-  const s = String(raw || "").trim().toLowerCase();
-  const map = {tamil:"ta",ta:"ta",hindi:"hi",hi:"hi",telugu:"te",te:"te",malayalam:"ml",ml:"ml",kannada:"kn",kn:"kn",english:"en",en:"en",japanese:"ja",ja:"ja",korean:"ko",ko:"ko",other:"z0",z0:"z0"};
-  return LANG_SHARDS[map[s] || s] ? (map[s] || s) : "z0";
-}
-function shardFileForLang(code) { return (LANG_SHARDS[normLangCode(code)] || LANG_SHARDS.z0).file; }
-function toast(s) { $("toast").textContent = s; $("toast").style.display = "block"; clearTimeout(window.__toast); window.__toast = setTimeout(() => $("toast").style.display = "none", 3200); }
-function closeModal(id) { $(id).classList.remove("open"); }
-
-function normalizeOttName(raw) {
-  const s = String(raw || "").trim();
-  if (!s) return "";
-  return OTT_TAG_MAP[s.toUpperCase()] || s;
-}
-
-function parseSizeGb(sizeStr) {
-  const raw = String(sizeStr || "").replace(",", ".").trim();
-  const m = raw.match(/(\d+(?:\.\d+)?)\s*(TB|GB|MB|KB)?/i);
-  if (!m) return Number.MAX_SAFE_INTEGER;
-  const val = parseFloat(m[1]);
-  const u = (m[2] || "GB").toUpperCase();
-  if (u === "TB") return val * 1024;
-  if (u === "MB") return val / 1024;
-  if (u === "KB") return val / (1024 * 1024);
-  return val;
+async function fetchShard(c,force=false){
+  if(!force && CACHE[c]) return CACHE[c];
+  try{
+    const r = await fetch(`${MPACK_BASE}/${LANGS[c]}${force?`?t=${Date.now()}`:""}`);
+    if(!r.ok) return (CACHE[c]=[]);
+    const d = await r.json();
+    return (CACHE[c] = Array.isArray(d) ? d : (d?.items || []));
+  }catch{ return (CACHE[c]=[]); }
 }
 
-function roundedGbBadge(size) {
-  const gb = parseSizeGb(size);
-  if (!Number.isFinite(gb) || gb === Number.MAX_SAFE_INTEGER) return "";
-  return gb < 1 ? `[${Math.round(gb * 1024)}MB]` : `[${Math.round(gb)}GB]`;
+function populateYearDropdown(){
+  const cur = $("yearBox").value;
+  const years = [...new Set(ITEMS.map(m => String(m.year || "").trim()).filter(y => /^\d{4}$/.test(y)))].sort((a,b) => Number(b) - Number(a));
+  $("yearBox").innerHTML = `<option value="ALL">All Years</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("");
+  if (years.includes(cur)) $("yearBox").value = cur;
 }
 
-function ottBadgeHtml(ottRaw) {
-  const ottName = normalizeOttName(ottRaw);
-  if (!ottName) return "";
-  const logo = safeImage(OTT_LOGOS[ottName] || OTT_LOGOS[String(ottRaw || "").toUpperCase()] || "");
-  return `<span class="ott-pill">${logo ? `<img src="${esc(logo)}" alt="" onerror="this.style.display='none'">` : ""}${esc(ottName)}</span>`;
-}
-
-function computeSummary(m) {
-  const vs = varsOf(m);
-  const quals = Array.isArray(m.qualities) ? [...m.qualities] : [];
-  const auds = Array.isArray(m.audio_tags) ? [...m.audio_tags] : [];
-  const langs = Array.isArray(m.available_languages) ? [...m.available_languages] : [];
-  const otts = [];
-  if (m.ott_tag) {
-    const o = normalizeOttName(m.ott_tag);
-    if (o && !otts.includes(o)) otts.push(o);
-  }
-  for (const oRaw of (m.otts || [])) {
-    const o = normalizeOttName(oRaw);
-    if (o && !otts.includes(o)) otts.push(o);
-  }
-  for (const v of vs) {
-    const qTag = v.version || v.resolution || "";
-    if (qTag && !quals.includes(qTag)) quals.push(qTag);
-    for (const l of (v.available_languages || [])) if (!langs.includes(l)) langs.push(l);
-    for (const a of (v.audio || [])) {
-      for (const k of ["channels", "format", "codec"]) {
-        if (a[k] && !auds.includes(a[k])) auds.push(a[k]);
-      }
-    }
-    if (v.source_ott) {
-      const vo = normalizeOttName(v.source_ott);
-      if (vo && !otts.includes(vo)) otts.push(vo);
-    }
-  }
-  return {quals, auds, langs, otts};
-}
-
-async function fetchJsonSafe(urls) {
-  for (const u of urls) {
-    try {
-      const r = await fetch(u);
-      if (r.ok) return await r.json();
-    } catch (_) {}
-  }
-  return null;
-}
-
-async function fetchShard(code, force = false) {
-  const c = normLangCode(code);
-  if (!force && SHARD_CACHE[c]) return SHARD_CACHE[c];
-  const file = shardFileForLang(c);
-  const qs = force ? `?t=${Date.now()}` : "";
-  const data = await fetchJsonSafe([`${STORE_MPACK_BASE}/${file}${qs}`]);
-  const rows = Array.isArray(data) ? data : (Array.isArray(data?.items) ? data.items : []);
-  rows.forEach(m => {
-    if (Array.isArray(m.versions)) m.versions.sort((a, b) => parseSizeGb(a.size) - parseSizeGb(b.size));
-  });
-  SHARD_CACHE[c] = rows;
-  return rows;
-}
-
-async function loadCatalog(force = false) {
-  $("statusLine").textContent = "Loading store/m_pack/…";
-  const qs = force ? `?t=${Date.now()}` : "";
-  const logos = await fetchJsonSafe([
-    `${STORE_ROOT_BASE}/ott_logos.json${qs}`,
-    `${DATA_LEGACY_BASE}/movies/ott_logos.json${qs}`,
-    `${DATA_LEGACY_BASE}/ott_logos.json${qs}`
-  ]);
-  if (logos && typeof logos === "object" && !Array.isArray(logos)) OTT_LOGOS = logos;
-  if (force) SHARD_CACHE = {};
-  await onLanguageChange(force);
-  populateOttFilter();
-  toast(`Loaded ${ACTIVE_LIST.length} movies from store/m_pack/`);
-}
-
-function populateOttFilter() {
-  const set = new Set();
-  for (const m of ACTIVE_LIST) {
-    for (const o of computeSummary(m).otts) set.add(o);
-  }
-  const cur = $("ottFilterBox").value;
-  $("ottFilterBox").innerHTML = `<option value="ALL">All OTT Sources (${set.size})</option>` +
-    [...set].sort().map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join("");
-  if ([...set].includes(cur)) $("ottFilterBox").value = cur;
-}
-
-async function onLanguageChange(force = false) {
-  CURRENT_PAGE = 1;
-  const lang = $("langBox").value;
-  if (lang === "ALL") {
-    $("statusLine").textContent = "Loading all 9 store/m_pack/*.json shards…";
-    const allChunks = await Promise.all(Object.keys(LANG_SHARDS).map(c => fetchShard(c, force)));
-    const seen = new Set();
-    const merged = [];
-    for (const chunk of allChunks) {
-      for (const m of chunk) {
-        const k = String(m.id || "") || (m.tmdb_id ? `tmdb_${m.tmdb_id}` : `${titleOf(m).toLowerCase()}_${m.year || ""}`);
-        if (k && seen.has(k)) continue;
-        if (k) seen.add(k);
-        merged.push(m);
-      }
-    }
-    ACTIVE_LIST = merged;
-    $("sectionHeading").textContent = "All Movies (store/m_pack/ merged)";
+async function loadCatalog(force=false){ if(force) CACHE={}; await onLangChange(force); }
+async function onLangChange(force=false){
+  PAGE = 1;
+  const l = $("langBox").value;
+  if(l === "ALL"){
+    const ch = await Promise.all(Object.keys(LANGS).map(c => fetchShard(c, force)));
+    const seen = new Set(), out = [];
+    for(const a of ch) for(const m of a){ const k = String(m.id || titleOf(m)); if(seen.has(k)) continue; seen.add(k); out.push(m); }
+    ITEMS = out;
   } else {
-    const info = LANG_SHARDS[lang] || LANG_SHARDS.z0;
-    $("statusLine").textContent = `Loading store/m_pack/${info.file}…`;
-    ACTIVE_LIST = await fetchShard(lang, force);
-    $("sectionHeading").textContent = `${info.label} Movies (store/m_pack/${info.file})`;
+    ITEMS = await fetchShard(l, force);
   }
-  populateOttFilter();
+  ITEMS.sort((a,b) => (Number(b.year||0) - Number(a.year||0)) || (Number(String(b.id||"").replace(/\D+/g,"")||0) - Number(String(a.id||"").replace(/\D+/g,"")||0)));
+  populateYearDropdown();
   render();
 }
+function resetAndRender(){ PAGE=1; render(); }
+function stepPage(d){ PAGE=Math.min(TOTAL_PAGES,Math.max(1,PAGE+d)); render(); window.scrollTo({top:0,behavior:"smooth"}); }
 
-function resetPageAndRender() { CURRENT_PAGE = 1; render(); }
-function changePage(delta) { CURRENT_PAGE += delta; render(); window.scrollTo({top: 0, behavior: "smooth"}); }
-
-function render() {
+function render(){
   const q = $("searchBox").value.trim().toLowerCase();
   const qual = $("qualBox").value;
-  const ottF = $("ottFilterBox").value;
+  const yrF = $("yearBox").value;
 
-  const filtered = ACTIVE_LIST.map((m, index) => ({m, index})).filter(({m}) => {
-    const sum = computeSummary(m);
-    if (qual !== "ALL") {
-      const target = qual === "4K" ? "2160" : qual.toUpperCase();
-      const qHay = [...sum.quals, ...varsOf(m).map(v => `${v.version || ""} ${v.resolution || ""}`)].join(" ").toUpperCase();
-      if (!qHay.includes(target) && !(qual === "4K" && qHay.includes("4K"))) return false;
+  const filtered = ITEMS.map((m,idx)=>({m,idx})).filter(({m})=>{
+    const vs = varsOf(m);
+    if (yrF !== "ALL" && String(m.year || "") !== yrF) return false;
+    if (qual === "ZERO") {
+      if (vs.length > 0) return false;
+    } else if (qual !== "ALL") {
+      const t = qual === "4K" ? "2160" : qual.toUpperCase();
+      const b = [...(m.qualities||[]), ...vs.map(v=>`${v.version||""} ${v.resolution||""}`)].join(" ").toUpperCase();
+      if (!b.includes(t) && !(qual === "4K" && b.includes("4K"))) return false;
     }
-    if (ottF !== "ALL" && !sum.otts.includes(ottF)) return false;
-    const hay = [m.id, m.tmdb_id, m.imdb_id, m.clean_name, m.release_name, m.title, m.year, m.ott_tag, m.source_site, m.plot, ...sum.quals, ...sum.auds, ...sum.langs, ...sum.otts].join(" ").toLowerCase();
-    return !q || hay.includes(q);
+    return !q || [m.id,m.clean_name,m.release_name,m.year,m.ott_tag].join(" ").toLowerCase().includes(q);
   });
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  if (CURRENT_PAGE > totalPages) CURRENT_PAGE = totalPages;
-  if (CURRENT_PAGE < 1) CURRENT_PAGE = 1;
+  TOTAL_PAGES = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  PAGE = Math.min(Math.max(1, PAGE), TOTAL_PAGES);
+  const slice = filtered.slice((PAGE-1)*PAGE_SIZE, PAGE*PAGE_SIZE);
 
-  const startIdx = (CURRENT_PAGE - 1) * PAGE_SIZE;
-  const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
-
-  $("statusLine").textContent = `Showing ${filtered.length} / ${ACTIVE_LIST.length} movies`;
-  $("pageSummary").textContent = `Showing ${filtered.length ? startIdx + 1 : 0}–${Math.min(startIdx + PAGE_SIZE, filtered.length)} of ${filtered.length}`;
-  $("pageIndicator").textContent = `Page ${CURRENT_PAGE} of ${totalPages}`;
-  $("prevBtn").disabled = CURRENT_PAGE <= 1;
-  $("nextBtn").disabled = CURRENT_PAGE >= totalPages;
-
-  $("grid").innerHTML = pageItems.length ? pageItems.map(({m, index}) => {
-    const img = safeImage(m.poster || m.fanart);
-    const sum = computeSummary(m);
-    const langCode = normLangCode(m.orig_lang);
-    const langLabel = (LANG_SHARDS[langCode] || LANG_SHARDS.z0).label;
-    const subParts = [];
-    if (sum.quals.length) subParts.push(sum.quals.join(" · "));
-    if (sum.auds.length) subParts.push(sum.auds.join(" · "));
-    if (!subParts.length && sum.langs.length) subParts.push(sum.langs.join(", "));
-
-    return `<article class="card" onclick="openMovie(${index})">
-      <div class="poster">
-        ${img ? `<img src="${esc(img)}" loading="lazy" alt="" onerror="this.style.display='none'">` : `<div class="poster-fallback">${esc(titleOf(m).slice(0,2).toUpperCase())}</div>`}
-        <span class="year-tag">${esc(m.year || "MOVIE")}</span>
-        <span class="count-tag">${esc(langLabel.toUpperCase())}</span>
-      </div>
-      <div class="card-info">
-        <div class="card-title">${esc(titleOf(m))}${m.year ? ` (${esc(m.year)})` : ""}</div>
-        <div class="card-sub">${esc(subParts.join(" • ") || `${langLabel} • Click for details`)}</div>
-        <div class="badges">
-          <span class="badge">${esc(m.id || "m-0001")}</span>
-          ${sum.quals.map(qTag => `<span class="badge gold">${esc(qTag)}</span>`).join("")}
-          ${sum.otts.map(o => ottBadgeHtml(o)).join("")}
-        </div>
-      </div>
-    </article>`;
-  }).join("") : `<div class="empty" style="grid-column:1/-1">No movies match this filter.</div>`;
-
-  const featured = pageItems[0]?.m || ACTIVE_LIST[0];
-  if (featured) {
-    $("heroTitle").textContent = `${titleOf(featured)}${featured.year ? ` (${featured.year})` : ""}`;
-    $("heroMeta").innerHTML = `<span>${esc(featured.id || "m-0001")}</span><span>${esc(featured.year || "Year")}</span>${featured.ott_tag ? `<span>${esc(normalizeOttName(featured.ott_tag))}</span>` : ""}${featured.tmdb_id ? `<span>TMDb ${esc(featured.tmdb_id)}</span>` : ""}`;
-    $("heroPlot").textContent = featured.plot || "Click any movie card to inspect available qualities, audio codecs, and file sizes.";
-    const bg = safeImage(featured.fanart || featured.poster);
-    $("hero").style.setProperty("--hero-img", bg ? `url("${bg}")` : "none");
+  let sumGb = 0, c4k = 0, cZero = 0;
+  for(const {m} of filtered){
+    const vs = varsOf(m);
+    if(!vs.length) cZero++;
+    sumGb += totalGb(m);
+    const b = [...(m.qualities||[]), ...vs.map(v=>`${v.version||""} ${v.resolution||""}`)].join(" ").toUpperCase();
+    if(b.includes("4K") || b.includes("2160")) c4k++;
   }
-}
+  $("stTotal").textContent = filtered.length;
+  $("stGb").textContent = fmtGb(sumGb);
+  $("st4k").textContent = c4k;
+  $("stZero").textContent = cZero;
+  $("pageLbl").textContent = `${PAGE} / ${TOTAL_PAGES}`;
+  $("prevBtn").disabled = PAGE <= 1;
+  $("nextBtn").disabled = PAGE >= TOTAL_PAGES;
 
-function openMovie(index) {
-  const m = ACTIVE_LIST[index];
-  if (!m) return;
-  const code = normLangCode(m.orig_lang);
-  const vs = [...varsOf(m)].sort((a, b) => parseSizeGb(a.size) - parseSizeGb(b.size));
-  const sum = computeSummary(m);
-  $("dTitle").textContent = `${titleOf(m)}${m.year ? ` (${m.year})` : ""}`;
-  const img = safeImage(m.poster || m.fanart);
-
-  $("dBody").innerHTML = `
-    <div class="detail-hero">
-      ${img ? `<img src="${esc(img)}" alt="">` : `<div class="poster-fallback">🎬</div>`}
-      <div>
-        <h3 class="detail-title">${esc(titleOf(m))}${m.year ? ` (${esc(m.year)})` : ""}</h3>
-        ${m.release_name && m.release_name !== titleOf(m) ? `<div style="font-size:12px;color:var(--gold);margin-bottom:6px">Release: ${esc(m.release_name)}</div>` : ""}
-        <div class="meta">
-          <span>${esc(m.id || "m-0001")}</span>
-          <span>store/m_pack/${esc(shardFileForLang(code))}</span>
-          ${m.tmdb_id ? `<span>TMDb: ${esc(m.tmdb_id)}</span>` : ""}
-          ${m.imdb_id ? `<span>IMDb: ${esc(m.imdb_id)}</span>` : ""}
-          ${m.source_site ? `<span>Source: ${esc(m.source_site)}</span>` : ""}
-        </div>
-        <p class="overview">${esc(m.plot || "No overview available.")}</p>
-        <div class="badges">
-          ${sum.quals.map(qTag => `<span class="badge gold">${esc(qTag)}</span>`).join("")}
-          ${sum.auds.map(aTag => `<span class="badge blue">${esc(aTag)}</span>`).join("")}
-          ${sum.langs.map(l => `<span class="badge green">${esc(l)}</span>`).join("")}
-          ${sum.otts.map(o => ottBadgeHtml(o)).join("")}
-        </div>
-      </div>
-    </div>
-    <h3 style="margin:4px 0">Available Versions (${vs.length}) — Sorted Ascending by Size</h3>
-    ${vs.map((v, i) => {
-      const szBadge = roundedGbBadge(v.size);
-      const audArr = Array.isArray(v.audio) ? v.audio : [];
-      const audTxt = audArr.map(a => [a.codec, a.channels, a.format, a.bitrate_kbps ? `${a.bitrate_kbps} kbps` : ""].filter(Boolean).join(" · ")).join(" | ");
-      return `<section class="version">
-        <div class="version-top">
-          <div>
-            <div class="version-name">${i + 1}. ${esc(v.version || v.resolution || "1080p")} ${szBadge ? `<span class="badge gold">${esc(szBadge)}</span>` : ""}</div>
-            <div style="font-size:12px;color:#cbd5e1;margin-top:4px">${esc([v.resolution, v.codec, v.size].filter(Boolean).join(" • "))}</div>
+  const groups = new Map();
+  for(const item of slice){
+    const y = String(item.m.year || "Other");
+    if(!groups.has(y)) groups.set(y, []);
+    groups.get(y).push(item);
+  }
+  $("groupedGrid").innerHTML = [...groups.keys()].sort((a,b)=>(b==="Other"?-1:Number(b))-(a==="Other"?-1:Number(a))).map(y => `
+    <section class="year-group">
+      <div class="year-head"><span>Year ${esc(y)}</span><span style="color:var(--accent2);font-size:11px">${groups.get(y).length} title(s)</span></div>
+      <div class="grid">${groups.get(y).map(({m,idx}) => {
+        const img = safeImg(m.poster || m.fanart);
+        const vs = varsOf(m);
+        const isZero = vs.length === 0;
+        const gb = totalGb(m);
+        return `<article class="card ${isZero ? "zero-link" : ""}" onclick="openDetail(${idx})">
+          <div class="poster-box">
+            ${img ? `<img src="${esc(img)}" loading="lazy" alt="">` : `<div class="poster-ph">${esc(titleOf(m).slice(0,2).toUpperCase())}</div>`}
+            <div class="top-tags">${m.ott_tag ? `<span class="tag gold">${esc(m.ott_tag)}</span>` : ""}</div>
+            <div class="bottom-strip">
+              <span class="id-pill">${esc(m.id || "")}</span>
+              <span class="gb-pill ${isZero ? "zero" : ""}">${isZero ? "0 Links" : `Total ${esc(fmtGb(gb))}`}</span>
+            </div>
           </div>
-          ${v.source_ott ? ottBadgeHtml(v.source_ott) : ""}
-        </div>
-        ${audTxt ? `<div class="audio-box">Audio: <strong>${esc(audTxt)}</strong></div>` : ""}
-        ${Array.isArray(v.available_languages) && v.available_languages.length ? `<div class="badges">${v.available_languages.map(l => `<span class="badge blue">${esc(l)}</span>`).join("")}</div>` : ""}
-        <div class="version-meta">${v.display_name ? `File: ${esc(v.display_name)}` : ""}</div>
-      </section>`;
-    }).join("") || "<div class='empty'>No versions recorded in this pack.</div>"}`;
-  $("detailModal").classList.add("open");
+          <div class="meta">
+            <div class="title">${esc(titleOf(m))}</div>
+            <div class="sub">${isZero ? "No links available" : `${vs.length} link(s)`}</div>
+          </div>
+        </article>`;
+      }).join("")}</div>
+    </section>`).join("");
 }
 
+function openDetail(idx){
+  const m = ITEMS[idx]; if(!m) return;
+  const vs = varsOf(m);
+  $("mTitle").textContent = `${titleOf(m)} • ${vs.length ? `Total ${fmtGb(totalGb(m))}` : "0 Links"}`;
+  $("mBody").innerHTML = `<p style="margin:0;font-size:13px;color:var(--muted)">${esc(m.plot || "")}</p>` +
+    (vs.length ? vs.map((v,i) => {
+      const u = gdLink(v);
+      return `<div class="ver-card">
+        <div>
+          <strong>${i+1}. [${esc(v.version || v.resolution || "1080p")}] ${esc(v.size || "N/A")}</strong>
+          <div style="font-size:11px;color:var(--muted)">${esc(v.display_name || "")}</div>
+        </div>
+        ${u ? `<a class="btn green" href="${esc(u)}" target="_blank" rel="noopener noreferrer">⬇ Download</a>` : ""}
+      </div>`;
+    }).join("") : `<div style="padding:18px;text-align:center;color:#fca5a5;border:1px solid var(--red);border-radius:10px;background:var(--red-bg)">0 Links Available for this title.</div>`);
+  $("modal").classList.add("open");
+}
 loadCatalog();
 </script>
 </body>
