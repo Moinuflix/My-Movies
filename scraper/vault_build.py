@@ -16,7 +16,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STORE_DIR = os.path.join(BASE_DIR, "store")
 SOURCES_DIR = os.path.join(STORE_DIR, "_sources")
 
-SOURCE_FILES = ("tvtoon.json", "site2.json", "site3.json")
+SOURCE_FILES = ("tvtoon.json",)
 SOURCE_RANK = {name.replace(".json", ""): idx for idx, name in enumerate(SOURCE_FILES)}
 
 PACK_DIRS = {
@@ -98,6 +98,26 @@ def build_collection_meta(tdoc):
         out["fanart"] = fanart
     return out
 
+
+def detect_ott_from_release(release_name, existing_ott=""):
+    if existing_ott:
+        return existing_ott.upper()
+    s = str(release_name or "").upper()
+    ott_map = [
+        (r"\b(?:NETFLIX|NF)\b", "NETFLIX"),
+        (r"\b(?:AMZN|AMAZON|PRIME)\b", "AMZN"),
+        (r"\b(?:HOTSTAR|JIOHOTSTAR|DSNP|DISNEY)\b", "HOTSTAR"),
+        (r"\b(?:ZEE5|Z5|ZEE)\b", "ZEE5"),
+        (r"\b(?:SUNXT|SUN\s*NXT)\b", "SUNXT"),
+        (r"\b(?:SONYLIV|SONY)\b", "SONYLIV"),
+        (r"\b(?:AHA)\b", "AHA"),
+        (r"\b(?:JIO|JC|JIOCINEMA)\b", "JIO"),
+        (r"\b(?:BLURAY|BLU-RAY|BRRIP|BDRIP|REMUX)\b", "BLURAY"),
+    ]
+    for pat, tag in ott_map:
+        if re.search(pat, s):
+            return tag
+    return ""
 
 def clean_str(val):
     s = html.unescape(re.sub(r"<[^>]+>", "", str(val or "")))
@@ -369,8 +389,8 @@ def select_curated_movie_versions(raw_entries):
     - Drop 480p & 720p completely (NO codec/HDR block drop)
     - Deduplicate strictly by file_id
     - Tamil-first priority (if any Tamil link exists, drop non-Tamil links); fallback to Hindi
-    - Size Buckets: 1-3, 3-8, 8-16, 16-20, 20-25 GB (1 best link per bucket)
-    - 30GB+ Bucket: preserve ALL deduped links (4K HDR, DV, 1080p BluRay, etc.)
+    - If <= 10 links remain: keep ALL deduped links
+    - If > 10 links remain: apply 6 SIZE_BUCKETS (1-3, 3-8, 8-16, 16-20, 20-25 = 1 each; 30GB+ = ALL)
     """
     dedup = []
     seen_fids = set()
@@ -393,7 +413,6 @@ def select_curated_movie_versions(raw_entries):
             item["_size_gb"] = parse_size_gb(item.get("size") or item.get("_raw_desc") or item.get("display_name") or "")
         dedup.append(item)
 
-    # Tamil-first, Hindi fallback
     if any(x["_has_ta"] for x in dedup):
         pool = [x for x in dedup if x["_has_ta"]]
     else:
@@ -402,6 +421,14 @@ def select_curated_movie_versions(raw_entries):
             if variant_has_tamil_or_hindi(x.get("available_languages"), raw_desc=x.get("_raw_desc", ""))
         ]
         pool = hi_pool if hi_pool else dedup
+
+    if len(pool) <= 10:
+        out = []
+        for idx, item in enumerate(pool, start=1):
+            clean_v = {k: v for k, v in item.items() if not k.startswith("_")}
+            clean_v["slot"] = f"all_{idx}"
+            out.append(clean_v)
+        return out
 
     picked = []
     used_fids = set()
@@ -528,7 +555,7 @@ def merge_child_arrays(old_arr, new_arr, keys, is_versions=False):
                 if any(sig):
                     seen_sigs.add(sig)
             out.append(item)
-    return _rebalance_merged_versions(out) if is_versions else out
+    return out
 
 
 def merge_pack_record(existing_rec, incoming_rec):
@@ -538,6 +565,15 @@ def merge_pack_record(existing_rec, incoming_rec):
         return existing_rec
 
     admin_locked = is_admin_item(existing_rec)
+    if admin_locked:
+        # Admin items are never deleted or overwritten
+        merged = dict(existing_rec)
+        if "versions" in incoming_rec and isinstance(incoming_rec["versions"], list):
+            merged["versions"] = merge_child_arrays(merged.get("versions"), incoming_rec.get("versions"), ("file_id", "slot"), is_versions=False)
+        if "episodes" in incoming_rec and isinstance(incoming_rec["episodes"], list):
+            merged["episodes"] = merge_child_arrays(merged.get("episodes"), incoming_rec.get("episodes"), ("file_id", "season", "episode", "version"), is_versions=False)
+        return merged
+
     merged = dict(existing_rec)
 
     for fld in ("tmdb_id", "imdb_id", "ott_tag", "clean_name", "release_name", "year", "release_date", "orig_lang", "collection", "plot", "poster", "fanart", "clearlogo", "kodi_title"):
@@ -675,7 +711,7 @@ def build_movie_record(seed_item, seq_num):
     release_name = clean_str(seed_item.get("release_name") or clean_name)
     year = int(seed_item.get("year") or 0)
     scraped_lang = clean_str(seed_item.get("scraped_lang") or "")
-    ott_tag = clean_str(seed_item.get("ott_tag") or "").upper()
+    ott_tag = detect_ott_from_release(release_name, seed_item.get("ott_tag") or "")
     source_site = clean_str(seed_item.get("source_site") or "tvtoon")
 
     tdoc = fetch_tmdb_movie(raw_tmdb, imdb_id=raw_imdb, title=clean_name, year=year)
@@ -804,7 +840,7 @@ def build_show_record(seed_item, seq_num):
     release_name = clean_str(seed_item.get("release_name") or clean_name)
     year = int(seed_item.get("year") or 0)
     scraped_lang = clean_str(seed_item.get("scraped_lang") or "")
-    ott_tag = clean_str(seed_item.get("ott_tag") or "").upper()
+    ott_tag = detect_ott_from_release(release_name, seed_item.get("ott_tag") or "")
 
     tv_pack = fetch_tmdb_tv(raw_tmdb, imdb_id=raw_imdb, title=clean_name, year=year)
     tdoc = tv_pack.get("doc") or {}
@@ -944,6 +980,12 @@ def dump_compact_children(items, child_key):
     for i, item in enumerate(items):
         item_copy = dict(item)
         children = item_copy.pop(child_key, [])
+        for img_k in ("poster", "fanart"):
+            iv = str(item_copy.get(img_k) or "")
+            if iv.startswith("http"):
+                item_copy[img_k] = iv.rstrip("/").split("/")[-1]
+        if isinstance(item_copy.get("genres"), list):
+            item_copy["genres"] = [", ".join(str(g) for g in item_copy["genres"] if g)]
         body = json.dumps(item_copy, ensure_ascii=False, indent=2)
         closing_idx = body.rfind("}")
         if closing_idx != -1:
@@ -952,7 +994,7 @@ def dump_compact_children(items, child_key):
                 prefix += ","
             c_lines = []
             for ci, ch in enumerate(children):
-                ch_one_line = json.dumps(ch, ensure_ascii=False, separators=(",", ": "))
+                ch_one_line = json.dumps(ch, ensure_ascii=False, separators=(",", ":"))
                 comma = "," if ci < len(children) - 1 else ""
                 c_lines.append(f"    {ch_one_line}{comma}")
             c_block = f'  "{child_key}": [\n' + "\n".join(c_lines) + "\n  ]"
