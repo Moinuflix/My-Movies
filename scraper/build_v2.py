@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-import os, re, sys, json, html, time, socket, ssl, urllib.parse, urllib.request
+import os, re, sys, json, html, time, socket, ssl, hashlib, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 _old_gai = socket.getaddrinfo
@@ -17,6 +17,7 @@ SCRAPER_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA1_DIR = os.path.join(SCRAPER_DIR, "data_1")
 STORE_DIR = os.path.join(SCRAPER_DIR, "store_v2")
 SOURCES_DIR = os.path.join(BASE_DIR, "store", "_sources")
+SYNC_INDEX_PATH = os.path.join(STORE_DIR, "sync_index.json")
 
 SOURCE_FILES = ("tvtoon.json", "site2.json", "site3.json")
 
@@ -30,10 +31,6 @@ PACK_DIRS = {
 }
 
 LANG_CODES = ("ta", "hi", "te", "ml", "kn", "en", "ja", "ko", "z0")
-LANG_LABELS = {
-    "ta": "Tamil", "hi": "Hindi", "te": "Telugu", "ml": "Malayalam",
-    "kn": "Kannada", "en": "English", "ja": "Japanese", "ko": "Korean",
-}
 LANG_ALIASES = {
     "tamil": "ta", "ta": "ta", "hindi": "hi", "hi": "hi",
     "telugu": "te", "te": "te", "malayalam": "ml", "ml": "ml",
@@ -66,11 +63,50 @@ _TMDB_MOVIE_CACHE = {}
 _TMDB_TV_CACHE = {}
 _TMDB_COL_CACHE = {}
 _FANART_MOVIE_CACHE = {}
+_SYNC_FILES_META = {}
 
 
 def _img_id(val):
     s = str(val or "").strip()
     return s.rstrip("/").split("/")[-1] if s else ""
+
+
+def _record_sync_file(abs_path, item_count):
+    try:
+        rel_path = os.path.relpath(abs_path, STORE_DIR).replace("\\", "/")
+        with open(abs_path, "rb") as f:
+            sha8 = hashlib.sha256(f.read()).hexdigest()[:8]
+        _SYNC_FILES_META[rel_path] = {
+            "count": int(item_count),
+            "hash": sha8,
+            "updated_at": int(time.time()),
+        }
+    except Exception as e:
+        print(f"[WARN] Sync index failed for {abs_path}: {e}")
+
+
+def write_sync_index():
+    os.makedirs(STORE_DIR, exist_ok=True)
+    old_ver = 0
+    if os.path.exists(SYNC_INDEX_PATH):
+        try:
+            with open(SYNC_INDEX_PATH, "r", encoding="utf-8") as f:
+                old_data = json.load(f)
+                old_ver = int(old_data.get("version") or 0)
+        except Exception:
+            old_ver = 0
+
+    payload = {
+        "version": old_ver + 1,
+        "updated_at": int(time.time()),
+        "total_files": len(_SYNC_FILES_META),
+        "total_items": sum(v["count"] for v in _SYNC_FILES_META.values()),
+        "files": dict(sorted(_SYNC_FILES_META.items())),
+    }
+    with open(SYNC_INDEX_PATH, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print(f"[SYNC INDEX] Wrote sync_index.json (v{payload['version']} | {payload['total_files']} files | {payload['total_items']} items)")
 
 
 def build_collection_meta(tdoc):
@@ -355,11 +391,6 @@ def parse_audio_info(text):
     return tags, ([audio_item] if audio_item else [])
 
 
-def is_hq_low_source(text):
-    s = str(text or "")
-    return bool(LOW_HQ_RE.search(s)) and not bool(CLEAN_HD_RE.search(s))
-
-
 def is_variant_allowed(raw_desc, ver_label, res_label, codec_label, has_clean_hd=False):
     blob = f"{raw_desc} {ver_label} {res_label} {codec_label}"
     if BLOCKED_CODEC_RE.search(blob):
@@ -386,10 +417,6 @@ def classify_stream_section(raw_desc, ver_label, res_label):
 
 
 def select_curated_movie_versions(raw_entries):
-    """
-    - Drop 480p and 720p completely
-    - 1080p, 4K, BluRay: keep ALL deduplicated links (strictly deduped by file_id)
-    """
     dedup_entries = []
     seen_fids = set()
     for e in raw_entries:
@@ -414,8 +441,7 @@ def select_curated_movie_versions(raw_entries):
         for idx, item in enumerate(grp, start=1):
             clean_v = {k: v for k, v in item.items() if not k.startswith("_")}
             clean_v["section"] = group_name
-            pfx = group_name.lower()
-            clean_v["slot"] = f"{pfx}_{idx}"
+            clean_v["slot"] = f"{group_name.lower()}_{idx}"
             final_list.append(clean_v)
 
     return final_list
@@ -441,10 +467,7 @@ def is_admin_item(rec):
     if not isinstance(rec, dict):
         return False
     src = str(rec.get("source_site") or rec.get("site") or rec.get("added_by") or "").strip().lower()
-    if src in ("admin", "admin.html", "manual", "custom"):
-        return True
-    s_url = str(rec.get("source_url") or "").strip()
-    return bool(rec.get("source_site") is None and rec.get("source_url") is None and src == "manual")
+    return src in ("admin", "admin.html", "manual", "custom")
 
 
 def merge_child_arrays(old_arr, new_arr, keys):
@@ -512,9 +535,6 @@ def merge_pack_record(existing_rec, incoming_rec):
     if "episodes" in merged or "episodes" in incoming_rec:
         merged["episodes"] = merge_child_arrays(merged.get("episodes"), incoming_rec.get("episodes"), ("file_id", "season", "episode", "version"))
 
-    if admin_locked:
-        merged["source_site"] = "manual"
-        merged["site"] = "manual"
     return merged
 
 
@@ -543,7 +563,7 @@ def load_existing_pack_records():
             continue
         for root_dir, _, files in os.walk(p_dir):
             for fn in sorted(files):
-                if not fn.endswith(".json") or fn == spot_name or fn == "m_cf.json":
+                if not fn.endswith(".json") or fn in (spot_name, "m_cf.json", "sync_index.json"):
                     continue
                 fpath = os.path.join(root_dir, fn)
                 try:
@@ -582,6 +602,7 @@ def load_all_source_items():
             with open(fpath, "r", encoding="utf-8") as f:
                 loaded = json.load(f)
             arr = loaded.get("items", []) if isinstance(loaded, dict) else (loaded if isinstance(loaded, list) else [])
+            print(f"[SOURCE] Loaded {fname}: {len(arr)} raw items")
             for idx, row in enumerate(arr):
                 if isinstance(row, dict):
                     r_copy = dict(row)
@@ -834,7 +855,7 @@ def to_v2_clean_record(rec, pack):
         "poster": _img_id(rec.get("poster")),
         "fanart": _img_id(rec.get("fanart")),
         "logo": _img_id(rec.get("clearlogo") or rec.get("logo")),
-        "site": "manual" if is_admin_item(rec) else (rec.get("source_site") or rec.get("site") or "tvtoon"),
+        "site": rec.get("source_site") or rec.get("site") or "tvtoon",
     }
 
     if not is_show:
@@ -891,6 +912,7 @@ def to_v2_clean_record(rec, pack):
 
 
 def backfill_missing_metadata(winners):
+    print(f"[BACKFILL] Checking {len(winners)} records for missing TMDb/Fanart metadata...")
     for _, (pack, rec) in winners.items():
         tid = int(rec.get("tmdb_id") or extract_tmdb_from_id(rec.get("id")))
         if not tid or not TMDB_KEY:
@@ -1068,6 +1090,7 @@ def build_strict_collections(movie_items, workers=8):
     with open(cf_path, "w", encoding="utf-8") as f:
         json.dump(collections_out, f, ensure_ascii=False, indent=2)
         f.write("\n")
+    _record_sync_file(cf_path, len(collections_out))
     print(f"[COLLECTIONS] Built m_cf.json ({len(collections_out)} strict TMDb collections)")
 
 
@@ -1228,42 +1251,51 @@ def prepare_data_1(raw_source_items, tg_input_path=None):
     return raw_source_items + tg_items
 
 
-def write_kids_flat_pack_v2(p_dir, spot_name, items):
+def write_flat_3json_pack_v2(pack, p_dir, spot_name, items):
+    """Write flat JSON files (movies.json, series.json, tvshows.json) with no language/year folders."""
     os.makedirs(p_dir, exist_ok=True)
     spot_rows = build_pack_spotlight(items, limit=12, fresh_slots=6, recent_slots=6)
-    with open(os.path.join(p_dir, spot_name), "w", encoding="utf-8") as f:
+    spot_path = os.path.join(p_dir, spot_name)
+    with open(spot_path, "w", encoding="utf-8") as f:
         json.dump(spot_rows, f, ensure_ascii=False, indent=2)
         f.write("\n")
+    _record_sync_file(spot_path, len(spot_rows))
 
-    k_movies, k_series, k_tvshows = [], [], []
+    p_movies, p_series, p_tvshows = [], [], []
     for rec in items:
-        clean = to_v2_clean_record(rec, "kids")
+        clean = to_v2_clean_record(rec, pack)
         if rec.get("media_type") == "episode" or rec.get("episodes"):
             g_str = str(clean.get("genres") or "").lower()
-            if any(x in g_str for x in ("reality", "talk", "news", "soap")):
-                k_tvshows.append(clean)
+            if pack == "tvshows" or any(x in g_str for x in ("reality", "talk", "news", "soap")):
+                p_tvshows.append(clean)
             else:
-                k_series.append(clean)
+                p_series.append(clean)
         else:
-            k_movies.append(clean)
+            p_movies.append(clean)
 
-    for fname, arr, ckey in (
-        ("movies.json", k_movies, "versions"),
-        ("series.json", k_series, "episodes"),
-        ("tvshows.json", k_tvshows, "episodes"),
-    ):
-        with open(os.path.join(p_dir, fname), "w", encoding="utf-8") as f:
+    file_specs = (
+        ("movies.json", p_movies, "versions"),
+        ("series.json", p_series, "episodes"),
+        ("tvshows.json", p_tvshows, "episodes"),
+    )
+    for fname, arr, ckey in file_specs:
+        if not arr and pack == "tvshows" and fname != "tvshows.json":
+            continue
+        out_path = os.path.join(p_dir, fname)
+        with open(out_path, "w", encoding="utf-8") as f:
             f.write(dump_compact_children(arr, ckey))
+        _record_sync_file(out_path, len(arr))
 
-    print(f"[V2 BUILD kids] movies={len(k_movies)} | series={len(k_series)} | tvshows={len(k_tvshows)}")
+    print(f"[V2 FLAT {pack}] movies={len(p_movies)} | series={len(p_series)} | tvshows={len(p_tvshows)} | {spot_name}={len(spot_rows)}")
 
 
 def write_year_sharded_pack_v2(pack, p_dir, prefix, child_key, spot_name, items):
     os.makedirs(p_dir, exist_ok=True)
     items.sort(key=lambda x: (str(x.get("release_date") or ""), int(x.get("year") or 0), int(x.get("_seq_idx") or 0)))
 
-    if pack == "kids":
-        write_kids_flat_pack_v2(p_dir, spot_name, items)
+    # Flat 3-JSON packs: kids, animes, kdrama, tvshows (no ko/ja/ta/hi sub-folder clutter)
+    if pack in ("kids", "animes", "kdrama", "tvshows"):
+        write_flat_3json_pack_v2(pack, p_dir, spot_name, items)
         return
 
     spot_rows = build_pack_spotlight(items, limit=12, fresh_slots=6, recent_slots=6)
@@ -1271,6 +1303,7 @@ def write_year_sharded_pack_v2(pack, p_dir, prefix, child_key, spot_name, items)
     with open(spot_path, "w", encoding="utf-8") as f:
         json.dump(spot_rows, f, ensure_ascii=False, indent=2)
         f.write("\n")
+    _record_sync_file(spot_path, len(spot_rows))
 
     lang_year_map = {lc: {} for lc in LANG_CODES}
     for rec in items:
@@ -1291,6 +1324,7 @@ def write_year_sharded_pack_v2(pack, p_dir, prefix, child_key, spot_name, items)
             out_path = os.path.join(lang_dir, f"{yr_key}.json")
             with open(out_path, "w", encoding="utf-8") as f:
                 f.write(dump_compact_children(rows, child_key))
+            _record_sync_file(out_path, len(rows))
             file_count += 1
 
     print(f"[V2 BUILD {pack}] total={len(items)} | {spot_name}={len(spot_rows)} | year_files={file_count}")
@@ -1309,13 +1343,21 @@ def main():
         elif arg.startswith("--tg-json="):
             tg_file = arg.split("=", 1)[1]
 
+    print("=" * 56)
+    print(f"[START] Vault Build V2 | workers={workers} | backfill={backfill}")
+    print(f"[PATHS] sources={SOURCES_DIR} -> out={STORE_DIR}")
+    print("=" * 56)
+
     winners = load_existing_pack_records()
     existing_count = len(winners)
+    print(f"[EXISTING] Loaded {existing_count} existing records from store_v2")
 
     tvtoon_items = load_all_source_items()
     combined_data1 = prepare_data_1(tvtoon_items, tg_input_path=tg_file)
 
     if TMDB_KEY and combined_data1:
+        print(f"[TMDB] Prefetching metadata for {len(combined_data1)} items using {workers} workers...")
+        done_cnt = 0
         with ThreadPoolExecutor(max_workers=workers) as ex:
             futs = []
             for row in combined_data1:
@@ -1324,12 +1366,16 @@ def main():
                 else:
                     futs.append(ex.submit(fetch_tmdb_movie, row.get("tmdb_id"), row.get("imdb_id", ""), row.get("clean_name", ""), row.get("year", 0)))
             for fut in as_completed(futs):
+                done_cnt += 1
                 try:
                     fut.result()
                 except Exception:
                     pass
+                if done_cnt % 25 == 0 or done_cnt == len(futs):
+                    print(f"[TMDB] Progress: {done_cnt}/{len(futs)}")
 
     seq_start = existing_count
+    added_cnt, updated_cnt = 0, 0
     for idx, row in enumerate(combined_data1, start=1):
         seq = seq_start + idx
         if row.get("kind") == "show":
@@ -1344,8 +1390,12 @@ def main():
             old_pack, old_rec = winners[dkey]
             merged = merge_pack_record(old_rec, rec)
             winners[dkey] = (old_pack if is_admin_item(old_rec) else pack, merged)
+            updated_cnt += 1
         else:
             winners[dkey] = (pack, rec)
+            added_cnt += 1
+
+    print(f"[MERGE] +{added_cnt} new | ~{updated_cnt} merged | total={len(winners)}")
 
     if backfill:
         backfill_missing_metadata(winners)
@@ -1363,7 +1413,10 @@ def main():
         write_year_sharded_pack_v2(pack, p_dir, prefix, child_key, spot_name, grouped[pack])
 
     build_strict_collections(grouped["movies"], workers=workers)
-    print(f"[V2 PIPELINE DONE] Completed in {round(time.time() - t0, 2)}s -> scraper/data_1 & scraper/store_v2")
+    write_sync_index()
+    print("=" * 56)
+    print(f"[V2 PIPELINE DONE] {round(time.time() - t0, 2)}s -> {STORE_DIR}")
+    print("=" * 56)
 
 
 if __name__ == "__main__":
