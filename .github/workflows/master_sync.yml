@@ -1,0 +1,75 @@
+name: Master Sync (TVToons)
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Sync mode (all, movies, shows)"
+        required: false
+        default: "all"
+        type: choice
+        options:
+          - all
+          - movies
+          - shows
+      limit:
+        description: "Max new items per type (0 = unlimited)"
+        required: false
+        default: "0"
+        type: string
+      workers:
+        description: "Parallel workers"
+        required: false
+        default: "8"
+        type: string
+      delay:
+        description: "Request delay in seconds"
+        required: false
+        default: "0.1"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  master-sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run scraper/master_sync.py
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+          FANART_KEY: ${{ secrets.FANART_KEY }}
+        run: |
+          MODE="${{ github.event.inputs.mode || 'all' }}"
+          LIMIT="${{ github.event.inputs.limit || '0' }}"
+          WORKERS="${{ github.event.inputs.workers || '8' }}"
+          DELAY="${{ github.event.inputs.delay || '0.1' }}"
+          python3 scraper/master_sync.py \
+            --mode="$MODE" \
+            --limit="$LIMIT" \
+            --workers="$WORKERS" \
+            --delay="$DELAY"
+
+      - name: Commit and push data & spotlight
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/ spotlight.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No master_sync changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(sync): update data shards & spotlight"
+          git pull --rebase origin main
+          git push
