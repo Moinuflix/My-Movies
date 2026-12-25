@@ -140,7 +140,7 @@ def clean_str(val):
     return re.sub(r"\s+", " ", s).strip()
 
 
-def fetch_json(url, timeout=10):
+def fetch_json(url, timeout=5):
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         raw = urllib.request.urlopen(req, context=_ctx, timeout=timeout).read().decode("utf-8", "ignore")
@@ -638,7 +638,7 @@ def build_movie_record(seed_item, seq_num):
     pack = choose_pack_bucket("movie", clean_name, release_name, orig_lang, genres)
 
     poster = _img_id(tdoc.get("poster_path") or "")
-    fanart = _img_id(tdoc.get("backdrop_path") or "")
+    fanart = _img_id(tdoc.get("backdrop_path") or "") or poster
     plot = clean_str(tdoc.get("overview") or release_name)
     clearlogo = fetch_movie_clearlogo(tmdb_id, imdb_id)
 
@@ -764,6 +764,13 @@ def build_show_record(seed_item, seq_num):
 
     poster = _img_id(tdoc.get("poster_path") or "")
     fanart = _img_id(tdoc.get("backdrop_path") or "")
+    if not fanart and ep_map:
+        for _, em in sorted(ep_map.items()):
+            if em.get("fanart") or em.get("thumb"):
+                fanart = _img_id(em.get("fanart") or em.get("thumb"))
+                break
+    if not fanart:
+        fanart = poster
     plot = clean_str(tdoc.get("overview") or release_name)
 
     episodes, quals = [], []
@@ -929,8 +936,18 @@ def backfill_missing_metadata(winners):
                     rec["release_date"] = clean_str(tdoc["first_air_date"])
                 if not rec.get("poster") and tdoc.get("poster_path"):
                     rec["poster"] = _img_id(tdoc["poster_path"])
-                if not rec.get("fanart") and tdoc.get("backdrop_path"):
-                    rec["fanart"] = _img_id(tdoc["backdrop_path"])
+                if not rec.get("fanart"):
+                    fan = _img_id(tdoc.get("backdrop_path") or "")
+                    ep_map = tv_pack.get("episodes_map") or {}
+                    if not fan and ep_map:
+                        for _, em in sorted(ep_map.items()):
+                            if em.get("fanart") or em.get("thumb"):
+                                fan = _img_id(em.get("fanart") or em.get("thumb"))
+                                break
+                    if not fan:
+                        fan = _img_id(rec.get("poster") or tdoc.get("poster_path") or "")
+                    if fan:
+                        rec["fanart"] = fan
                 if not rec.get("plot") and tdoc.get("overview"):
                     rec["plot"] = clean_str(tdoc["overview"])
         else:
@@ -1330,6 +1347,158 @@ def write_year_sharded_pack_v2(pack, p_dir, prefix, child_key, spot_name, items)
     print(f"[V2 BUILD {pack}] total={len(items)} | {spot_name}={len(spot_rows)} | year_files={file_count}")
 
 
+
+def seed_has_valid_links(row):
+    if not isinstance(row, dict):
+        return False
+    if row.get("kind") == "show":
+        for ep in (row.get("episodes") or []):
+            if isinstance(ep, dict) and ep.get("file_id"):
+                ep_blob = f"{ep.get('new_name', '')} {ep.get('version', '')} {ep.get('codec', '')}"
+                if is_variant_allowed(ep_blob, ep.get("version", ""), "", ep.get("codec", ""), has_clean_hd=True):
+                    return True
+        return False
+    else:
+        for v in (row.get("variants") or []):
+            if isinstance(v, dict) and v.get("file_id"):
+                raw_desc = clean_str(v.get("raw_desc") or v.get("display_name") or "")
+                langs = parse_langs_from_text(raw_desc, fallback_lang="")
+                if variant_has_tamil_or_hindi(langs, raw_desc=raw_desc, fallback_lang=""):
+                    sec = classify_stream_section(raw_desc, v.get("version", ""), v.get("resolution", ""))
+                    if sec not in ("480p", "720p"):
+                        return True
+        return False
+
+
+def is_already_complete_in_winners(row, winners):
+    kind = "show" if row.get("kind") == "show" else "movie"
+    prefix = "tv" if kind == "show" else "mv"
+    tid = int(row.get("tmdb_id") or 0)
+    imdb = clean_str(row.get("imdb_id") or "")
+    nm = clean_str(row.get("clean_name") or row.get("release_name") or "").lower()
+    yr = int(row.get("year") or 0)
+    keys = []
+    if tid > 0:
+        keys.append(f"{prefix}:{tid}")
+    if imdb:
+        keys.append(f"{prefix}:{imdb}")
+    if nm:
+        keys.append(f"{prefix}:{nm}:{yr}")
+    for k in keys:
+        if k in winners:
+            _, ex_rec = winners[k]
+            if ex_rec.get("poster") and ex_rec.get("fanart") and ex_rec.get("plot"):
+                return ex_rec
+    return None
+
+
+
+def step1_collect_tmdb_ids(rows, workers=10):
+    """Step 1: Resolve and attach tmdb_id for all valid rows first."""
+    print(f"[STEP 1 - IDS] Resolving TMDb IDs for {len(rows)} items...", flush=True)
+
+    def _resolve_one(row):
+        kind = "show" if row.get("kind") == "show" else "movie"
+        raw_tmdb = int(row.get("tmdb_id") or extract_tmdb_from_id(row.get("id")) or 0)
+        raw_imdb = clean_str(row.get("imdb_id") or "")
+        title = clean_str(row.get("clean_name") or row.get("title") or row.get("release_name") or "")
+        yr = int(row.get("year") or 0)
+
+        if raw_tmdb > 0:
+            return row, raw_tmdb
+        if kind == "show":
+            pack = fetch_tmdb_tv(0, imdb_id=raw_imdb, title=title, year=yr)
+            tid = int((pack.get("doc") or {}).get("id") or 0)
+        else:
+            doc = fetch_tmdb_movie(0, imdb_id=raw_imdb, title=title, year=yr)
+            tid = int(doc.get("id") or 0)
+        if tid > 0:
+            row["tmdb_id"] = tid
+        return row, tid
+
+    resolved = 0
+    done = 0
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
+        futs = [ex.submit(_resolve_one, r) for r in rows]
+        for fut in as_completed(futs):
+            done += 1
+            try:
+                _, tid = fut.result()
+                if tid > 0:
+                    resolved += 1
+            except Exception:
+                pass
+            if done % 50 == 0 or done == len(futs):
+                print(f"[STEP 1 - IDS] Progress: {done}/{len(futs)} (matched={resolved})", flush=True)
+    return rows
+
+
+def step2_enrich_from_tmdb_ids(rows, workers=10):
+    """Step 2: Using resolved TMDb IDs, fetch full metadata & fill missing poster/fanart/logo."""
+    print(f"[STEP 2 - META] Enriching {len(rows)} items using TMDb IDs...", flush=True)
+
+    def _enrich_one(row):
+        tid = int(row.get("tmdb_id") or 0)
+        if tid <= 0 or not TMDB_KEY:
+            return
+        kind = "show" if row.get("kind") == "show" else "movie"
+        title = clean_str(row.get("clean_name") or row.get("title") or row.get("release_name") or "")
+        yr = int(row.get("year") or 0)
+        if kind == "show":
+            tv_pack = fetch_tmdb_tv(tid, imdb_id=clean_str(row.get("imdb_id") or ""), title=title, year=yr)
+            doc = tv_pack.get("doc") or {}
+            ep_map = tv_pack.get("episodes_map") or {}
+            if doc:
+                if not row.get("imdb_id") and tv_pack.get("imdb_id"):
+                    row["imdb_id"] = clean_str(tv_pack["imdb_id"])
+                if not row.get("release_date") and doc.get("first_air_date"):
+                    row["release_date"] = clean_str(doc["first_air_date"])
+                if not row.get("poster") and doc.get("poster_path"):
+                    row["poster"] = _img_id(doc.get("poster_path"))
+                # Series & TV Shows fanart fallback chain: backdrop -> first episode still -> poster
+                fan = _img_id(doc.get("backdrop_path") or "")
+                if not fan and ep_map:
+                    for _, em in sorted(ep_map.items()):
+                        if em.get("fanart") or em.get("thumb"):
+                            fan = _img_id(em.get("fanart") or em.get("thumb"))
+                            break
+                if not fan:
+                    fan = _img_id(row.get("poster") or doc.get("poster_path") or "")
+                if fan and not row.get("fanart"):
+                    row["fanart"] = fan
+        else:
+            doc = fetch_tmdb_movie(tid, imdb_id=clean_str(row.get("imdb_id") or ""), title=title, year=yr)
+            if doc:
+                if not row.get("imdb_id") and doc.get("imdb_id"):
+                    row["imdb_id"] = clean_str(doc["imdb_id"])
+                if not row.get("release_date") and doc.get("release_date"):
+                    row["release_date"] = clean_str(doc["release_date"])
+                if not row.get("runtime_min") and doc.get("runtime"):
+                    row["runtime_min"] = int(doc["runtime"])
+                if not row.get("poster") and doc.get("poster_path"):
+                    row["poster"] = _img_id(doc.get("poster_path"))
+                if not row.get("fanart"):
+                    fan = _img_id(doc.get("backdrop_path") or doc.get("poster_path") or "")
+                    if fan:
+                        row["fanart"] = fan
+                if not row.get("clearlogo"):
+                    logo = fetch_movie_clearlogo(tid, row.get("imdb_id", ""))
+                    if logo:
+                        row["clearlogo"] = logo
+
+    done = 0
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
+        futs = [ex.submit(_enrich_one, r) for r in rows]
+        for fut in as_completed(futs):
+            done += 1
+            try:
+                fut.result()
+            except Exception:
+                pass
+            if done % 50 == 0 or done == len(futs):
+                print(f"[STEP 2 - META] Progress: {done}/{len(futs)}", flush=True)
+
+
 def main():
     t0 = time.time()
     workers = 10
@@ -1355,35 +1524,105 @@ def main():
     tvtoon_items = load_all_source_items()
     combined_data1 = prepare_data_1(tvtoon_items, tg_input_path=tg_file)
 
-    if TMDB_KEY and combined_data1:
-        print(f"[TMDB] Prefetching metadata for {len(combined_data1)} items using {workers} workers...")
-        done_cnt = 0
-        with ThreadPoolExecutor(max_workers=workers) as ex:
-            futs = []
-            for row in combined_data1:
-                if row.get("kind") == "show":
-                    futs.append(ex.submit(fetch_tmdb_tv, row.get("tmdb_id"), row.get("imdb_id", ""), row.get("clean_name", ""), row.get("year", 0)))
-                else:
-                    futs.append(ex.submit(fetch_tmdb_movie, row.get("tmdb_id"), row.get("imdb_id", ""), row.get("clean_name", ""), row.get("year", 0)))
-            for fut in as_completed(futs):
-                done_cnt += 1
-                try:
-                    fut.result()
-                except Exception:
-                    pass
-                if done_cnt % 25 == 0 or done_cnt == len(futs):
-                    print(f"[TMDB] Progress: {done_cnt}/{len(futs)}")
+    valid_rows = []
+    skipped_nolink = 0
+    for row in combined_data1:
+        if seed_has_valid_links(row):
+            valid_rows.append(row)
+        else:
+            skipped_nolink += 1
+    print(f"[FILTER] Valid link items={len(valid_rows)} | Skipped 0-link items={skipped_nolink}", flush=True)
+
+    need_tmdb_rows = []
+    skipped_existing_tmdb = 0
+    for row in valid_rows:
+        if is_already_complete_in_winners(row, winners):
+            skipped_existing_tmdb += 1
+        else:
+            need_tmdb_rows.append(row)
+    print(f"[FILTER] Already in store (skip TMDb)={skipped_existing_tmdb} | Need TMDb fetch={len(need_tmdb_rows)}", flush=True)
+
+    if TMDB_KEY and need_tmdb_rows:
+        step1_collect_tmdb_ids(need_tmdb_rows, workers=workers)
+        step2_enrich_from_tmdb_ids(need_tmdb_rows, workers=workers)
 
     seq_start = existing_count
-    added_cnt, updated_cnt = 0, 0
-    for idx, row in enumerate(combined_data1, start=1):
+    added_cnt, updated_cnt, skipped_empty_rec = 0, 0, 0
+    for idx, row in enumerate(valid_rows, start=1):
         seq = seq_start + idx
+        ex_rec = is_already_complete_in_winners(row, winners)
+        if ex_rec:
+            # Fast link-only merge without re-fetching TMDb
+            dkey = ex_rec["_dedup_key"]
+            old_pack, old_rec = winners[dkey]
+            if row.get("kind") == "show":
+                fast_eps = []
+                for ep in (row.get("episodes") or []):
+                    if not isinstance(ep, dict) or not ep.get("file_id"):
+                        continue
+                    s_num = int(ep.get("season") or 1)
+                    e_num = int(ep.get("episode") or 0)
+                    fast_eps.append({
+                        "file_id": clean_str(ep["file_id"]),
+                        "source": "gdflix",
+                        "season": s_num,
+                        "episode": e_num,
+                        "version": clean_str(ep.get("version") or "1080p"),
+                        "codec": clean_str(ep.get("codec") or ""),
+                        "size": clean_str(ep.get("size") or ""),
+                        "title": clean_str(ep.get("title") or f"Episode {e_num:02d}"),
+                    })
+                if not fast_eps:
+                    skipped_empty_rec += 1
+                    continue
+                merged = merge_pack_record(old_rec, {"episodes": fast_eps})
+            else:
+                cand = []
+                for v_idx, v in enumerate(row.get("variants") or [], start=1):
+                    if not isinstance(v, dict) or not v.get("file_id"):
+                        continue
+                    raw_desc = clean_str(v.get("raw_desc") or v.get("display_name") or "")
+                    langs = parse_langs_from_text(raw_desc, fallback_lang="")
+                    if not variant_has_tamil_or_hindi(langs, raw_desc=raw_desc, fallback_lang=""):
+                        continue
+                    sz = clean_str(v.get("size") or "")
+                    sz_gb = parse_size_gb(sz if sz else raw_desc)
+                    v_tags, audio_list = parse_audio_info(raw_desc)
+                    v_rec = {
+                        "source": "gdflix",
+                        "slot": clean_str(v.get("slot") or f"variant_{v_idx}"),
+                        "version": clean_str(v.get("version") or "1080p"),
+                        "resolution": clean_str(v.get("resolution") or "1080p"),
+                        "codec": clean_str(v.get("codec") or "HEVC"),
+                        "size": format_size_rounded(sz, sz_gb),
+                        "file_id": clean_str(v["file_id"]),
+                        "available_languages": langs,
+                        "_raw_desc": raw_desc,
+                        "_size_gb": sz_gb,
+                        "_audio_rank": 3 if any(t in ("5.1", "7.1", "Atmos", "E-AC-3", "DTS-HD MA") for t in v_tags) else 2,
+                    }
+                    if audio_list:
+                        v_rec["audio"] = audio_list
+                    cand.append(v_rec)
+                curated = select_curated_movie_versions(cand)
+                if not curated:
+                    skipped_empty_rec += 1
+                    continue
+                merged = merge_pack_record(old_rec, {"versions": curated})
+            winners[dkey] = (old_pack, merged)
+            updated_cnt += 1
+            continue
+
         if row.get("kind") == "show":
-            if not row.get("episodes"):
-                continue
             pack, rec = build_show_record(row, seq)
+            if not rec.get("episodes"):
+                skipped_empty_rec += 1
+                continue
         else:
             pack, rec = build_movie_record(row, seq)
+            if not rec.get("versions"):
+                skipped_empty_rec += 1
+                continue
 
         dkey = rec["_dedup_key"]
         if dkey in winners:
@@ -1403,6 +1642,9 @@ def main():
     grouped = {k: [] for k in PACK_DIRS}
     seen_per_pack = {k: set() for k in PACK_DIRS}
     for _, (pack, rec) in winners.items():
+        has_links = bool(rec.get("episodes")) if (pack in ("series", "tvshows", "kdrama") or rec.get("media_type") == "episode") else bool(rec.get("versions"))
+        if not has_links:
+            continue
         dkey = rec.get("_dedup_key") or make_record_dedup_key(pack, rec)
         if dkey in seen_per_pack[pack]:
             continue
