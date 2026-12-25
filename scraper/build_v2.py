@@ -68,6 +68,11 @@ _TMDB_COL_CACHE = {}
 _FANART_MOVIE_CACHE = {}
 
 
+def _img_id(val):
+    s = str(val or "").strip()
+    return s.rstrip("/").split("/")[-1] if s else ""
+
+
 def build_collection_meta(tdoc):
     btc = (tdoc or {}).get("belongs_to_collection")
     if not isinstance(btc, dict) or not btc.get("id"):
@@ -80,8 +85,8 @@ def build_collection_meta(tdoc):
     if not cname:
         cname = f"Collection {cid}"
     slug = re.sub(r"[^a-z0-9]+", "-", cname.lower()).strip("-") or f"col-{cid}"
-    poster = f"https://image.tmdb.org/t/p/original{btc['poster_path']}" if btc.get("poster_path") else ""
-    fanart = f"https://image.tmdb.org/t/p/original{btc['backdrop_path']}" if btc.get("backdrop_path") else ""
+    poster = _img_id(btc.get("poster_path") or "")
+    fanart = _img_id(btc.get("backdrop_path") or "")
     out = {
         "collection_id": cid,
         "slug": slug,
@@ -234,7 +239,7 @@ def fetch_tmdb_tv(tmdb_id, imdb_id="", title="", year=0):
                 e_num = int(ep.get("episode_number") or 0)
                 if e_num <= 0:
                     continue
-                still = f"https://image.tmdb.org/t/p/original{ep['still_path']}" if ep.get("still_path") else ""
+                still = _img_id(ep.get("still_path") or "")
                 ep_map[(s_num, e_num)] = {
                     "title": clean_str(ep.get("name")) or f"Episode {e_num:02d}",
                     "thumb": still,
@@ -257,7 +262,7 @@ def fetch_movie_clearlogo(tmdb_id, imdb_id):
         logos = fd.get("hdmovielogo") or fd.get("movielogo") or []
         if isinstance(logos, list) and logos:
             best = sorted(logos, key=lambda x: int(x.get("likes") or 0), reverse=True)[0]
-            logo = clean_str(best.get("url") or "")
+            logo = _img_id(best.get("url") or "")
     _FANART_MOVIE_CACHE[lookup_id] = logo
     return logo
 
@@ -270,8 +275,17 @@ def parse_size_gb(text):
     return round(val if m.group(2).upper() == "GB" else val / 1024.0, 3)
 
 
+def format_size_rounded(sz_str, sz_gb=None):
+    if sz_gb is None and sz_str:
+        sz_gb = parse_size_gb(sz_str)
+    if sz_gb is None:
+        return sz_str or ""
+    if sz_gb >= 1.0:
+        return f"{int(round(sz_gb))} GB"
+    return f"{int(round(sz_gb * 1024))} MB"
+
+
 def parse_langs_from_text(text, fallback_lang=""):
-    # Normalize line breaks/spaces so wrapped words like "Tami\nl" or "Hi\nndi" still match cleanly
     txt = re.sub(r"\s+", " ", str(text or "")).strip()
     m = re.search(r"\[([^\]]+)\]", txt)
     target = f"{m.group(1)} {txt}" if m else txt
@@ -352,7 +366,6 @@ def is_variant_allowed(raw_desc, ver_label, res_label, codec_label, has_clean_hd
         return False
     if BLOCKED_HDR_RE.search(blob):
         return False
-    # Skip HQ/CAM/TS when a clean HD version exists or when it's a pure HQ/CAM entry
     if LOW_HQ_RE.search(blob) and (has_clean_hd or not CLEAN_HD_RE.search(blob)):
         return False
     return True
@@ -372,31 +385,9 @@ def classify_stream_section(raw_desc, ver_label, res_label):
     return "1080p"
 
 
-def _pick_closest_to_target(candidates, target_gb, max_gb=None, exclude_ids=None):
-    exclude_ids = exclude_ids or set()
-    pool = []
-    for idx, c in enumerate(candidates):
-        if id(c) in exclude_ids:
-            continue
-        sz = c["_size_gb"]
-        if max_gb is not None and sz is not None and sz > max_gb:
-            continue
-        pool.append((idx, c))
-    if not pool:
-        return None
-    pool.sort(key=lambda pair: (
-        abs((pair[1]["_size_gb"] if pair[1]["_size_gb"] is not None else target_gb) - target_gb),
-        -pair[1]["_audio_rank"],
-        pair[0]
-    ))
-    return pool[0][1]
-
-
 def select_curated_movie_versions(raw_entries):
     """
-    Simplified clean rule:
-    - Drop 480p completely
-    - 720p: keep ONLY 1 link (highest GB / best audio)
+    - Drop 480p and 720p completely
     - 1080p, 4K, BluRay: keep ALL deduplicated links (strictly deduped by file_id)
     """
     dedup_entries = []
@@ -408,26 +399,18 @@ def select_curated_movie_versions(raw_entries):
         if fid:
             seen_fids.add(fid)
         sec = classify_stream_section(e.get("_raw_desc", ""), e.get("version", ""), e.get("resolution", ""))
-        if sec == "480p":
+        if sec in ("480p", "720p"):
             continue
         e_copy = dict(e)
         e_copy["section"] = sec
         dedup_entries.append(e_copy)
 
-    # 720p: keep ONLY top 1 (highest GB, then best audio)
-    hd_720 = [x for x in dedup_entries if x["section"] == "720p"]
-    picked_720 = []
-    if hd_720:
-        hd_720.sort(key=lambda x: (x["_size_gb"] if x["_size_gb"] is not None else -1.0, x["_audio_rank"]), reverse=True)
-        picked_720 = [hd_720[0]]
-
-    # 1080p, 4K, BluRay: keep ALL links sorted by size ascending
     picked_1080 = sorted([x for x in dedup_entries if x["section"] == "1080p"], key=lambda x: (x["_size_gb"] if x["_size_gb"] is not None else 999.0))
     picked_4k = sorted([x for x in dedup_entries if x["section"] == "4K"], key=lambda x: (x["_size_gb"] if x["_size_gb"] is not None else 999.0))
     picked_bluray = sorted([x for x in dedup_entries if x["section"] == "BluRay"], key=lambda x: (x["_size_gb"] if x["_size_gb"] is not None else 999.0))
 
     final_list = []
-    for group_name, grp in (("720p", picked_720), ("1080p", picked_1080), ("4K", picked_4k), ("BluRay", picked_bluray)):
+    for group_name, grp in (("1080p", picked_1080), ("4K", picked_4k), ("BluRay", picked_bluray)):
         for idx, item in enumerate(grp, start=1):
             clean_v = {k: v for k, v in item.items() if not k.startswith("_")}
             clean_v["section"] = group_name
@@ -436,23 +419,6 @@ def select_curated_movie_versions(raw_entries):
             final_list.append(clean_v)
 
     return final_list
-
-
-def build_kodi_title(clean_name, release_name, year, qualities, audio_tags, avail_langs, release_date=""):
-    yr_part = f" ({year})" if year else ""
-    base_full = release_name if (release_name and release_name.lower() != clean_name.lower()) else f"{clean_name}{yr_part}"
-    if year and str(year) not in base_full:
-        base_full = f"{base_full} ({year})"
-    parts = [base_full]
-    if qualities:
-        parts.append(" · ".join(qualities))
-    if audio_tags:
-        parts.append(" · ".join(audio_tags))
-    if avail_langs:
-        parts.append(" + ".join(avail_langs))
-    if release_date:
-        parts.append(release_date)
-    return " • ".join(parts)
 
 
 def choose_pack_bucket(kind, clean_name, release_name, orig_lang, genres):
@@ -471,24 +437,14 @@ def choose_pack_bucket(kind, clean_name, release_name, orig_lang, genres):
     return "movies"
 
 
-def winner_rank_tuple(rec):
-    a_score = int(rec.get("_audio_score") or 2)
-    yr = int(rec.get("year") or 0)
-    ts = int(rec.get("_collected_ts") or 0)
-    ott = str(rec.get("ott_tag") or "").upper()
-    ott_rank = OTT_PRIORITY.get(ott, 1 if ott else 0)
-    seq_idx = int(rec.get("_seq_idx") or 0)
-    return (a_score, yr, ott_rank, ts, seq_idx)
-
-
 def is_admin_item(rec):
     if not isinstance(rec, dict):
         return False
-    src = str(rec.get("source_site") or rec.get("added_by") or "").strip().lower()
+    src = str(rec.get("source_site") or rec.get("site") or rec.get("added_by") or "").strip().lower()
     if src in ("admin", "admin.html", "manual", "custom"):
         return True
     s_url = str(rec.get("source_url") or "").strip()
-    return not s_url.startswith("http")
+    return bool(rec.get("source_site") is None and rec.get("source_url") is None and src == "manual")
 
 
 def merge_child_arrays(old_arr, new_arr, keys):
@@ -501,9 +457,8 @@ def merge_child_arrays(old_arr, new_arr, keys):
         for item in arr:
             if not isinstance(item, dict):
                 continue
-            # If item explicitly specifies available_languages and has neither Tamil nor Hindi, skip it
             item_langs = item.get("available_languages")
-            item_disp = str(item.get("display_name") or item.get("raw_desc") or "")
+            item_disp = str(item.get("display_name") or item.get("raw_desc") or item.get("format") or "")
             if isinstance(item_langs, list) and len(item_langs) > 0:
                 if not variant_has_tamil_or_hindi(item_langs, raw_desc="", fallback_lang=""):
                     continue
@@ -534,15 +489,15 @@ def merge_pack_record(existing_rec, incoming_rec):
     admin_locked = is_admin_item(existing_rec)
     merged = dict(existing_rec)
 
-    for fld in ("tmdb_id", "imdb_id", "ott_tag", "clean_name", "release_name", "year", "release_date", "orig_lang", "collection", "plot", "poster", "fanart", "clearlogo", "kodi_title"):
+    for fld in ("tmdb_id", "imdb_id", "ott_tag", "clean_name", "title", "release_name", "year", "release_date", "runtime_min", "orig_lang", "language", "collection", "plot", "poster", "fanart", "clearlogo", "logo"):
         ov = merged.get(fld)
         nv = incoming_rec.get(fld)
         if not ov and nv:
             merged[fld] = nv
-        elif not admin_locked and fld in ("poster", "fanart", "clearlogo", "plot", "release_date") and nv:
+        elif not admin_locked and fld in ("poster", "fanart", "clearlogo", "logo", "plot", "release_date", "runtime_min") and nv:
             merged[fld] = nv
 
-    for list_fld in ("qualities", "audio_tags", "available_languages", "genres"):
+    for list_fld in ("qualities", "audio_tags", "audio", "available_languages", "languages", "genres", "ott"):
         comb = []
         for arr in (merged.get(list_fld), incoming_rec.get(list_fld)):
             if isinstance(arr, list):
@@ -557,26 +512,31 @@ def merge_pack_record(existing_rec, incoming_rec):
     if "episodes" in merged or "episodes" in incoming_rec:
         merged["episodes"] = merge_child_arrays(merged.get("episodes"), incoming_rec.get("episodes"), ("file_id", "season", "episode", "version"))
 
-    if not merged.get("source_url") and incoming_rec.get("source_url"):
-        merged["source_url"] = incoming_rec["source_url"]
+    if admin_locked:
+        merged["source_site"] = "manual"
+        merged["site"] = "manual"
     return merged
+
+
+def extract_tmdb_from_id(raw_id):
+    m = re.search(r"(\d+)$", str(raw_id or ""))
+    return int(m.group(1)) if m else 0
 
 
 def make_record_dedup_key(pack, rec):
     prefix = "tv" if pack in ("series", "tvshows", "kdrama") else "mv"
-    tid = int(rec.get("tmdb_id") or 0)
+    tid = int(rec.get("tmdb_id") or extract_tmdb_from_id(rec.get("id")))
     if tid > 0:
         return f"{prefix}:{tid}"
     imdb = clean_str(rec.get("imdb_id") or "")
     if imdb:
         return f"{prefix}:{imdb}"
-    nm = clean_str(rec.get("clean_name") or rec.get("release_name") or "").lower()
+    nm = clean_str(rec.get("clean_name") or rec.get("title") or rec.get("release_name") or "").lower()
     yr = int(rec.get("year") or 0)
     return f"{prefix}:{nm}:{yr}"
 
 
 def load_existing_pack_records():
-    """Load existing store/*_pack records (both flat prefix_*.json and <lang>/<year>.json) first."""
     existing_winners = {}
     for pack, (p_dir, _, _, spot_name) in PACK_DIRS.items():
         if not os.path.isdir(p_dir):
@@ -595,6 +555,8 @@ def load_existing_pack_records():
                         if not isinstance(row, dict):
                             continue
                         r_copy = dict(row)
+                        if not r_copy.get("tmdb_id"):
+                            r_copy["tmdb_id"] = extract_tmdb_from_id(r_copy.get("id"))
                         dkey = make_record_dedup_key(pack, r_copy)
                         r_copy["_dedup_key"] = dkey
                         r_copy.setdefault("_audio_score", 2)
@@ -643,6 +605,7 @@ def build_movie_record(seed_item, seq_num):
     tmdb_id = int(tdoc.get("id") or (raw_tmdb if tdoc else 0))
     imdb_id = clean_str(tdoc.get("imdb_id") or (raw_imdb if tdoc else ""))
     release_date = clean_str(tdoc.get("release_date") or seed_item.get("release_date") or "")
+    runtime_min = int(tdoc["runtime"]) if tdoc.get("runtime") else (seed_item.get("runtime_min") or None)
 
     if tdoc.get("title"):
         clean_name = clean_str(tdoc["title"])
@@ -653,12 +616,11 @@ def build_movie_record(seed_item, seq_num):
     genres = [g["name"] for g in (tdoc.get("genres") or []) if g.get("name")]
     pack = choose_pack_bucket("movie", clean_name, release_name, orig_lang, genres)
 
-    poster = f"https://image.tmdb.org/t/p/original{tdoc['poster_path']}" if tdoc.get("poster_path") else ""
-    fanart = f"https://image.tmdb.org/t/p/original{tdoc['backdrop_path']}" if tdoc.get("backdrop_path") else ""
+    poster = _img_id(tdoc.get("poster_path") or "")
+    fanart = _img_id(tdoc.get("backdrop_path") or "")
     plot = clean_str(tdoc.get("overview") or release_name)
     clearlogo = fetch_movie_clearlogo(tmdb_id, imdb_id)
 
-    yr_part = f" ({year})" if year else ""
     candidate_entries = []
     has_51 = False
     only_20 = False
@@ -669,7 +631,6 @@ def build_movie_record(seed_item, seq_num):
         raw_desc = clean_str(v.get("raw_desc") or v.get("display_name") or "")
         langs = parse_langs_from_text(raw_desc, fallback_lang="")
         if not variant_has_tamil_or_hindi(langs, raw_desc=raw_desc, fallback_lang=""):
-            # Skip GDFlix links that have neither Tamil nor Hindi (e.g., Telugu/Malayalam-only links)
             continue
         ver = clean_str(v.get("version") or "1080p")
         res = clean_str(v.get("resolution") or "1080p")
@@ -683,16 +644,14 @@ def build_movie_record(seed_item, seq_num):
         elif audio_rank == 1:
             only_20 = True
 
-        disp = f"{clean_name}{yr_part} [{res}] [{codec}]" + (f" [{sz}].mkv" if sz else ".mkv")
         v_rec = {
             "source": "gdflix",
             "slot": clean_str(v.get("slot") or f"variant_{idx}"),
             "version": ver,
             "resolution": res,
             "codec": codec,
-            "size": sz,
+            "size": format_size_rounded(sz, sz_gb),
             "file_id": clean_str(v["file_id"]),
-            "display_name": disp,
             "available_languages": langs,
             "_raw_desc": raw_desc,
             "_size_gb": sz_gb,
@@ -725,7 +684,7 @@ def build_movie_record(seed_item, seq_num):
     col_meta = build_collection_meta(tdoc)
 
     rec = {
-        "id": f"{prefix_id}-{seq_num:04d}",
+        "id": f"{prefix_id}-{tmdb_id}" if tmdb_id else f"{prefix_id}-{seq_num:04d}",
         "tmdb_id": tmdb_id,
         "imdb_id": imdb_id,
         "ott_tag": ott_tag,
@@ -734,17 +693,16 @@ def build_movie_record(seed_item, seq_num):
         "release_name": release_name,
         "year": year,
         "release_date": release_date,
+        "runtime_min": runtime_min,
         "orig_lang": orig_lang,
         "genres": genres,
         "qualities": qualities,
         "audio_tags": audio_tags,
         "available_languages": avail_langs,
-        "kodi_title": build_kodi_title(clean_name, release_name, year, qualities, audio_tags, avail_langs, release_date=release_date),
         "plot": plot,
         "poster": poster,
         "fanart": fanart,
         "source_site": clean_str(seed_item.get("source_site") or "tvtoon"),
-        "source_url": clean_str(seed_item.get("source_url") or ""),
         "versions": versions,
         "_dedup_key": dedup_key,
         "_audio_score": a_score,
@@ -783,8 +741,8 @@ def build_show_record(seed_item, seq_num):
     genres = [g["name"] for g in (tdoc.get("genres") or []) if g.get("name")]
     pack = choose_pack_bucket("show", clean_name, release_name, orig_lang, genres)
 
-    poster = f"https://image.tmdb.org/t/p/original{tdoc['poster_path']}" if tdoc.get("poster_path") else ""
-    fanart = f"https://image.tmdb.org/t/p/original{tdoc['backdrop_path']}" if tdoc.get("backdrop_path") else ""
+    poster = _img_id(tdoc.get("poster_path") or "")
+    fanart = _img_id(tdoc.get("backdrop_path") or "")
     plot = clean_str(tdoc.get("overview") or release_name)
 
     episodes, quals = [], []
@@ -803,24 +761,19 @@ def build_show_record(seed_item, seq_num):
         episodes.append({
             "file_id": clean_str(ep["file_id"]),
             "source": "gdflix",
-            "tmdb_id": tmdb_id,
             "season": s_num,
             "episode": e_num,
             "version": ver,
             "codec": clean_str(ep.get("codec") or ""),
             "size": clean_str(ep.get("size") or ""),
             "title": meta_ep.get("title") or clean_str(ep.get("title") or f"Episode {e_num:02d}"),
-            "new_name": clean_str(ep.get("new_name") or ""),
-            "plot": clean_str(ep.get("plot") or release_name),
-            "thumb": meta_ep.get("thumb") or poster,
-            "fanart": meta_ep.get("fanart") or fanart,
         })
 
     _, prefix_id, _, _ = PACK_DIRS[pack]
     dedup_key = f"tv:{tmdb_id}" if tmdb_id else (f"tv:{imdb_id}" if imdb_id else f"tv:{clean_name.lower()}:{year}")
 
     rec = {
-        "id": f"{prefix_id}-{seq_num:04d}",
+        "id": f"{prefix_id}-{tmdb_id}" if tmdb_id else f"{prefix_id}-{seq_num:04d}",
         "tmdb_id": tmdb_id,
         "imdb_id": imdb_id,
         "ott_tag": ott_tag,
@@ -832,12 +785,10 @@ def build_show_record(seed_item, seq_num):
         "orig_lang": orig_lang,
         "genres": genres,
         "qualities": quals,
-        "kodi_title": f"{clean_name} ({year}) • {len(episodes)} Episodes" if year else f"{clean_name} • {len(episodes)} Episodes",
         "plot": plot,
         "poster": poster,
         "fanart": fanart,
         "source_site": clean_str(seed_item.get("source_site") or "tvtoon"),
-        "source_url": clean_str(seed_item.get("source_url") or ""),
         "episodes": episodes,
         "_dedup_key": dedup_key,
         "_audio_score": int(seed_item.get("audio_score") or 2),
@@ -847,12 +798,104 @@ def build_show_record(seed_item, seq_num):
     return pack, rec
 
 
+def to_v2_clean_record(rec, pack):
+    is_show = pack in ("series", "tvshows", "kdrama") or rec.get("media_type") == "episode"
+    tid = int(rec.get("tmdb_id") or extract_tmdb_from_id(rec.get("id")))
+    prefix = "s" if is_show else "m"
+    out_id = f"{prefix}-{tid}" if tid > 0 else str(rec.get("id") or "")
+
+    col = rec.get("collection")
+    clean_col = None
+    if isinstance(col, dict) and col.get("collection_id"):
+        clean_col = {
+            "id": f"col_{int(col['collection_id'])}",
+            "poster": _img_id(col.get("poster")),
+            "fanart": _img_id(col.get("fanart")),
+        }
+
+    ott_val = rec.get("ott")
+    if not isinstance(ott_val, list):
+        ott_tag = clean_str(rec.get("ott_tag") or "").upper()
+        ott_val = [ott_tag] if ott_tag else []
+
+    out = {
+        "id": out_id,
+        "imdb_id": rec.get("imdb_id") or "",
+        "title": rec.get("clean_name") or rec.get("title") or "",
+        "year": int(rec.get("year") or 0),
+        "release_date": rec.get("release_date") or "",
+        "language": rec.get("orig_lang") or rec.get("language") or "z0",
+        "ott": ott_val,
+        "genres": ", ".join(rec["genres"]) if isinstance(rec.get("genres"), list) else (rec.get("genres") or ""),
+        "qualities": rec.get("qualities") or [],
+        "languages": rec.get("available_languages") or rec.get("languages") or [],
+        "audio": rec.get("audio_tags") or rec.get("audio") or [],
+        "plot": rec.get("plot") or "",
+        "poster": _img_id(rec.get("poster")),
+        "fanart": _img_id(rec.get("fanart")),
+        "logo": _img_id(rec.get("clearlogo") or rec.get("logo")),
+        "site": "manual" if is_admin_item(rec) else (rec.get("source_site") or rec.get("site") or "tvtoon"),
+    }
+
+    if not is_show:
+        out["runtime_min"] = rec.get("runtime_min") if rec.get("runtime_min") else None
+        out["collection"] = clean_col
+        vers = []
+        for idx, v in enumerate(rec.get("versions") or [], start=1):
+            if not isinstance(v, dict) or not v.get("file_id"):
+                continue
+            aud_parts = []
+            for ad in (v.get("audio") or []):
+                for k in ("codec", "channels", "format"):
+                    if ad.get(k) and ad[k] not in aud_parts:
+                        aud_parts.append(str(ad[k]))
+            fmt = v.get("format") or " | ".join([
+                x for x in (
+                    v.get("resolution") or v.get("version") or "1080p",
+                    v.get("codec") or "HEVC",
+                    v.get("size") or "",
+                    " ".join(aud_parts),
+                    " + ".join(v.get("available_languages") or []),
+                ) if x
+            ])
+            vers.append({
+                "id": f"v{idx:03d}",
+                "source": v.get("source") or "gdflix",
+                "slot": v.get("slot") or f"v_{idx}",
+                "format": fmt,
+                "file_id": v["file_id"],
+            })
+        out["versions"] = vers
+    else:
+        eps = []
+        for ep in (rec.get("episodes") or []):
+            if not isinstance(ep, dict) or not ep.get("file_id"):
+                continue
+            s_num = int(ep.get("season") or 1)
+            e_num = int(ep.get("episode") or 0)
+            fmt = ep.get("format") or " | ".join([
+                x for x in (ep.get("version") or "1080p", ep.get("codec") or "", ep.get("size") or "") if x
+            ])
+            eps.append({
+                "id": f"s{s_num:02d}e{e_num:02d}",
+                "source": ep.get("source") or "gdflix",
+                "season": s_num,
+                "episode": e_num,
+                "title": ep.get("title") or f"Episode {e_num:02d}",
+                "format": fmt,
+                "file_id": ep["file_id"],
+            })
+        out["episodes"] = eps
+
+    return out
+
+
 def backfill_missing_metadata(winners):
     for _, (pack, rec) in winners.items():
-        tid = int(rec.get("tmdb_id") or 0)
+        tid = int(rec.get("tmdb_id") or extract_tmdb_from_id(rec.get("id")))
         if not tid or not TMDB_KEY:
             continue
-        title = rec.get("clean_name") or rec.get("release_name") or ""
+        title = rec.get("clean_name") or rec.get("title") or rec.get("release_name") or ""
         yr = int(rec.get("year") or 0)
         if pack in ("series", "tvshows", "kdrama"):
             if not rec.get("poster") or not rec.get("fanart") or not rec.get("plot") or not rec.get("imdb_id") or not rec.get("release_date"):
@@ -863,22 +906,24 @@ def backfill_missing_metadata(winners):
                 if not rec.get("release_date") and tdoc.get("first_air_date"):
                     rec["release_date"] = clean_str(tdoc["first_air_date"])
                 if not rec.get("poster") and tdoc.get("poster_path"):
-                    rec["poster"] = f"https://image.tmdb.org/t/p/original{tdoc['poster_path']}"
+                    rec["poster"] = _img_id(tdoc["poster_path"])
                 if not rec.get("fanart") and tdoc.get("backdrop_path"):
-                    rec["fanart"] = f"https://image.tmdb.org/t/p/original{tdoc['backdrop_path']}"
+                    rec["fanart"] = _img_id(tdoc["backdrop_path"])
                 if not rec.get("plot") and tdoc.get("overview"):
                     rec["plot"] = clean_str(tdoc["overview"])
         else:
-            if not rec.get("poster") or not rec.get("fanart") or not rec.get("plot") or not rec.get("imdb_id") or not rec.get("clearlogo") or not rec.get("release_date"):
+            if not rec.get("poster") or not rec.get("fanart") or not rec.get("plot") or not rec.get("imdb_id") or not rec.get("clearlogo") or not rec.get("release_date") or not rec.get("runtime_min"):
                 tdoc = fetch_tmdb_movie(tid, title=title, year=yr)
                 if not rec.get("imdb_id") and tdoc.get("imdb_id"):
                     rec["imdb_id"] = clean_str(tdoc["imdb_id"])
                 if not rec.get("release_date") and tdoc.get("release_date"):
                     rec["release_date"] = clean_str(tdoc["release_date"])
+                if not rec.get("runtime_min") and tdoc.get("runtime"):
+                    rec["runtime_min"] = int(tdoc["runtime"])
                 if not rec.get("poster") and tdoc.get("poster_path"):
-                    rec["poster"] = f"https://image.tmdb.org/t/p/original{tdoc['poster_path']}"
+                    rec["poster"] = _img_id(tdoc["poster_path"])
                 if not rec.get("fanart") and tdoc.get("backdrop_path"):
-                    rec["fanart"] = f"https://image.tmdb.org/t/p/original{tdoc['backdrop_path']}"
+                    rec["fanart"] = _img_id(tdoc["backdrop_path"])
                 if not rec.get("genres") and tdoc.get("genres"):
                     rec["genres"] = [g["name"] for g in tdoc["genres"] if isinstance(g, dict) and g.get("name")]
                 if not rec.get("collection"):
@@ -930,21 +975,18 @@ def build_pack_spotlight(all_items, limit=12, fresh_slots=6, recent_slots=6):
     recent_added = sorted(all_items, key=lambda x: int(x.get("_seq_idx") or 0), reverse=True)
 
     def make_spot_card(it, tag):
+        tid = int(it.get("tmdb_id") or extract_tmdb_from_id(it.get("id")))
+        prefix = "s" if it.get("media_type") == "episode" else "m"
         return {
-            "id": it.get("id", ""),
-            "tmdb_id": int(it.get("tmdb_id") or 0),
+            "id": f"{prefix}-{tid}" if tid > 0 else it.get("id", ""),
             "imdb_id": it.get("imdb_id", ""),
             "spotlight_tag": tag,
-            "media_type": it.get("media_type", "movie"),
-            "clean_name": it.get("clean_name", ""),
-            "release_name": it.get("release_name", ""),
+            "title": it.get("clean_name") or it.get("title") or "",
             "year": it.get("year", 0),
             "release_date": it.get("release_date", ""),
-            "orig_lang": it.get("orig_lang", "z0"),
-            "ott_tag": it.get("ott_tag", ""),
-            "kodi_title": it.get("kodi_title", ""),
-            "poster": it.get("poster", ""),
-            "fanart": it.get("fanart", ""),
+            "language": it.get("orig_lang") or it.get("language") or "z0",
+            "poster": _img_id(it.get("poster")),
+            "fanart": _img_id(it.get("fanart")),
         }
 
     for it in newest_first:
@@ -969,7 +1011,7 @@ def build_pack_spotlight(all_items, limit=12, fresh_slots=6, recent_slots=6):
 def build_strict_collections(movie_items, workers=8):
     col_groups = {}
     for mv in movie_items or []:
-        tid = int(mv.get("tmdb_id") or 0)
+        tid = int(mv.get("tmdb_id") or extract_tmdb_from_id(mv.get("id")))
         if not tid:
             continue
         tdoc = fetch_tmdb_movie(tid, title=mv.get("clean_name", ""), year=int(mv.get("year") or 0))
@@ -997,29 +1039,26 @@ def build_strict_collections(movie_items, workers=8):
         c_info = col_meta.get(cid) or {}
         title = clean_str(c_info.get("name") or f"Collection {cid}")
         slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") or f"col-{cid}"
-        poster = f"https://image.tmdb.org/t/p/original{c_info['poster_path']}" if c_info.get("poster_path") else ""
-        fanart = f"https://image.tmdb.org/t/p/original{c_info['backdrop_path']}" if c_info.get("backdrop_path") else ""
+        poster = _img_id(c_info.get("poster_path") or "")
+        fanart = _img_id(c_info.get("backdrop_path") or "")
 
-        tmdb_ids, movie_ids = [], []
+        movie_ids = []
         for mv in sorted(matched, key=lambda x: str(x.get("release_date") or x.get("year") or "")):
-            mtid = int(mv.get("tmdb_id") or 0)
-            mid = str(mv.get("id") or "")
-            if mtid and mtid not in tmdb_ids:
-                tmdb_ids.append(mtid)
+            mtid = int(mv.get("tmdb_id") or extract_tmdb_from_id(mv.get("id")))
+            mid = f"m-{mtid}" if mtid else str(mv.get("id") or "")
             if mid and mid not in movie_ids:
                 movie_ids.append(mid)
             if not poster and mv.get("poster"):
-                poster = mv["poster"]
+                poster = _img_id(mv["poster"])
             if not fanart and mv.get("fanart"):
-                fanart = mv["fanart"]
+                fanart = _img_id(mv["fanart"])
 
         collections_out.append({
-            "collection_id": cid,
+            "id": f"col_{cid}",
             "slug": slug,
             "title": title,
             "poster": poster,
             "fanart": fanart,
-            "tmdb_ids": tmdb_ids,
             "movie_ids": movie_ids,
         })
 
@@ -1032,10 +1071,7 @@ def build_strict_collections(movie_items, workers=8):
     print(f"[COLLECTIONS] Built m_cf.json ({len(collections_out)} strict TMDb collections)")
 
 
-
-
 GDFLIX_ID_RE = re.compile(r"(?:gdflix|gdrex|ddflix|new\d+\.gdflix)\.[a-z0-9.-]+/(?:file|pack)/([A-Za-z0-9_-]+)", re.I)
-HUBCLOUD_ID_RE = re.compile(r"hubcloud\.[a-z0-9.-]+/(?:drive|video)/(?:packs/)?([A-Za-z0-9_-]+)", re.I)
 YEAR_RE = re.compile(r"[([.]?((?:19|20)\d{2})[)\].]?")
 RES_RE = re.compile(r"\b(2160p|4K|1080p|720p|480p)\b", re.I)
 CODEC_RE = re.compile(r"\b(HEVC|x265|H\.?265|AV1|x264|H\.?264|AVC)\b", re.I)
@@ -1044,7 +1080,6 @@ SIZE_RE = re.compile(r"\[?(\d+(?:\.\d+)?)\s*(GB|MB|GiB|MiB)\]?", re.I)
 
 def extract_title_year_from_filename(fname):
     s = clean_str(fname)
-    # Remove bracketed audio/lang tags like [Hindi ...]
     s_no_br = re.sub(r"\[[^\]]*\]", " ", s)
     m_yr = YEAR_RE.search(s_no_br)
     year = int(m_yr.group(1)) if m_yr else 0
@@ -1059,14 +1094,12 @@ def extract_title_year_from_filename(fname):
 
 
 def parse_tg_post_to_data1(post):
-    """Parse a Telegram JSON post (like Movies_&_Music___Community.json) into normalized data-1 items."""
     if not isinstance(post, dict):
         return []
     raw_txt = str(post.get("raw_text") or "")
     audio_tracks = post.get("audio_tracks") or []
     post_lang_blob = " ".join([raw_txt] + [str(a) for a in audio_tracks if isinstance(a, str)])
 
-    # Check if post has Tamil or Hindi anywhere in audio tracks or raw text
     post_langs = parse_langs_from_text(post_lang_blob, fallback_lang="")
     has_post_ta_hi = variant_has_tamil_or_hindi(post_langs, raw_desc=post_lang_blob, fallback_lang="")
 
@@ -1074,7 +1107,6 @@ def parse_tg_post_to_data1(post):
     files = post.get("files") or []
     all_links = post.get("all_links") or []
 
-    # Collect GDFlix / HubCloud links
     gd_urls = []
     for lk in all_links:
         if isinstance(lk, dict):
@@ -1089,12 +1121,10 @@ def parse_tg_post_to_data1(post):
         durl = str(frow.get("download_url") or "").strip()
         if not fname:
             continue
-        # Match filename against post_lang_blob for audio tags
         f_langs = parse_langs_from_text(f"{fname} {post_lang_blob}", fallback_lang="")
         if not variant_has_tamil_or_hindi(f_langs, raw_desc=f"{fname} {post_lang_blob}", fallback_lang=""):
             continue
 
-        # Prefer GDFlix link if available
         chosen_url = durl if ("gdflix" in durl.lower() or "gdrex" in durl.lower()) else ""
         if not chosen_url and gd_urls:
             chosen_url = gd_urls.pop(0)
@@ -1120,7 +1150,6 @@ def parse_tg_post_to_data1(post):
             "year": yr,
             "scraped_lang": "ta" if "Tamil" in f_langs else "hi",
             "source_site": "telegram_json",
-            "source_url": chosen_url,
             "tg_msg_id": post.get("id"),
             "tg_date": post.get("date") or "",
             "variants": [{
@@ -1135,7 +1164,6 @@ def parse_tg_post_to_data1(post):
             }],
         })
 
-    # Fallback if files[] was empty but raw_text had a GDFlix file link + Tamil/Hindi
     if not entries and has_post_ta_hi:
         for u in gd_urls:
             if "/pack/" in u.lower():
@@ -1156,7 +1184,6 @@ def parse_tg_post_to_data1(post):
                 "year": yr,
                 "scraped_lang": "ta" if "Tamil" in post_langs else "hi",
                 "source_site": "telegram_json",
-                "source_url": u,
                 "tg_msg_id": post.get("id"),
                 "tg_date": post.get("date") or "",
                 "variants": [{
@@ -1175,14 +1202,12 @@ def parse_tg_post_to_data1(post):
 
 
 def prepare_data_1(raw_source_items, tg_input_path=None):
-    """Write normalized TvToon staging and Telegram JSON staging into vault_v2/data_1/."""
     os.makedirs(DATA1_DIR, exist_ok=True)
     tvtoon_out = os.path.join(DATA1_DIR, "tvtoon_data.json")
     with open(tvtoon_out, "w", encoding="utf-8") as f:
         json.dump({"source": "tvtoon", "count": len(raw_source_items), "items": raw_source_items}, f, ensure_ascii=False, indent=2)
 
     tg_items = []
-    # Check if a Telegram JSON file was passed or exists in vault_v2/data_1/tg_raw_upload.json
     cand_paths = [p for p in (tg_input_path, os.path.join(DATA1_DIR, "tg_raw_upload.json"), os.path.join(BASE_DIR, "Movies_&_Music___Community.json")) if p and os.path.exists(p)]
     for cp in cand_paths[:1]:
         try:
@@ -1203,9 +1228,43 @@ def prepare_data_1(raw_source_items, tg_input_path=None):
     return raw_source_items + tg_items
 
 
+def write_kids_flat_pack_v2(p_dir, spot_name, items):
+    os.makedirs(p_dir, exist_ok=True)
+    spot_rows = build_pack_spotlight(items, limit=12, fresh_slots=6, recent_slots=6)
+    with open(os.path.join(p_dir, spot_name), "w", encoding="utf-8") as f:
+        json.dump(spot_rows, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+    k_movies, k_series, k_tvshows = [], [], []
+    for rec in items:
+        clean = to_v2_clean_record(rec, "kids")
+        if rec.get("media_type") == "episode" or rec.get("episodes"):
+            g_str = str(clean.get("genres") or "").lower()
+            if any(x in g_str for x in ("reality", "talk", "news", "soap")):
+                k_tvshows.append(clean)
+            else:
+                k_series.append(clean)
+        else:
+            k_movies.append(clean)
+
+    for fname, arr, ckey in (
+        ("movies.json", k_movies, "versions"),
+        ("series.json", k_series, "episodes"),
+        ("tvshows.json", k_tvshows, "episodes"),
+    ):
+        with open(os.path.join(p_dir, fname), "w", encoding="utf-8") as f:
+            f.write(dump_compact_children(arr, ckey))
+
+    print(f"[V2 BUILD kids] movies={len(k_movies)} | series={len(k_series)} | tvshows={len(k_tvshows)}")
+
+
 def write_year_sharded_pack_v2(pack, p_dir, prefix, child_key, spot_name, items):
     os.makedirs(p_dir, exist_ok=True)
     items.sort(key=lambda x: (str(x.get("release_date") or ""), int(x.get("year") or 0), int(x.get("_seq_idx") or 0)))
+
+    if pack == "kids":
+        write_kids_flat_pack_v2(p_dir, spot_name, items)
+        return
 
     spot_rows = build_pack_spotlight(items, limit=12, fresh_slots=6, recent_slots=6)
     spot_path = os.path.join(p_dir, spot_name)
@@ -1215,18 +1274,19 @@ def write_year_sharded_pack_v2(pack, p_dir, prefix, child_key, spot_name, items)
 
     lang_year_map = {lc: {} for lc in LANG_CODES}
     for rec in items:
-        clean_rec = {k: v for k, v in rec.items() if not k.startswith("_")}
-        # Keep orig_lang intact as movie's true original language
-        lc = to_pack_lang_code(clean_rec.get("orig_lang"))
+        clean_rec = to_v2_clean_record(rec, pack)
+        lc = to_pack_lang_code(clean_rec.get("language"))
         yr = int(clean_rec.get("year") or 0)
         yr_key = str(yr) if 1900 <= yr <= 2100 else "other"
         lang_year_map[lc].setdefault(yr_key, []).append(clean_rec)
 
     file_count = 0
     for lc in LANG_CODES:
+        yr_buckets = lang_year_map[lc]
+        if not yr_buckets:
+            continue
         lang_dir = os.path.join(p_dir, lc)
         os.makedirs(lang_dir, exist_ok=True)
-        yr_buckets = lang_year_map[lc]
         for yr_key, rows in sorted(yr_buckets.items()):
             out_path = os.path.join(lang_dir, f"{yr_key}.json")
             with open(out_path, "w", encoding="utf-8") as f:
