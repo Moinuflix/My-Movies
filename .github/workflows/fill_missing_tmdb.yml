@@ -1,0 +1,58 @@
+name: Moinuflix Missing TMDb Fill
+
+on:
+  workflow_dispatch:
+    inputs:
+      store_root:
+        description: "Store root folder"
+        required: true
+        default: "bin/store_v1"
+      limit:
+        description: "Max items to fix per run (0 = all)"
+        required: true
+        default: "0"
+  schedule:
+    - cron: "30 2 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  fill-missing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify script syntax
+        run: python3 -m py_compile scraper/fill_missing_tmdb.py
+
+      - name: Fill missing TMDb posters & metadata
+        env:
+          STORE_ROOT: "${{ inputs.store_root || 'bin/store_v1' }}"
+          TMDB_KEY: "${{ secrets.TMDB_KEY }}"
+          LIMIT: "${{ inputs.limit || '0' }}"
+        run: |
+          set -euo pipefail
+          python3 scraper/fill_missing_tmdb.py
+
+      - name: Commit & push if changed
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.gov"
+          git add bin/store_v1
+          if git diff --staged --quiet; then
+            echo "No missing TMDb updates to commit."
+            exit 0
+          fi
+          git commit -m "chore(tmdb): fill missing posters ($(date -u +'%Y-%m-%dT%H:%MZ'))"
+          git pull --rebase --autostash origin HEAD
+          git push
