@@ -342,6 +342,12 @@ def extract_gd_file_ids(links_html):
 def scrape_movie(url, idx):
     mh = fetch_text(url)
     raw_t = extract_title_fallback(mh, url)
+    lh = fetch_text(pick_links_url(mh, url))
+    gd_hits = extract_gd_file_ids(lh)
+    if not gd_hits:
+        print(f"[SKIP] movie no gd links -> {url}")
+        return None
+
     yr_m = re.search(r"\((\d{4})\)", raw_t)
     raw_yr = int(yr_m.group(1)) if yr_m else 0
     clean_t = re.split(r"\(\d{4}\)|\b(?:Season\s*\d+|S\d{1,2}|480p|720p|1080p|2160p|4K|WEB-DL|BluRay)\b", raw_t, maxsplit=1, flags=re.I)[0].strip(" -|:") or raw_t
@@ -359,18 +365,13 @@ def scrape_movie(url, idx):
     pack, subtype = detect_pack_and_subtype("movie", title, raw_t, orig_lang, genres)
     item_id = f"{make_prefix(pack, subtype)}-{tid}"
 
-    lh = fetch_text(pick_links_url(mh, url))
     header_blob = f"{raw_t} {clean_str(lh[:2000])}"
     ott_list = parse_ott(header_blob)
     root_audio = parse_audio(header_blob)
     root_langs = parse_languages(raw_t, fallback_lang=orig_lang)
 
-    versions, quals, seen_f = [], [], set()
-    for m in re.finditer(r'(?:data-url|href)=["\'](https?://[^"\']*(?:gdlink|gdflix)[^"\']*/file/([A-Za-z0-9]+))["\']', lh, re.I):
-        fid = m.group(2).strip()
-        if fid in seen_f:
-            continue
-        seen_f.add(fid)
+    versions, quals = [], []
+    for m, fid in gd_hits:
         chunk = clean_str(lh[max(0, m.start() - 600):min(len(lh), m.end() + 200)])
         qm = re.search(r"\b(480p|720p|1080p|2160p|4K)\b", chunk, re.I)
         ver = "4K UHD" if (qm and qm.group(1).upper() in ("2160P", "4K")) else (qm.group(1).lower() if qm else "1080p")
@@ -399,8 +400,6 @@ def scrape_movie(url, idx):
             "format": " | ".join([x for x in (ver, codec, sz, audio_txt, lang_txt) if x]),
             "file_id": fid,
         })
-    if not versions:
-        return None
 
     col = doc.get("belongs_to_collection")
     rec = {
@@ -435,6 +434,7 @@ def scrape_movie(url, idx):
         ),
     }
     if not rec["versions"]:
+        print(f"[SKIP] movie filtered empty -> {item_id} | {title}")
         return None
     return pack, subtype, rec
 
@@ -442,6 +442,12 @@ def scrape_movie(url, idx):
 def scrape_show(url, idx):
     sh = fetch_text(url)
     raw_t = extract_title_fallback(sh, url)
+    lh = fetch_text(pick_links_url(sh, url))
+    gd_hits = extract_gd_file_ids(lh)
+    if not gd_hits:
+        print(f"[SKIP] series no gd links -> {url}")
+        return None
+
     yr_m = re.search(r"\((\d{4})\)", raw_t)
     raw_yr = int(yr_m.group(1)) if yr_m else 0
     clean_t = re.split(r"\(\d{4}\)|\b(?:Season\s*\d+|S\d{1,2}|480p|720p|1080p|2160p|4K)\b", raw_t, maxsplit=1, flags=re.I)[0].strip(" -|:") or raw_t
@@ -461,18 +467,13 @@ def scrape_show(url, idx):
     poster = img_id(doc.get("poster_path") or "")
     fanart = img_id(doc.get("backdrop_path") or "")
 
-    lh = fetch_text(pick_links_url(sh, url))
     header_blob = f"{raw_t} {clean_str(lh[:2000])}"
     ott_list = parse_ott(header_blob)
     root_audio = parse_audio(header_blob) or ["5.1", "E-AC-3"]
     root_langs = parse_languages(raw_t, fallback_lang=orig_lang)
 
-    episodes, quals, seen_f, s_counts = [], [], set(), {}
-    for m in re.finditer(r'(?:data-url|href)=["\'](https?://[^"\']*(?:gdlink|gdflix)[^"\']*/file/([A-Za-z0-9?=&_-]+))["\']', lh, re.I):
-        fid = m.group(2).strip()
-        if fid in seen_f:
-            continue
-        seen_f.add(fid)
+    episodes, quals, s_counts = [], [], {}
+    for m, fid in gd_hits:
         chunk = clean_str(lh[max(0, m.start() - 600):min(len(lh), m.end() + 200)])
         se = re.search(r"\bS(\d{1,2})E(\d{1,3})\b", chunk, re.I)
         sn, en = (int(se.group(1)), int(se.group(2))) if se else (1, len(episodes) + 1)
@@ -490,8 +491,6 @@ def scrape_show(url, idx):
             "fanart": ep_info.get("fanart") or fanart, "file_id": fid,
         })
         s_counts[sn] = s_counts.get(sn, 0) + 1
-    if not episodes:
-        return None
 
     run_times = doc.get("episode_run_time") or []
     rec = {
@@ -570,9 +569,11 @@ def dump_compact_list(items, child_key):
 
 def write_json(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")
+    os.replace(tmp, path)
 
 
 def sha256_file(path):
@@ -641,8 +642,10 @@ def main():
             for it in arr:
                 by_id[it["id"]] = merge_item_versions(by_id[it["id"]], it) if it["id"] in by_id else it
             os.makedirs(os.path.dirname(fp), exist_ok=True)
-            with open(fp, "w", encoding="utf-8") as f:
+            tmp = fp + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
                 f.write(dump_compact_list(list(by_id.values()), ckey))
+            os.replace(tmp, fp)
         spot_fp = os.path.join(STORE_ROOT, pack, f"{pack[0]}_spot.json")
         if buckets[pack][sub] or not os.path.exists(spot_fp):
             write_json(spot_fp, buckets[pack][sub][:5])
@@ -657,8 +660,10 @@ def main():
         for it in buckets["b_pack"]["tvshows"]:
             by_id[it["id"]] = merge_item_versions(by_id[it["id"]], it) if it["id"] in by_id else it
         os.makedirs(os.path.dirname(b_path), exist_ok=True)
-        with open(b_path, "w", encoding="utf-8") as f:
+        tmp = b_path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
             f.write(dump_compact_list(list(by_id.values()), "episodes"))
+        os.replace(tmp, b_path)
         write_json(os.path.join(STORE_ROOT, "b_pack", "b_spot.json"), buckets["b_pack"]["tvshows"][:5])
     if not os.path.exists(os.path.join(STORE_ROOT, "b_pack", "b_cf.json")):
         write_json(os.path.join(STORE_ROOT, "b_pack", "b_cf.json"), [])
@@ -694,14 +699,19 @@ def main():
             if kind == "shard":
                 rows = data if isinstance(data, list) else [x for v in data.values() for x in v]
                 for it in rows:
+                    if not isinstance(it, dict) or not it.get("id"):
+                        continue
+                    title_val = it.get("title") or it.get("name")
+                    if not title_val:
+                        continue
                     art = it.get("art") or {}
                     meta.append({
                         "id": it["id"],
                         "pack": pack,
-                        "title": it["title"],
-                        "year": it["year"],
-                        "lang": it["language"],
-                        "ott": it["ott"],
+                        "title": title_val,
+                        "year": it.get("year") or 0,
+                        "lang": it.get("language") or "",
+                        "ott": it.get("ott") or [],
                         "poster": art.get("poster") or it.get("poster", ""),
                         "shard": rel,
                     })
