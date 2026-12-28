@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-import os, re, sys, json, html, hashlib, socket, ssl, urllib.parse, urllib.request
+import os, re, sys, json, html, time, hashlib, socket, ssl, urllib.parse, urllib.request
 from urllib.parse import urljoin
 from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
@@ -94,14 +94,22 @@ def norm_lang(raw):
     return LANG_ALIASES.get(c, c if c in LANG_LABELS else "en")
 
 
-def fetch_text(url, timeout=15):
-    req = urllib.request.Request(url, headers=HEADERS)
-    return urllib.request.urlopen(req, context=_ctx, timeout=timeout).read().decode("utf-8", "ignore")
+def fetch_text(url, timeout=15, retries=3):
+    last_err = None
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            return urllib.request.urlopen(req, context=_ctx, timeout=timeout).read().decode("utf-8", "ignore")
+        except Exception as e:
+            last_err = e
+            if attempt < retries - 1:
+                time.sleep(0.8 * (attempt + 1))
+    raise last_err
 
 
 def fetch_json(url, timeout=10):
     try:
-        return json.loads(fetch_text(url, timeout=timeout))
+        return json.loads(fetch_text(url, timeout=timeout, retries=2))
     except Exception:
         return {}
 
@@ -576,6 +584,16 @@ def write_json(path, data):
     os.replace(tmp, path)
 
 
+def load_json_safe(path, default):
+    if not os.path.exists(path):
+        return default
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
 def sha256_file(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -637,7 +655,9 @@ def main():
             by_ly.setdefault((it["language"], it["year"]), []).append(it)
         for (lg, yr), arr in by_ly.items():
             fp = os.path.join(STORE_ROOT, pack, lg, f"{yr}.json")
-            existing = json.load(open(fp, encoding="utf-8")) if os.path.exists(fp) else []
+            existing = load_json_safe(fp, [])
+            if not isinstance(existing, list):
+                existing = []
             by_id = {x["id"]: x for x in existing if isinstance(x, dict) and x.get("id")}
             for it in arr:
                 by_id[it["id"]] = merge_item_versions(by_id[it["id"]], it) if it["id"] in by_id else it
@@ -655,7 +675,9 @@ def main():
 
     if buckets["b_pack"]["tvshows"]:
         b_path = os.path.join(STORE_ROOT, "b_pack", "tvshows.json")
-        existing = json.load(open(b_path, encoding="utf-8")) if os.path.exists(b_path) else []
+        existing = load_json_safe(b_path, [])
+        if not isinstance(existing, list):
+            existing = []
         by_id = {x["id"]: x for x in existing if isinstance(x, dict) and x.get("id")}
         for it in buckets["b_pack"]["tvshows"]:
             by_id[it["id"]] = merge_item_versions(by_id[it["id"]], it) if it["id"] in by_id else it
@@ -671,7 +693,9 @@ def main():
     for pack, fname in (("k_pack", "kids.json"), ("a_pack", "animes.json"), ("d_pack", "kdrama.json")):
         fp = os.path.join(STORE_ROOT, pack, fname)
         if any(buckets[pack].values()):
-            existing = json.load(open(fp, encoding="utf-8")) if os.path.exists(fp) else {"movies": [], "series": [], "tvshows": []}
+            existing = load_json_safe(fp, {"movies": [], "series": [], "tvshows": []})
+            if not isinstance(existing, dict):
+                existing = {"movies": [], "series": [], "tvshows": []}
             for sub in ("movies", "series", "tvshows"):
                 by_id = {x["id"]: x for x in existing.get(sub, []) if isinstance(x, dict) and x.get("id")}
                 for it in buckets[pack][sub]:
@@ -692,12 +716,14 @@ def main():
             rel = os.path.relpath(fp, STORE_ROOT).replace("\\", "/")
             pack = rel.split("/")[0]
             kind = "collection" if fn.endswith("_cf.json") else ("spotlight" if fn.endswith("_spot.json") else "shard")
-            with open(fp, encoding="utf-8") as f:
-                data = json.load(f)
+            data = load_json_safe(fp, None)
+            if data is None:
+                print(f"[WARN] invalid json skipped -> {rel}")
+                continue
             cnt = len(data) if isinstance(data, list) else sum(len(v) for v in data.values() if isinstance(v, list))
             shards[rel] = {"pack": pack, "kind": kind, "sha256": sha256_file(fp), "bytes": os.path.getsize(fp), "count": cnt}
             if kind == "shard":
-                rows = data if isinstance(data, list) else [x for v in data.values() for x in v]
+                rows = data if isinstance(data, list) else [x for v in data.values() if isinstance(v, list) for x in v]
                 for it in rows:
                     if not isinstance(it, dict) or not it.get("id"):
                         continue
