@@ -1,0 +1,95 @@
+name: Moinuflix Store Sync
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_type:
+        description: "page1 (daily style) | range (start to end) | full (poora end tak)"
+        required: true
+        default: "range"
+        type: choice
+        options:
+          - range
+          - page1
+          - full
+      start_page:
+        description: "Start page number (e.g. 1)"
+        required: true
+        default: "1"
+      end_page:
+        description: "End page number (0 = poora last page tak)"
+        required: true
+        default: "1"
+      mode:
+        description: "all | movies | series"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - movies
+          - series
+  schedule:
+    # Daily 3x Page 1 sync (UTC -> IST +5:30: 06:30, 14:30, 22:30)
+    - cron: "0 1 * * *"
+    - cron: "0 9 * * *"
+    - cron: "0 17 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  sync-store:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run catalog sync
+        env:
+          PYTHONPATH: "scraper"
+          TVTOON_BASE: "https://v1.tamiltvtoons.sbs"
+          STORE_ROOT: "store"
+          TMDB_KEY: "${{ secrets.TMDB_KEY }}"
+          FANART_KEY: "${{ secrets.FANART_KEY }}"
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.run_type }}" = "page1" ]; then
+            START_PG=1
+            END_PG=1
+            MODE="all"
+          elif [ "${{ inputs.run_type }}" = "full" ]; then
+            START_PG=1
+            END_PG=0
+            MODE="${{ inputs.mode }}"
+          else
+            START_PG="${{ inputs.start_page }}"
+            END_PG="${{ inputs.end_page }}"
+            MODE="${{ inputs.mode }}"
+          fi
+
+          echo "[SYNC] start=${START_PG} end=${END_PG} mode=${MODE}"
+          python3 scraper/tvtoon_to_store_v1.py \
+            --mode="${MODE}" \
+            --start-page="${START_PG}" \
+            --end-page="${END_PG}" \
+            --limit=0
+
+      - name: Commit & push if store changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.gov"
+          git add store
+          if git diff --staged --quiet; then
+            echo "No store changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(store): sync ${{ github.event_name }} ($(date -u +'%Y-%m-%dT%H:%MZ'))"
+          git pull --rebase origin HEAD
+          git push
