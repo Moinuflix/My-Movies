@@ -27,6 +27,18 @@ def clean_str(val):
     return re.sub(r"\s+", " ", s).strip()
 
 
+def norm_title(val):
+    return re.sub(r"[^a-z0-9]+", " ", clean_str(val).lower()).strip()
+
+
+def titles_match(req_title, cand_title):
+    a = norm_title(req_title)
+    b = norm_title(cand_title)
+    if not a or not b:
+        return False
+    return a == b or a in b or b in a
+
+
 def fetch_json(url, timeout=12):
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -50,10 +62,20 @@ def is_tv_id(rid):
     return str(rid or "").startswith(("s-", "b-", "ks-", "kb-", "as-", "ab-", "ds-", "db-"))
 
 
+def is_empty(val):
+    if val is None:
+        return True
+    if isinstance(val, str):
+        return not val.strip()
+    if isinstance(val, (list, dict)):
+        return len(val) == 0
+    return False
+
+
 def merge_rows(prev, curr):
     out = dict(prev)
     for k, v in curr.items():
-        if v not in (None, "", []):
+        if not is_empty(v):
             out[k] = v
     for child_key in ("versions", "episodes"):
         if child_key in prev or child_key in curr:
@@ -101,37 +123,10 @@ def dedupe_shard_data(raw):
     return raw, 0
 
 
-def is_empty(val):
-    if val is None:
-        return True
-    if isinstance(val, str):
-        return not val.strip()
-    if isinstance(val, (list, dict)):
-        return len(val) == 0
-    return False
-
-
-def row_needs_full_fill(row, item):
-    if is_empty(row.get("poster")) or is_empty(row.get("year")) or is_empty(row.get("lang")):
-        return True
-    if not isinstance(item, dict):
-        return False
-    art = item.get("art") if isinstance(item.get("art"), dict) else {}
-    if any(is_empty(item.get(k)) for k in ("imdb_id", "title", "year", "release_date", "language", "genres", "plot")):
-        return True
-    if any(is_empty(art.get(k)) for k in ("poster", "fanart", "logo")):
-        return True
-    if isinstance(item.get("episodes"), list) and item["episodes"]:
-        for ep in item["episodes"]:
-            if isinstance(ep, dict) and (is_empty(ep.get("title")) or is_empty(ep.get("fanart"))):
-                return True
-    return False
-
-
-def fetch_tmdb_full(rid, title, year, imdb_id, is_tv):
+def fetch_tmdb_strict(rid, title, year, imdb_id, is_tv):
     if not TMDB_KEY:
         return {}
-    ck = f"{'tv' if is_tv else 'movie'}:{rid}:{imdb_id}:{title}:{year}"
+    ck = f"{'tv' if is_tv else 'movie'}:{rid}:{imdb_id}:{norm_title(title)}:{year}"
     if ck in _TMDB_CACHE:
         return _TMDB_CACHE[ck]
 
@@ -142,29 +137,39 @@ def fetch_tmdb_full(rid, title, year, imdb_id, is_tv):
     if num_id > 0:
         cand = fetch_json(f"https://api.themoviedb.org/3/{ep}/{num_id}?api_key={TMDB_KEY}")
         if isinstance(cand, dict) and cand.get("id"):
-            cand_t = clean_str(cand.get("title") or cand.get("name") or "").lower()
-            req_t = re.sub(r"[^a-z0-9]+", " ", str(title or "").lower()).strip()
-            cand_n = re.sub(r"[^a-z0-9]+", " ", cand_t).strip()
-            if not req_t or req_t in cand_n or cand_n in req_t or cand.get("poster_path"):
+            cand_title = cand.get("title") or cand.get("name") or ""
+            if titles_match(title, cand_title):
                 doc = cand
 
     if not doc and imdb_id:
-        fnd = fetch_json(f"https://api.themoviedb.org/3/find/{urllib.parse.quote(imdb_id)}?api_key={TMDB_KEY}&external_source=imdb_id")
+        fnd = fetch_json(
+            f"https://api.themoviedb.org/3/find/{urllib.parse.quote(imdb_id)}"
+            f"?api_key={TMDB_KEY}&external_source=imdb_id"
+        )
         arr = (fnd.get(f"{ep}_results") or []) if isinstance(fnd, dict) else []
         if arr and arr[0].get("id"):
             doc = fetch_json(f"https://api.themoviedb.org/3/{ep}/{int(arr[0]['id'])}?api_key={TMDB_KEY}")
 
     if not doc and title:
         q = urllib.parse.quote(clean_str(title))
-        yr_q = (f"&first_air_date_year={year}" if is_tv else f"&year={year}") if year and int(year) > 1900 else ""
+        yr_q = (
+            f"&first_air_date_year={year}" if is_tv else f"&year={year}"
+        ) if year and int(year) > 1900 else ""
         res = fetch_json(f"https://api.themoviedb.org/3/search/{ep}?api_key={TMDB_KEY}&query={q}{yr_q}")
         arr = [x for x in (res.get("results") or []) if isinstance(x, dict) and x.get("id")]
         if not arr and yr_q:
             res = fetch_json(f"https://api.themoviedb.org/3/search/{ep}?api_key={TMDB_KEY}&query={q}")
             arr = [x for x in (res.get("results") or []) if isinstance(x, dict) and x.get("id")]
         if arr:
-            best = next((x for x in arr if x.get("poster_path")), arr[0])
-            doc = fetch_json(f"https://api.themoviedb.org/3/{ep}/{int(best['id'])}?api_key={TMDB_KEY}")
+            matched = next(
+                (x for x in arr if titles_match(title, x.get("title") or x.get("name") or "") and x.get("poster_path")),
+                None,
+            ) or next(
+                (x for x in arr if titles_match(title, x.get("title") or x.get("name") or "")),
+                None,
+            )
+            if matched:
+                doc = fetch_json(f"https://api.themoviedb.org/3/{ep}/{int(matched['id'])}?api_key={TMDB_KEY}")
 
     if not isinstance(doc, dict) or not doc.get("id"):
         _TMDB_CACHE[ck] = {}
@@ -211,7 +216,7 @@ def fetch_tmdb_full(rid, title, year, imdb_id, is_tv):
             _LOGO_CACHE[lck] = found_logo
         logo = _LOGO_CACHE[lck]
 
-    out = {"doc": doc, "imdb_id": real_imdb, "ep_map": ep_map, "logo": logo}
+    out = {"doc": doc, "tmdb_id": tid, "imdb_id": real_imdb, "ep_map": ep_map, "logo": logo}
     _TMDB_CACHE[ck] = out
     return out
 
@@ -226,7 +231,9 @@ def fill_item_fields(row, item, pack_info, is_tv):
     rel_date = clean_str(doc.get("release_date") or doc.get("first_air_date") or "")
     year = int(rel_date[:4]) if len(rel_date) >= 4 else 0
     orig_lang = clean_str(doc.get("original_language") or "")
-    genres = ", ".join([clean_str(g.get("name")) for g in (doc.get("genres") or []) if isinstance(g, dict) and g.get("name")])
+    genres = ", ".join(
+        [clean_str(g.get("name")) for g in (doc.get("genres") or []) if isinstance(g, dict) and g.get("name")]
+    )
     overview = clean_str(doc.get("overview") or "")
     poster = img_id(doc.get("poster_path") or "")
     fanart = img_id(doc.get("backdrop_path") or "")
@@ -345,42 +352,50 @@ def main():
             dirty_shards.add(rel)
             shard_dupes_removed += removed
 
-    print(f"[DEDUPE] meta_removed={meta_dupes_removed} shard_removed={shard_dupes_removed} unique_items={len(deduped_items)}")
+    print(
+        f"[DEDUPE] meta_removed={meta_dupes_removed} shard_removed={shard_dupes_removed} "
+        f"unique_items={len(deduped_items)}"
+    )
 
     filled = 0
     if not DEDUPE_ONLY:
         targets = []
         for row in deduped_items:
+            if not is_empty(row.get("poster")):
+                continue
             rid = str(row.get("id") or "")
             shard_rel = str(row.get("shard") or "").strip()
             item_ref = None
             if shard_rel in shard_cache and isinstance(shard_cache[shard_rel], list):
-                item_ref = next((x for x in shard_cache[shard_rel] if isinstance(x, dict) and x.get("id") == rid), None)
-            if row_needs_full_fill(row, item_ref):
-                targets.append((row, item_ref, shard_rel))
+                item_ref = next(
+                    (x for x in shard_cache[shard_rel] if isinstance(x, dict) and x.get("id") == rid),
+                    None,
+                )
+            targets.append((row, item_ref, shard_rel))
+
         if LIMIT > 0:
             targets = targets[:LIMIT]
-        print(f"[SCAN] incomplete_items_batch={len(targets)} limit={LIMIT}")
+        print(f"[SCAN] missing_poster_only={len(targets)} limit={LIMIT}")
 
         for idx, (row, item_ref, shard_rel) in enumerate(targets, 1):
             rid = str(row.get("id") or "")
             title = clean_str((item_ref or {}).get("title") or row.get("title") or "")
             year = (item_ref or {}).get("year") or row.get("year") or 0
             imdb_id = clean_str((item_ref or {}).get("imdb_id") or "")
-            if not title and not extract_num_id(rid):
+            if not title:
                 continue
 
             tv = is_tv_id(rid)
-            info = fetch_tmdb_full(rid, title, year, imdb_id, tv)
+            info = fetch_tmdb_strict(rid, title, year, imdb_id, tv)
             if not info.get("doc"):
-                print(f"[{idx}/{len(targets)}] SKIP: {rid} | {title} ({year})")
+                print(f"[{idx}/{len(targets)}] SKIP (no strict match): {rid} | {title} ({year})")
                 continue
 
             if fill_item_fields(row, item_ref, info, tv):
                 filled += 1
                 if shard_rel:
                     dirty_shards.add(shard_rel)
-                print(f"[{idx}/{len(targets)}] FILLED: {rid} | {row.get('title') or title}")
+                print(f"[{idx}/{len(targets)}] FILLED: {rid} | tmdb={info.get('tmdb_id')} | {row.get('title') or title}")
             time.sleep(0.15)
 
     for rel in sorted(dirty_shards):
@@ -396,7 +411,10 @@ def main():
             json.dump(meta, f, ensure_ascii=False, indent=2)
             f.write("\n")
 
-    print(f"[DONE] meta_dupes_removed={meta_dupes_removed} shard_dupes_removed={shard_dupes_removed} filled={filled} updated_shards={len(dirty_shards)}")
+    print(
+        f"[DONE] meta_dupes_removed={meta_dupes_removed} shard_dupes_removed={shard_dupes_removed} "
+        f"filled={filled} updated_shards={len(dirty_shards)}"
+    )
 
 
 if __name__ == "__main__":
