@@ -54,12 +54,15 @@ jobs:
 
       - name: Verify scraper syntax
         run: |
-          python3 -m py_compile scraper/tvtoon_to_store_v1.py
+          SCRIPT="scraper/tvtoon_to_store_v1.py"
+          test -f "$SCRIPT" || SCRIPT="tvtoon_to_store_v1_v3[kya naya update carai].py"
+          echo "Using script: $SCRIPT"
+          python3 -m py_compile "$SCRIPT"
           test -f scraper/patch_version_rules_2.py && python3 -m py_compile scraper/patch_version_rules_2.py || true
 
       - name: Run catalog sync
         env:
-          PYTHONPATH: "scraper"
+          PYTHONPATH: "scraper:."
           TVTOON_BASE: "https://v1.tamiltvtoons.sbs"
           STORE_ROOT: "bin/store_v1"
           TMDB_KEY: "${{ secrets.TMDB_KEY }}"
@@ -80,8 +83,11 @@ jobs:
             MODE="${{ inputs.mode }}"
           fi
 
-          echo "[SYNC] start=${START_PG} end=${END_PG} mode=${MODE}"
-          python3 scraper/tvtoon_to_store_v1.py \
+          SCRIPT="scraper/tvtoon_to_store_v1.py"
+          test -f "$SCRIPT" || SCRIPT="tvtoon_to_store_v1_v3[kya naya update carai].py"
+
+          echo "[SYNC] script=${SCRIPT} start=${START_PG} end=${END_PG} mode=${MODE}"
+          python3 "$SCRIPT" \
             --mode="${MODE}" \
             --start-page="${START_PG}" \
             --end-page="${END_PG}" \
