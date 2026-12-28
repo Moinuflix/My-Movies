@@ -96,6 +96,105 @@ def norm_lang(raw):
     return LANG_ALIASES.get(c, c if c in LANG_LABELS else "en")
 
 
+def parse_size_gb(text):
+    m = re.search(r"(\d+(?:\.\d+)?)\s*(TB|GB|MB)\b", str(text or "").replace(",", "."), re.I)
+    if not m:
+        return 0.0
+    val = float(m.group(1))
+    unit = m.group(2).upper()
+    if unit == "TB":
+        return val * 1024.0
+    if unit == "MB":
+        return val / 1024.0
+    return val
+
+
+def round_size_gb(gb):
+    val = float(gb or 0.0)
+    if val <= 0:
+        return 0
+    return max(1, int(round(val)))
+
+
+def format_size_rounded(size_text):
+    raw = clean_str(size_text)
+    if not raw:
+        return ""
+    m = re.search(r"(\d+(?:\.\d+)?)\s*(TB|GB|MB)\b", raw.replace(",", "."), re.I)
+    if not m:
+        return raw
+    unit = m.group(2).upper()
+    if unit == "MB":
+        val_mb = float(m.group(1))
+        if val_mb < 512.0:
+            return f"{int(round(val_mb))} MB"
+        return f"{round_size_gb(val_mb / 1024.0)} GB"
+    gb = parse_size_gb(raw)
+    return f"{round_size_gb(gb)} GB" if gb > 0 else raw
+
+
+def rewrite_format_rounded_size(fmt_str):
+    s = str(fmt_str or "")
+    if not s:
+        return s
+    def _rep(m):
+        return format_size_rounded(m.group(0))
+    return re.sub(r"\b\d+(?:[.,]\d+)?\s*(?:TB|GB|MB)\b", _rep, s, flags=re.I)
+
+
+def dedupe_versions_by_size(versions):
+    """Same resolution + rounded GB (e.g. 2.34 GB -> 2 GB, 2.55 GB -> 3 GB) 2-3 times aaye to sirf 1 rakhe."""
+    kept, seen_fids, seen_res_size = [], set(), set()
+    for v in (versions or []):
+        if not isinstance(v, dict):
+            continue
+        fid = str(v.get("file_id") or "").strip().lower()
+        if fid and fid in seen_fids:
+            continue
+        fmt = rewrite_format_rounded_size(str(v.get("format") or ""))
+        qm = re.search(r"\b(4K UHD|2160p|1080p|720p|480p)\b", fmt, re.I)
+        res = qm.group(1).upper() if qm else "UNK"
+        gb = parse_size_gb(fmt)
+        r_gb = round_size_gb(gb)
+        size_key = f"{res}:{r_gb}" if r_gb > 0 else f"{res}:fid:{fid}"
+        if r_gb > 0 and size_key in seen_res_size:
+            continue
+        if fid:
+            seen_fids.add(fid)
+        if r_gb > 0:
+            seen_res_size.add(size_key)
+        vc = dict(v)
+        vc["format"] = fmt
+        vc["id"] = f"v{len(kept)+1:03d}"
+        slot_base = "4k" if "4K" in res or "2160" in res else res.lower()
+        vc["slot"] = f"{slot_base}_{len(kept)+1}"
+        kept.append(vc)
+    return kept
+
+
+def dedupe_episodes_by_size(episodes):
+    """Same season + episode + resolution + rounded GB 2-3 times aaye to sirf 1 rakhe."""
+    kept, seen = [], set()
+    for ep in (episodes or []):
+        if not isinstance(ep, dict):
+            continue
+        fid = str(ep.get("file_id") or "").strip().lower()
+        sn = int(ep.get("season") or 1)
+        en = int(ep.get("episode") or 1)
+        fmt = rewrite_format_rounded_size(str(ep.get("format") or ""))
+        qm = re.search(r"\b(4K UHD|2160p|1080p|720p|480p)\b", fmt, re.I)
+        res = qm.group(1).upper() if qm else "UNK"
+        r_gb = round_size_gb(parse_size_gb(fmt))
+        key = (sn, en, res, r_gb) if r_gb > 0 else (sn, en, res, fid)
+        if key in seen:
+            continue
+        seen.add(key)
+        ec = dict(ep)
+        ec["format"] = fmt
+        kept.append(ec)
+    return kept
+
+
 def fetch_text(url, timeout=15, retries=3):
     last_err = None
     for attempt in range(retries):
@@ -357,7 +456,7 @@ def discover_urls(section, start_page=1, end_page=2):
 def extract_gd_file_ids(links_html):
     out, seen = [], set()
     txt = str(links_html or "")
-    for m in re.finditer(r'(?:data-url|href)=["\'](https?://[^"\']*(?:gdlink|gdflix)[^"\']*/file/([A-Za-z0-9?=&_-]+))["\']', txt, re.I):
+    for m in re.finditer(r'(?:data-url|href)=["\'](https?://[^"\']*(?:gdlink|gdflix)[^"\']*/(?:file/|download\.php\?id=)([A-Za-z0-9?=&_-]+))["\']', txt, re.I):
         fid = m.group(2).strip()
         if fid and fid not in seen:
             seen.add(fid)
@@ -404,7 +503,7 @@ def scrape_movie(url, idx):
         if ver not in quals:
             quals.append(ver)
         sm = re.search(r"([\d.]+)\s*(GB|MB)", chunk, re.I)
-        sz = f"{sm.group(1)} {sm.group(2).upper()}" if sm else ""
+        sz = format_size_rounded(f"{sm.group(1)} {sm.group(2).upper()}") if sm else ""
         codec = "HEVC" if re.search(r"\b(?:HEVC|x265|H265)\b", chunk, re.I) else "AVC"
 
         v_langs = parse_languages(chunk, fallback_lang="") or root_langs
@@ -434,7 +533,8 @@ def scrape_movie(url, idx):
         require_target_lang=True,
     )
     filtered_versions = filter_versions_require_tamil_or_hindi(ordered_versions, fallback_langs=root_langs)
-    if not filtered_versions:
+    final_versions = dedupe_versions_by_size(filtered_versions)
+    if not final_versions:
         print(f"[SKIP] movie no Tamil/Hindi -> {item_id} | {title} | langs={root_langs}")
         return None
 
@@ -463,7 +563,7 @@ def scrape_movie(url, idx):
             "poster": img_id(col.get("poster_path") or ""),
             "fanart": img_id(col.get("backdrop_path") or ""),
         } if isinstance(col, dict) and col.get("id") else None,
-        "versions": filtered_versions,
+        "versions": final_versions,
     }
     return pack, subtype, rec
 
@@ -515,7 +615,7 @@ def scrape_show(url, idx):
         if ver not in quals:
             quals.append(ver)
         sm = re.search(r"([\d.]+)\s*(GB|MB)", chunk, re.I)
-        sz = f"{sm.group(1)} {sm.group(2).upper()}" if sm else ""
+        sz = format_size_rounded(f"{sm.group(1)} {sm.group(2).upper()}") if sm else ""
         ep_info = ep_map.get((sn, en), {})
         episodes.append({
             "id": f"s{sn:02d}e{en:02d}", "source": "gdflix", "season": sn, "episode": en,
@@ -525,6 +625,7 @@ def scrape_show(url, idx):
         })
         s_counts[sn] = s_counts.get(sn, 0) + 1
 
+    episodes = dedupe_episodes_by_size(episodes)
     run_times = doc.get("episode_run_time") or []
     rec = {
         "id": item_id,
@@ -568,10 +669,11 @@ def merge_item_versions(prev, curr):
             max_per_codec_res=2,
             require_target_lang=True,
         )
-        merged["versions"] = filter_versions_require_tamil_or_hindi(
+        filtered = filter_versions_require_tamil_or_hindi(
             ordered,
             fallback_langs=merged.get("languages") or (),
         )
+        merged["versions"] = dedupe_versions_by_size(filtered)
     if "episodes" in prev or "episodes" in curr:
         by_ep = {}
         for ep in (prev.get("episodes") or []):
@@ -580,7 +682,7 @@ def merge_item_versions(prev, curr):
         for ep in (curr.get("episodes") or []):
             if isinstance(ep, dict):
                 by_ep[(ep.get("season"), ep.get("episode"), ep.get("file_id"))] = ep
-        merged["episodes"] = list(by_ep.values())
+        merged["episodes"] = dedupe_episodes_by_size(list(by_ep.values()))
     return merged
 
 
@@ -728,22 +830,37 @@ def main():
     if not os.path.exists(os.path.join(STORE_ROOT, "b_pack", "b_cf.json")):
         write_json(os.path.join(STORE_ROOT, "b_pack", "b_cf.json"), [])
 
-    for pack, fname in (("k_pack", "kids.json"), ("a_pack", "animes.json"), ("d_pack", "kdrama.json")):
-        fp = os.path.join(STORE_ROOT, pack, fname)
-        if any(buckets[pack].values()):
-            existing = load_json_safe(fp, {"movies": [], "series": [], "tvshows": []})
-            if not isinstance(existing, dict):
-                existing = {"movies": [], "series": [], "tvshows": []}
-            for sub in ("movies", "series", "tvshows"):
-                by_id = {x["id"]: x for x in existing.get(sub, []) if isinstance(x, dict) and x.get("id")}
-                for it in buckets[pack][sub]:
+    pack_split_files = {
+        "k_pack": ("kids_movies.json", "kids_series.json", "kids_tvshows.json"),
+        "a_pack": ("animes_movies.json", "animes_series.json", "animes_tvshows.json"),
+        "d_pack": ("kdrama_movies.json", "kdrama_series.json", "kdrama_tvshows.json"),
+    }
+    for pack, (m_fn, s_fn, b_fn) in pack_split_files.items():
+        sub_map = (("movies", m_fn, "versions"), ("series", s_fn, "episodes"), ("tvshows", b_fn, "episodes"))
+        spot_pool = []
+        for sub, fn, ckey in sub_map:
+            arr = buckets[pack][sub]
+            fp = os.path.join(STORE_ROOT, pack, fn)
+            if arr:
+                existing = load_json_safe(fp, [])
+                if not isinstance(existing, list):
+                    existing = []
+                by_id = {x["id"]: x for x in existing if isinstance(x, dict) and x.get("id")}
+                for it in arr:
                     by_id[it["id"]] = merge_item_versions(by_id[it["id"]], it) if it["id"] in by_id else it
-                existing[sub] = list(by_id.values())
-            write_json(fp, existing)
-            flat = existing["movies"] + existing["series"] + existing["tvshows"]
-            write_json(os.path.join(STORE_ROOT, pack, f"{pack[0]}_spot.json"), flat[:5])
-        if not os.path.exists(os.path.join(STORE_ROOT, pack, f"{pack[0]}_cf.json")):
-            write_json(os.path.join(STORE_ROOT, pack, f"{pack[0]}_cf.json"), [])
+                merged_list = list(by_id.values())
+                os.makedirs(os.path.dirname(fp), exist_ok=True)
+                tmp = fp + ".tmp"
+                with open(tmp, "w", encoding="utf-8") as f:
+                    f.write(dump_compact_list(merged_list, ckey))
+                os.replace(tmp, fp)
+                spot_pool.extend(merged_list[:2])
+        spot_fp = os.path.join(STORE_ROOT, pack, f"{pack[0]}_spot.json")
+        if spot_pool or not os.path.exists(spot_fp):
+            write_json(spot_fp, spot_pool[:5])
+        cf_fp = os.path.join(STORE_ROOT, pack, f"{pack[0]}_cf.json")
+        if not os.path.exists(cf_fp):
+            write_json(cf_fp, [])
 
     shards, meta = {}, []
     for root, _, files in os.walk(STORE_ROOT):
