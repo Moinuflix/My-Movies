@@ -22,6 +22,8 @@ STORE_ROOT = os.environ.get("STORE_ROOT", "bin/store_v1")
 TMDB_KEY = os.environ.get("TMDB_KEY", "051ccf72e026820cb53b8b8531b6a2ba")
 FANART_KEY = os.environ.get("FANART_KEY", "b207628faa5a1fc82f7dc07575c224f7")
 
+TARGET_LANGS = ("Tamil", "Hindi")
+
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
     "Referer": SITE_BASE + "/",
@@ -198,6 +200,22 @@ def pick_links_url(page_html, page_url):
     return cands[0] if cands else f"https://links.tamiltvtoons.sbs/{base_slug}/"
 
 
+def _has_target_lang(ver_obj, fallback_langs=()):
+    fmt = str((ver_obj or {}).get("format") or "")
+    if re.search(r"\b(?:Tam|Tamil|Hin|Hindi)\b", fmt, re.I):
+        return True
+    v_langs = (ver_obj or {}).get("languages") or fallback_langs or []
+    return any(str(lg).strip().lower() in ("tamil", "hindi", "ta", "hi") for lg in v_langs)
+
+
+def filter_versions_require_tamil_or_hindi(versions, fallback_langs=()):
+    kept = []
+    for v in (versions or []):
+        if isinstance(v, dict) and _has_target_lang(v, fallback_langs=fallback_langs):
+            kept.append(v)
+    return kept
+
+
 def fetch_tmdb_meta(kind, tmdb_id, imdb_id, title, year):
     tid = int(tmdb_id or 0)
     ck = f"{kind}:{tid}:{imdb_id}:{title}:{year}"
@@ -353,7 +371,7 @@ def scrape_movie(url, idx):
     lh = fetch_text(pick_links_url(mh, url))
     gd_hits = extract_gd_file_ids(lh)
     if not gd_hits:
-        print(f"[SKIP] movie no gd links -> {url}")
+        print(f"[SKIP] movie no gd links -> {raw_t} ({url})")
         return None
 
     yr_m = re.search(r"\((\d{4})\)", raw_t)
@@ -409,6 +427,17 @@ def scrape_movie(url, idx):
             "file_id": fid,
         })
 
+    ordered_versions = normalize_and_order_versions(
+        versions,
+        target_langs=TARGET_LANGS,
+        max_per_codec_res=2,
+        require_target_lang=True,
+    )
+    filtered_versions = filter_versions_require_tamil_or_hindi(ordered_versions, fallback_langs=root_langs)
+    if not filtered_versions:
+        print(f"[SKIP] movie no Tamil/Hindi -> {item_id} | {title} | langs={root_langs}")
+        return None
+
     col = doc.get("belongs_to_collection")
     rec = {
         "id": item_id,
@@ -434,16 +463,8 @@ def scrape_movie(url, idx):
             "poster": img_id(col.get("poster_path") or ""),
             "fanart": img_id(col.get("backdrop_path") or ""),
         } if isinstance(col, dict) and col.get("id") else None,
-        "versions": normalize_and_order_versions(
-            versions,
-            target_langs=tuple(root_langs or ("Tamil", "Hindi")),
-            max_per_codec_res=2,
-            require_target_lang=False,
-        ),
+        "versions": filtered_versions,
     }
-    if not rec["versions"]:
-        print(f"[SKIP] movie filtered empty -> {item_id} | {title}")
-        return None
     return pack, subtype, rec
 
 
@@ -453,7 +474,7 @@ def scrape_show(url, idx):
     lh = fetch_text(pick_links_url(sh, url))
     gd_hits = extract_gd_file_ids(lh)
     if not gd_hits:
-        print(f"[SKIP] series no gd links -> {url}")
+        print(f"[SKIP] series no gd links -> {raw_t} ({url})")
         return None
 
     yr_m = re.search(r"\((\d{4})\)", raw_t)
@@ -479,6 +500,10 @@ def scrape_show(url, idx):
     ott_list = parse_ott(header_blob)
     root_audio = parse_audio(header_blob) or ["5.1", "E-AC-3"]
     root_langs = parse_languages(raw_t, fallback_lang=orig_lang)
+
+    if not any(lg in TARGET_LANGS for lg in root_langs):
+        print(f"[SKIP] series no Tamil/Hindi -> {item_id} | {title} | langs={root_langs}")
+        return None
 
     episodes, quals, s_counts = [], [], {}
     for m, fid in gd_hits:
@@ -537,11 +562,15 @@ def merge_item_versions(prev, curr):
         for v in (curr.get("versions") or []):
             if isinstance(v, dict) and v.get("file_id"):
                 by_fid[v["file_id"]] = v
-        merged["versions"] = normalize_and_order_versions(
+        ordered = normalize_and_order_versions(
             list(by_fid.values()),
-            target_langs=tuple(merged.get("languages") or ("Tamil", "Hindi")),
+            target_langs=TARGET_LANGS,
             max_per_codec_res=2,
-            require_target_lang=False,
+            require_target_lang=True,
+        )
+        merged["versions"] = filter_versions_require_tamil_or_hindi(
+            ordered,
+            fallback_langs=merged.get("languages") or (),
         )
     if "episodes" in prev or "episodes" in curr:
         by_ep = {}
@@ -623,6 +652,7 @@ def main():
     raw_s = discover_urls("series", start_page=start_page, end_page=end_page) if mode in ("all", "shows", "series") else []
     m_urls = raw_m if limit == 0 else raw_m[:limit]
     s_urls = raw_s if limit == 0 else raw_s[:limit]
+    print(f"[START] mode={mode} pages={start_page}..{end_page} movies={len(m_urls)} series={len(s_urls)} store={STORE_ROOT}")
 
     buckets = {
         "m_pack": {"movies": []}, "s_pack": {"series": []}, "b_pack": {"tvshows": []},
@@ -631,6 +661,9 @@ def main():
         "d_pack": {"movies": [], "series": [], "tvshows": []},
     }
     seen_ids = set()
+    ok_cnt = 0
+    skip_cnt = 0
+    err_cnt = 0
 
     with ThreadPoolExecutor(max_workers=6) as ex:
         futs = [(ex.submit(scrape_movie, u, i), u) for i, u in enumerate(m_urls, 1)]
@@ -639,14 +672,19 @@ def main():
             try:
                 res = fut.result()
                 if not res:
+                    skip_cnt += 1
                     continue
                 pack, sub, rec = res
                 if rec["id"] in seen_ids or (limit > 0 and len(buckets[pack][sub]) >= limit):
+                    skip_cnt += 1
                     continue
                 seen_ids.add(rec["id"])
                 buckets[pack][sub].append(rec)
-                print(f"[OK] {pack}/{sub} -> {rec['id']} | {rec['title']} | ott={rec['ott']} | langs={rec['languages']}")
+                ok_cnt += 1
+                v_cnt = len(rec.get("versions") or rec.get("episodes") or [])
+                print(f"[OK] {pack}/{sub} -> {rec['id']} | {rec['title']} ({rec['year']}) | v={v_cnt} | ott={rec['ott']} | langs={rec['languages']}")
             except Exception as e:
+                err_cnt += 1
                 print(f"[ERR] {u}: {e}")
 
     for pack, sub, ckey in (("m_pack", "movies", "versions"), ("s_pack", "series", "episodes")):
@@ -745,7 +783,7 @@ def main():
     ts = datetime.now(timezone.utc).isoformat()
     write_json(os.path.join(STORE_ROOT, "sync_index.json"), {"schema_version": 2, "store_root": STORE_ROOT, "generated_at": ts, "total_shards": len(shards), "total_items": len(meta), "shards": shards})
     write_json(os.path.join(STORE_ROOT, "index_meta.json"), {"schema_version": 2, "generated_at": ts, "total_items": len(meta), "items": meta})
-    print(f"[DONE] shards={len(shards)}, meta_items={len(meta)}")
+    print(f"[DONE] ok={ok_cnt} skip={skip_cnt} err={err_cnt} shards={len(shards)} meta_items={len(meta)}")
 
 
 if __name__ == "__main__":
