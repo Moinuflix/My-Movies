@@ -29,6 +29,14 @@ on:
           - all
           - movies
           - series
+      fill_missing:
+        description: "Run scraper/fill_missing_tmdb.py after sync?"
+        required: true
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
   schedule:
     # Daily 3x Page 1 sync (UTC -> IST +5:30: 06:30, 14:30, 22:30)
     - cron: "0 1 * * *"
@@ -59,6 +67,7 @@ jobs:
           echo "Using script: $SCRIPT"
           python3 -m py_compile "$SCRIPT"
           test -f scraper/patch_version_rules_2.py && python3 -m py_compile scraper/patch_version_rules_2.py || true
+          test -f scraper/fill_missing_tmdb.py && python3 -m py_compile scraper/fill_missing_tmdb.py || true
 
       - name: Run catalog sync
         env:
@@ -92,6 +101,23 @@ jobs:
             --start-page="${START_PG}" \
             --end-page="${END_PG}" \
             --limit=0
+
+      - name: Fill missing TMDb posters
+        env:
+          STORE_ROOT: "bin/store_v1"
+          TMDB_KEY: "${{ secrets.TMDB_KEY }}"
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.fill_missing }}" = "true" ]; then
+            if [ -f scraper/fill_missing_tmdb.py ]; then
+              echo "[TMDB] Filling missing posters..."
+              python3 scraper/fill_missing_tmdb.py
+            else
+              echo "[TMDB] scraper/fill_missing_tmdb.py not found, skipping."
+            fi
+          else
+            echo "[TMDB] Skipped (fill_missing=${{ inputs.fill_missing }})."
+          fi
 
       - name: Commit & push if store changed
         run: |
