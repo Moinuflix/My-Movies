@@ -52,14 +52,20 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Verify scraper syntax
+        run: |
+          python3 -m py_compile scraper/tvtoon_to_store_v1.py
+          test -f scraper/patch_version_rules_2.py && python3 -m py_compile scraper/patch_version_rules_2.py || true
+
       - name: Run catalog sync
         env:
           PYTHONPATH: "scraper"
           TVTOON_BASE: "https://v1.tamiltvtoons.sbs"
-          STORE_ROOT: "store"
+          STORE_ROOT: "bin/store_v1"
           TMDB_KEY: "${{ secrets.TMDB_KEY }}"
           FANART_KEY: "${{ secrets.FANART_KEY }}"
         run: |
+          set -euo pipefail
           if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.run_type }}" = "page1" ]; then
             START_PG=1
             END_PG=1
@@ -83,13 +89,14 @@ jobs:
 
       - name: Commit & push if store changed
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.gov"
-          git add store
+          git add bin/store_v1
           if git diff --staged --quiet; then
             echo "No store changes to commit."
             exit 0
           fi
           git commit -m "chore(store): sync ${{ github.event_name }} ($(date -u +'%Y-%m-%dT%H:%MZ'))"
-          git pull --rebase origin HEAD
+          git pull --rebase --autostash origin HEAD
           git push
