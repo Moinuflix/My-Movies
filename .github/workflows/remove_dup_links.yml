@@ -1,0 +1,52 @@
+name: Moinuflix Remove Duplicate Links
+
+on:
+  workflow_dispatch:
+    inputs:
+      store_root:
+        description: "Store root folder"
+        required: true
+        default: "bin/store_v1"
+      dry_run:
+        description: "1 = preview only, 0 = apply & push"
+        required: true
+        default: "0"
+
+permissions:
+  contents: write
+
+jobs:
+  dedupe-links:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run duplicate link cleaner
+        env:
+          STORE_ROOT: "${{ inputs.store_root || 'bin/store_v1' }}"
+          DRY_RUN: "${{ inputs.dry_run || '0' }}"
+        run: |
+          set -euo pipefail
+          python3 scraper/remove_dup_links.py
+
+      - name: Commit & push if changed
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.gov"
+          git add bin/store_v1
+          if git diff --staged --quiet; then
+            echo "No duplicate changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(store): remove duplicate link entries"
+          git pull --rebase --autostash origin HEAD
+          git push
