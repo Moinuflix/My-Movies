@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="theme-color" content="#070b14">
+<title>MoinuFlix — TV Shows (bin/store_v1)</title>
+<style>
+:root{
+  --bg:#070b14;--surface:#0e1524;--surface2:#152036;--line:#22304d;
+  --text:#f1f5ff;--muted:#90a0c0;--accent:#2563eb;--accent2:#06b6d4;
+  --gold:#f59e0b;--green:#10b981;--red:#ef4444;--red-bg:#2a0f17
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 12% 0%,#12203f 0%,var(--bg) 52%);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(7,11,20,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px 14px;display:grid;gap:8px}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:17px;text-decoration:none;color:var(--text)}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent2);box-shadow:0 0 12px var(--accent2)}
+.brand span{color:var(--accent2)}
+.quick-menu{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.nav-link,.btn{background:var(--surface);border:1px solid var(--line);color:var(--text);text-decoration:none;border-radius:9px;padding:7px 11px;font-size:12px;font-weight:750;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.nav-link.active,.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.green{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.45);color:#6ee7b7}
+.btn.gold{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.45);color:#fcd34d}
+.btn.danger{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.45);color:#fca5a5}
+.cat-pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.cat-pills::-webkit-scrollbar{display:none}
+.cat-pill{white-space:nowrap;background:var(--surface);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 13px;font-size:12px;font-weight:800}
+.cat-pill.active{background:rgba(6,182,212,.18);border-color:var(--accent2);color:#67e8f9}
+.search-wrap{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.search-wrap #searchBox{grid-column:1/-1}
+.inp{width:100%;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--text);font-size:12.5px;outline:none}
+.inp:focus{border-color:var(--accent2)}
+main{max-width:1480px;margin:0 auto;padding:12px 14px 64px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:9px 10px}
+.stat-k{font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase}.stat-v{font-size:15px;font-weight:900;margin-top:2px}
+.stat-v.green{color:var(--green)}.stat-v.gold{color:var(--gold)}.stat-v.cyan{color:var(--accent2)}.stat-v.red{color:var(--red)}
+.year-group{margin-bottom:14px}
+.year-head{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;margin-bottom:10px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent2);border-radius:10px;font-size:13px;font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+@media(min-width:680px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.search-wrap{grid-template-columns:2fr 1fr 1fr 1fr}.search-wrap #searchBox{grid-column:auto}}
+@media(min-width:1080px){.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}}
+.card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:13px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:border-color .16s ease}
+.card:hover{border-color:var(--accent2)}
+.card.zero-link{background:var(--red-bg);border:1.5px solid var(--red);box-shadow:0 0 0 1px rgba(239,68,68,.25)}
+.card.zero-link .meta{background:rgba(239,68,68,.12)}
+.poster-box{position:relative;aspect-ratio:2/3;background:var(--surface2);overflow:hidden}
+.poster-box img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.poster-ph{width:100%;height:100%;display:grid;place-items:center;font-weight:900;font-size:26px;color:rgba(255,255,255,.22)}
+.top-tags{position:absolute;top:7px;left:7px;display:flex;gap:4px;flex-wrap:wrap}
+.tag{background:rgba(7,11,20,.88);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:10px;font-weight:850;padding:3px 6px;border-radius:6px}
+.tag.gold{color:var(--gold);border-color:rgba(245,158,11,.45)}
+.tag.cyan{color:var(--accent2);border-color:rgba(6,182,212,.45)}
+.bottom-strip{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 6px;background:linear-gradient(to top,rgba(7,11,20,.95),transparent);display:flex;justify-content:space-between;gap:6px}
+.id-pill{background:var(--accent);color:#fff;font-size:10px;font-weight:900;padding:2px 6px;border-radius:5px}
+.gb-pill{background:rgba(7,11,20,.92);color:var(--green);border:1px solid rgba(16,185,129,.45);font-size:10px;font-weight:900;padding:2px 6px;border-radius:5px}
+.gb-pill.zero{background:var(--red);color:#fff;border-color:var(--red)}
+.meta{padding:9px 10px 11px}.title{font-size:13px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sub{font-size:11px;color:var(--muted);margin-top:3px}
+.card.zero-link .sub{color:#fca5a5;font-weight:750}
+.pager{margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.backdrop{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.85);display:none;align-items:flex-end;justify-content:center}
+@media(min-width:720px){.backdrop{align-items:center;padding:18px}}.backdrop.open{display:flex}
+.sheet{background:var(--surface);border:1px solid var(--line);width:100%;max-width:860px;max-height:92dvh;overflow:auto;border-radius:18px 18px 0 0}
+@media(min-width:720px){.sheet{border-radius:16px}}
+.sheet-head{position:sticky;top:0;z-index:3;background:rgba(14,21,36,.96);padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sheet-head h2{margin:0;font-size:16px}
+.sheet-body{padding:16px;display:grid;gap:12px}
+.ver-card{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:11px 13px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.mode-tabs{display:flex;gap:8px;background:var(--surface2);padding:5px;border-radius:10px;border:1px solid var(--line)}
+.mode-tab{flex:1;justify-content:center;border:none;background:transparent;color:var(--muted);padding:9px 10px;border-radius:8px;font-weight:800;font-size:12px}
+.mode-tab.active{background:var(--accent);color:#fff}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:680px){.form-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+.f-lbl{display:grid;gap:5px;font-size:11px;font-weight:800;color:var(--muted)}
+.parsed-box{background:var(--surface2);border:1px solid rgba(6,182,212,.45);border-radius:11px;padding:10px;display:grid;gap:6px}
+.parsed-item{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+.fix-box{background:#11192d;border:1px solid rgba(245,158,11,.45);border-radius:12px;padding:12px;display:grid;gap:10px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--gold);color:#111;font-weight:850;font-size:12px;padding:9px 16px;border-radius:999px;display:none;z-index:120;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+
+.recent-strip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.recent-chip{min-width:170px;max-width:210px;flex:0 0 auto;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:8px 10px;cursor:pointer;display:grid;gap:3px}
+.recent-chip:hover{border-color:var(--accent2)}
+.recent-chip strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-chip small{font-size:10.5px;color:var(--muted)}
+.pick-row{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--surface2);border:1px solid var(--line);border-radius:9px;font-size:12px}
+.pick-row input{width:auto;margin:0}
+.sec-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 8px;font-size:13px;font-weight:900}
+
+
+.recent-strip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.recent-card{min-width:118px;max-width:128px;flex:0 0 auto;background:var(--surface);border:1px solid var(--line);border-radius:11px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:border-color .16s ease}
+.recent-card:hover{border-color:var(--accent2)}
+.recent-poster{position:relative;aspect-ratio:2/3;background:var(--surface2);overflow:hidden}
+.recent-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.recent-poster .r-tag{position:absolute;top:5px;left:5px;background:rgba(7,11,20,.9);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:9px;font-weight:850;padding:2px 5px;border-radius:4px}
+.recent-meta{padding:6px 7px;font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick-row img.mini-p{width:34px;height:50px;object-fit:cover;border-radius:5px;background:var(--surface);flex:0 0 auto}
+
+
+/* CD Case / Collection Cassette Style */
+.cd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.cd-case{position:relative;display:flex;background:linear-gradient(135deg,#10192b,#0a101d);border:1px solid #2b3d61;border-radius:10px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.45);transition:transform .16s ease,border-color .16s ease}
+.cd-case:hover{transform:translateY(-2px);border-color:var(--accent2)}
+.cd-spine{width:14px;flex:0 0 14px;background:linear-gradient(180deg,#1f2e4d,#0f172a,#1f2e4d);border-right:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:8px;font-weight:900;letter-spacing:1.2px;color:#67e8f9;text-transform:uppercase}
+.cd-cover{position:relative;flex:1;aspect-ratio:2/3;background:#0d1424;overflow:hidden}
+.cd-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cd-disc{position:absolute;right:-26px;top:50%;transform:translateY(-50%);width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#0a0f1c 18%,#334155 20%,#0f172a 32%,#1e293b 48%,#38bdf8 62%,#0f172a 78%);opacity:.38;pointer-events:none;border:1px solid rgba(255,255,255,.25)}
+.cd-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,9,18,.95) 0%,rgba(5,9,18,.15) 55%,transparent 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:8px}
+.cd-overlay strong{font-size:12px;line-height:1.2}
+.cd-overlay small{font-size:10px;color:#93c5fd;margin-top:2px}
+.cd-actions{position:absolute;top:6px;right:6px;display:flex;gap:4px}
+/* Full Poster Spotlight Card */
+.spot-full-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px}
+.spot-full{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;border:1.5px solid rgba(245,158,11,.45);background:#0d1526;box-shadow:0 12px 28px rgba(0,0,0,.5)}
+.spot-full img{width:100%;height:100%;object-fit:cover;display:block}
+.spot-rank{position:absolute;top:8px;left:8px;background:rgba(245,158,11,.95);color:#111;font-weight:900;font-size:11px;padding:3px 8px;border-radius:999px;z-index:2}
+.spot-bar{position:absolute;left:0;right:0;bottom:0;padding:28px 9px 9px;background:linear-gradient(to top,rgba(5,8,16,.96) 0%,rgba(5,8,16,.7) 60%,transparent 100%);display:grid;gap:6px}
+.spot-bar strong{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spot-btns{display:flex;gap:5px;justify-content:space-between}
+.spot-btns button{flex:1;padding:5px 6px;font-size:11px;border-radius:7px;border:1px solid rgba(255,255,255,.2);background:rgba(15,23,42,.88);color:#fff;font-weight:800;cursor:pointer}
+.spot-btns button.del{background:rgba(239,68,68,.85);border-color:var(--red)}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="top-row">
+    <a class="brand" href="movies.html"><span class="dot"></span> MOINU<span>FLIX</span></a>
+    <div class="quick-menu">
+      <a class="nav-link " href="movies.html">Movies</a>
+      <a class="nav-link " href="series.html">Series</a>
+      <a class="nav-link active" href="tvshows.html">TV Shows</a>
+      <button class="btn primary" onclick="openAddModal()">+ Add / Missing</button> <button class="btn gold" onclick="openScModal('spot')">Spotlight</button> <button class="btn" onclick="openScModal('cf')">Collections</button> <a class="nav-link" href="spotlight.html">Spotlight</a> <a class="nav-link" href="collections.html">Collections</a>
+      <button class="btn" onclick="openGhModal()" title="GitHub Settings">⚙</button>
+      <button class="btn" onclick="loadCatalog(true)" aria-label="Refresh">↻</button>
+    </div>
+  </div>
+  <div class="cat-pills" id="catPills">
+    <button class="cat-pill active" data-c="ALL" onclick="pickCat('ALL')">All TV Shows</button>
+    <button class="cat-pill" data-c="b_pack" onclick="pickCat('b_pack')">TV Shows</button>
+    <button class="cat-pill" data-c="k_pack" onclick="pickCat('k_pack')">Kids TV Shows</button>
+    <button class="cat-pill" data-c="a_pack" onclick="pickCat('a_pack')">Anime TV Shows</button>
+    <button class="cat-pill" data-c="d_pack" onclick="pickCat('d_pack')">K-Drama TV Shows</button>
+  </div>
+  <div class="search-wrap">
+    <input id="searchBox" class="inp" type="search" placeholder="Search title, ID, OTT..." oninput="resetAndRender()">
+    <select id="langBox" class="inp" onchange="resetAndRender()">
+      <option value="ALL">All Languages</option>
+      <option value="ta">Tamil</option>
+      <option value="hi">Hindi</option>
+      <option value="te">Telugu</option>
+      <option value="ml">Malayalam</option>
+      <option value="kn">Kannada</option>
+      <option value="en">English</option>
+      <option value="ja">Japanese</option>
+      <option value="ko">Korean</option>
+    </select>
+    <select id="yearBox" class="inp" onchange="resetAndRender()">
+      <option value="ALL">All Years</option>
+    </select>
+    <select id="qualBox" class="inp" onchange="resetAndRender()">
+      <option value="ALL">All Qualities</option>
+      <option value="4K">4K UHD</option>
+      <option value="1080p">1080p</option>
+      <option value="720p">720p</option>
+      <option value="ZERO">0 Links (Red)</option>
+    </select>
+  </div>
+</header>
+<main>
+  
+  <section id="recentSection" style="display:none;margin-bottom:12px">
+    <div class="sec-title"><span>Recently Added (bin/store_v1)</span><span style="font-size:11px;color:var(--accent2)" id="recentCount">0</span></div>
+    <div class="recent-strip" id="recentStrip"></div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><div class="stat-k">Totally</div><div class="stat-v cyan" id="stTotal">0</div></div>
+    <div class="stat"><div class="stat-k">0 Link (Loaded)</div><div class="stat-v red" id="stZero">—</div></div>
+    <div class="stat"><div class="stat-k">Missing TMDb Poster</div><div class="stat-v gold" id="stNoPoster">0</div></div>
+    <div class="stat"><div class="stat-k">Total TV Shows</div><div class="stat-v green" id="stAllType">0</div></div>
+  </section>
+  <div id="groupedGrid"></div>
+  <div class="pager">
+    <button class="btn" id="prevBtn" onclick="stepPage(-1)">◀ Prev</button>
+    <span id="pageLbl" style="font-weight:850;color:var(--gold)">1 / 1</span>
+    <button class="btn" id="nextBtn" onclick="stepPage(1)">Next ▶</button>
+  </div>
+</main>
+
+<!-- Detail + Fix Fake TMDb Modal -->
+<div class="backdrop" id="modal" onclick="if(event.target===this)closeModal('modal')">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="mTitle">Details</h2><button class="btn" onclick="closeModal('modal')">✕</button></div>
+    <div class="sheet-body" id="mBody"></div>
+  </div>
+</div>
+
+<!-- Add / Missing Modal -->
+<div class="backdrop" id="addModal" onclick="if(event.target===this)closeModal('addModal')">
+  <div class="sheet">
+    <div class="sheet-head"><h2>Add Missing Item / Paste GDFlix Links (bin/store_v1)</h2><button class="btn" onclick="closeModal('addModal')">✕</button></div>
+    <div class="sheet-body">
+      <div class="mode-tabs">
+        <button type="button" class="mode-tab active" id="tabNew" onclick="setAddMode('new')">+ Missing Item Add</button>
+        <button type="button" class="mode-tab" id="tabExisting" onclick="setAddMode('existing')">Add Missing Link to Existing</button>
+      </div>
+      <div id="existingPickerBox" style="display:none;background:var(--surface2);border:1px solid var(--line);padding:10px;border-radius:10px">
+        <div class="form-grid">
+          <label class="f-lbl">Filter Existing
+            <input id="existingFilter" class="inp" placeholder="Type title or ID..." oninput="populateExistingDropdown()">
+          </label>
+          <label class="f-lbl">Select Item
+            <select id="existingSelect" class="inp" onchange="onSelectExisting()"></select>
+          </label>
+        </div>
+      </div>
+      <label class="f-lbl">Paste Telegram Post / GDFlix Links
+        <textarea id="pasteBox" class="inp" rows="5" placeholder="Paste release post with https://gdflix.dev/file/... links" oninput="parsePastedPost()"></textarea>
+      </label>
+      <div id="parsedPreview" class="parsed-box" style="display:none"></div>
+      <div class="form-grid">
+        <label class="f-lbl">Title<input id="addTitle" class="inp" placeholder="e.g. Title"></label>
+        <label class="f-lbl">Year<input id="addYear" class="inp" type="number" min="1900" max="2100" placeholder="2026"></label>
+        <label class="f-lbl">Pack
+          <select id="addPack" class="inp">
+            <option value="b_pack">TV Shows (b_pack)</option>
+            <option value="k_pack">Kids TV Shows (k_pack)</option>
+            <option value="a_pack">Anime TV Shows (a_pack)</option>
+            <option value="d_pack">K-Drama TV Shows (d_pack)</option>
+          </select>
+        </label>
+        <label class="f-lbl">Original Language
+          <select id="addLang" class="inp">
+            <option value="ta">Tamil</option><option value="hi">Hindi</option><option value="te">Telugu</option>
+            <option value="ml">Malayalam</option><option value="kn">Kannada</option><option value="en">English</option>
+            <option value="ja">Japanese</option><option value="ko">Korean</option>
+          </select>
+        </label>
+        <label class="f-lbl">OTT Tag (e.g. NF, AMZN)<input id="addOtt" class="inp" placeholder="NF"></label>
+        <label class="f-lbl">TMDb ID
+          <div style="display:flex;gap:6px">
+            <input id="addTmdb" class="inp" type="number" placeholder="Auto">
+            <button type="button" class="btn" onclick="scanTmdb()">Scan</button>
+          </div>
+        </label>
+      </div>
+      <label class="f-lbl">Audio Languages (comma separated)<input id="addAudioLangs" class="inp" placeholder="Tamil, Hindi"></label>
+      <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
+        <button class="btn" onclick="closeModal('addModal')">Cancel</button>
+        <button class="btn primary" onclick="saveToGitHubStore()">Save to bin/store_v1</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GitHub Settings Modal -->
+<div class="backdrop" id="ghModal" onclick="if(event.target===this)closeModal('ghModal')">
+  <div class="sheet" style="max-width:480px">
+    <div class="sheet-head"><h2>⚙ GitHub Settings</h2><button class="btn" onclick="closeModal('ghModal')">✕</button></div>
+    <div class="sheet-body">
+      <label class="f-lbl">Repo (owner/repo)<input id="cfgRepo" class="inp" value="Moinuflix/My-Movies"></label>
+      <label class="f-lbl">Store Root<input id="cfgStore" class="inp" value="bin/store_v1"></label>
+      <label class="f-lbl">GitHub Token (contents: write)<input id="cfgTok" class="inp" type="password" autocomplete="off" placeholder="ghp_..."></label>
+      <label class="f-lbl">TMDb API Key<input id="cfgTmdb" class="inp" value="051ccf72e026820cb53b8b8531b6a2ba"></label>
+      <button class="btn primary" onclick="saveGhCfg()">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Spotlight & Collections Manager Modal -->
+<div class="backdrop" id="scModal" onclick="if(event.target===this)closeModal('scModal')">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="scTitle">Spotlight & Collections</h2><button class="btn" onclick="closeModal('scModal')">✕</button></div>
+    <div class="sheet-body">
+      <div class="mode-tabs">
+        <button type="button" class="mode-tab active" id="tabSpot" onclick="setScTab('spot')">Spotlight (*_spot.json)</button>
+        <button type="button" class="mode-tab" id="tabCf" onclick="setScTab('cf')">Collections (*_cf.json)</button>
+      </div>
+      <div class="form-grid">
+        <label class="f-lbl">Target Pack
+          <select id="scPack" class="inp" onchange="loadScPack()">
+            <option value="m_pack">Movies (m_pack)</option>
+            <option value="s_pack">Series (s_pack)</option>
+            <option value="b_pack">TV Shows (b_pack)</option>
+            <option value="k_pack">Kids (k_pack)</option>
+            <option value="a_pack">Anime (a_pack)</option>
+            <option value="d_pack">K-Drama (d_pack)</option>
+          </select>
+        </label>
+        <label class="f-lbl">Filter Items to Add
+          <input id="scSearch" class="inp" placeholder="Search title or ID..." oninput="renderScPicker()">
+        </label>
+      </div>
+      <div id="cfMetaBox" style="display:none;background:var(--surface2);border:1px solid var(--line);padding:10px;border-radius:10px">
+        <div class="form-grid">
+          <label class="f-lbl">Collection Row ID<input id="cfId" class="inp" placeholder="cf_featured"></label>
+          <label class="f-lbl">Collection Row Title<input id="cfTitle" class="inp" placeholder="Featured Picks"></label>
+        </div>
+      </div>
+      <div class="sec-title"><span>Selected Items (<span id="scSelCount">0</span>)</span><button class="btn" onclick="clearScSelection()">Clear</button></div>
+      <div id="scSelectedList" style="display:grid;gap:6px;max-height:170px;overflow:auto"></div>
+      <div class="sec-title"><span>Select from Loaded Catalog to Add</span></div>
+      <div id="scPickerList" style="display:grid;gap:6px;max-height:240px;overflow:auto"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
+        <button class="btn" onclick="closeModal('scModal')">Cancel</button>
+        <button class="btn primary" onclick="saveScToGitHub()">Save to GitHub</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_REPO = "Moinuflix/My-Movies";
+const DEFAULT_STORE = "bin/store_v1";
+const DEFAULT_TMDB = "051ccf72e026820cb53b8b8531b6a2ba";
+const PAGE_SIZE = 20;
+const TMDB_TYPE = "tv"; // "movie" or "tv"
+const PACK_LABELS = {m_pack:"MOVIE", s_pack:"SERIES", b_pack:"TV SHOW", k_pack:"KIDS", a_pack:"ANIME", d_pack:"K-DRAMA"};
+
+let ALL_META = [];
+let INDEX_META_RAW = null;
+let SHARD_CACHE = {};
+let ACTIVE_ITEMS = [];
+let CUR_CAT = "ALL";
+let PAGE = 1, TOTAL_PAGES = 1;
+let ADD_MODE = "new";
+let PARSED_VERS = [];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const getRepo = () => (localStorage.getItem("MF_REPO") || DEFAULT_REPO).trim();
+const getStore = () => (localStorage.getItem("MF_STORE") || DEFAULT_STORE).trim().replace(/^\/+|\/+$/g,"");
+const getTok = () => (sessionStorage.getItem("MF_GH") || localStorage.getItem("MF_GH_PERSIST") || "").trim();
+const getTmdbKey = () => (localStorage.getItem("MF_TMDB") || DEFAULT_TMDB).trim();
+const REPO_RAW = () => `https://raw.githubusercontent.com/${getRepo()}/main/${getStore()}`;
+const TMDB_IMG = id => !id ? "" : (/^https?:\/\//i.test(id) ? id : `https://image.tmdb.org/t/p/w500/${String(id).replace(/^\/+/,"")}`);
+const toast = m => { $("toast").textContent=m; $("toast").style.display="block"; clearTimeout(window.__tt); window.__tt=setTimeout(()=>$("toast").style.display="none",3000); };
+const closeModal = id => $(id).classList.remove("open");
+
+const parseSizeGb = v => { const m=String(v||"").replace(",",".").match(/(\d+(?:\.\d+)?)\s*(TB|GB|MB)/i); if(!m) return 0; const n=parseFloat(m[1]),u=m[2].toUpperCase(); return u==="TB"?n*1024:(u==="MB"?n/1024:n); };
+const fmtGb = gb => gb>=1024?`${(gb/1024).toFixed(2)} TB`:`${gb.toFixed(2)} GB`;
+const gdLink = v => v.file_id ? `https://gdflix.dev/file/${v.file_id}` : "";
+const linksOf = item => (item.episodes && item.episodes.length) ? item.episodes : (item.versions || []);
+const itemGb = item => { const seen=new Set(); let sum=0; for(const v of linksOf(item)){ if(!v) continue; const fid=String(v.file_id||"").toLowerCase(); if(fid&&seen.has(fid)) continue; if(fid) seen.add(fid); sum+=parseSizeGb(v.format||v.size); } return sum; };
+const itemHas4k = item => linksOf(item).some(v=>/\b(4k|2160p)\b/i.test(String(v?.format||v?.slot||"")));
+
+function flattenShard(raw){
+  return Array.isArray(raw) ? raw : [...(raw.movies||[]), ...(raw.series||[]), ...(raw.tvshows||[])];
+}
+
+function isPageItem(x){
+  if(!x || !x.pack) return false;
+  const id = String(x.id || "").toLowerCase();
+  return x.pack==="b_pack" || (x.pack==="k_pack"&&id.startsWith("kb-")) || (x.pack==="a_pack"&&id.startsWith("ab-")) || (x.pack==="d_pack"&&id.startsWith("db-"));
+}
+
+function pickCat(c){
+  CUR_CAT = c; PAGE = 1;
+  document.querySelectorAll(".cat-pill").forEach(b=>b.classList.toggle("active", b.dataset.c===c));
+  render(); prefetchVisibleShards();
+}
+
+function openGhModal(){
+  $("cfgRepo").value = getRepo();
+  $("cfgStore").value = getStore();
+  $("cfgTok").value = getTok();
+  $("cfgTmdb").value = getTmdbKey();
+  $("ghModal").classList.add("open");
+}
+function saveGhCfg(){
+  localStorage.setItem("MF_REPO", $("cfgRepo").value.trim() || DEFAULT_REPO);
+  localStorage.setItem("MF_STORE", $("cfgStore").value.trim().replace(/^\/+|\/+$/g,"") || DEFAULT_STORE);
+  localStorage.setItem("MF_TMDB", $("cfgTmdb").value.trim() || DEFAULT_TMDB);
+  const t = $("cfgTok").value.trim();
+  if(t){ sessionStorage.setItem("MF_GH", t); localStorage.setItem("MF_GH_PERSIST", t); }
+  else { sessionStorage.removeItem("MF_GH"); localStorage.removeItem("MF_GH_PERSIST"); }
+  closeModal("ghModal"); toast("Settings saved!"); loadCatalog(true);
+}
+
+async function fetchJson(url){
+  const r = await fetch(url);
+  if(!r.ok) throw new Error(`HTTP ${r.status}`);
+  return await r.json();
+}
+
+async function loadCatalog(force=false){
+  if(force) SHARD_CACHE = {};
+  const base = REPO_RAW();
+  const qs = force ? `?t=${Date.now()}` : "";
+  $("groupedGrid").innerHTML = `<div style="padding:24px;text-align:center;color:var(--muted)">Loading ${esc(base)}/index_meta.json ...</div>`;
+  try{
+    const meta = await fetchJson(`${base}/index_meta.json${qs}`);
+    INDEX_META_RAW = meta;
+    ALL_META = (meta.items || []).filter(isPageItem);
+    const years = [...new Set(ALL_META.map(x => String(x.year || "")).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>b-a);
+    $("yearBox").innerHTML = `<option value="ALL">All Years</option>` + years.map(y=>`<option value="${y}">${y}</option>`).join("");
+    render();
+    prefetchVisibleShards();
+    toast(`Loaded ${ALL_META.length} items`);
+  }catch(e){
+    $("groupedGrid").innerHTML = `<div style="padding:24px;text-align:center;color:#fca5a5;border:1px solid var(--red);border-radius:12px;background:var(--red-bg)">Load failed: ${esc(e.message)}<br><small style="color:var(--muted)">${esc(base)}/index_meta.json</small></div>`;
+  }
+}
+
+async function loadShard(rel, force=false){
+  if(!force && SHARD_CACHE[rel]) return SHARD_CACHE[rel];
+  try{ SHARD_CACHE[rel] = await fetchJson(`${REPO_RAW()}/${rel}?t=${Date.now()}`); }
+  catch{ SHARD_CACHE[rel] = []; }
+  return SHARD_CACHE[rel];
+}
+
+async function prefetchVisibleShards(){
+  const slice = ACTIVE_ITEMS.slice((PAGE-1)*PAGE_SIZE, PAGE*PAGE_SIZE);
+  const uniq = [...new Set(slice.map(x => x.shard).filter(Boolean))].filter(s => !SHARD_CACHE[s]);
+  if(!uniq.length) return;
+  await Promise.all(uniq.map(s => loadShard(s)));
+  render();
+}
+
+function resetAndRender(){ PAGE=1; render(); prefetchVisibleShards(); }
+function stepPage(d){ PAGE=Math.min(TOTAL_PAGES,Math.max(1,PAGE+d)); render(); prefetchVisibleShards(); window.scrollTo({top:0,behavior:"smooth"}); }
+
+function render(){
+  const q = $("searchBox").value.trim().toLowerCase();
+  const lang = $("langBox").value;
+  const yr = $("yearBox").value;
+  const qual = $("qualBox").value;
+
+  const loadedShards = Object.values(SHARD_CACHE).flatMap(flattenShard).filter(x => x && x.id);
+  const shardById = new Map(loadedShards.map(x => [x.id, x]));
+
+  ACTIVE_ITEMS = ALL_META.filter(m => {
+    if(CUR_CAT !== "ALL" && m.pack !== CUR_CAT) return false;
+    if(lang !== "ALL" && m.lang !== lang) return false;
+    if(yr !== "ALL" && String(m.year) !== yr) return false;
+    if(q && ![m.id, m.title, m.year, ...(m.ott||[])].join(" ").toLowerCase().includes(q)) return false;
+    const full = shardById.get(m.id);
+    if(qual === "ZERO") return full ? !linksOf(full).length : false;
+    if(qual === "4K") return full ? itemHas4k(full) : false;
+    if(qual === "1080p" || qual === "720p"){
+      if(!full) return false;
+      return linksOf(full).some(v => String(v.format || "").toLowerCase().includes(qual));
+    }
+    return true;
+  }).sort((a,b)=>(Number(b.year||0)-Number(a.year||0)) || String(b.id).localeCompare(String(a.id)));
+
+  TOTAL_PAGES = Math.max(1, Math.ceil(ACTIVE_ITEMS.length / PAGE_SIZE));
+  PAGE = Math.min(Math.max(1, PAGE), TOTAL_PAGES);
+  const slice = ACTIVE_ITEMS.slice((PAGE-1)*PAGE_SIZE, PAGE*PAGE_SIZE);
+
+  let sumGb = 0, c4k = 0, cZero = 0, loadedCnt = 0;
+  for(const m of ACTIVE_ITEMS){
+    const full = shardById.get(m.id);
+    if(!full) continue;
+    loadedCnt++;
+    const vs = linksOf(full);
+    if(!vs.length) cZero++;
+    if(itemHas4k(full)) c4k++;
+    sumGb += itemGb(full);
+  }
+  renderRecentlyAdded();
+  const noPosterCnt = ALL_META.filter(x => !String(x.poster || "").trim()).length;
+  $("stTotal").textContent = ACTIVE_ITEMS.length;
+  $("stZero").textContent = loadedCnt ? cZero : "—";
+  $("stNoPoster").textContent = noPosterCnt;
+  $("stAllType").textContent = ALL_META.length;
+  $("pageLbl").textContent = `${PAGE} / ${TOTAL_PAGES}`;
+  $("prevBtn").disabled = PAGE <= 1;
+  $("nextBtn").disabled = PAGE >= TOTAL_PAGES;
+
+  const groups = new Map();
+  for(const m of slice){
+    const y = String(m.year || "Other");
+    if(!groups.has(y)) groups.set(y, []);
+    groups.get(y).push(m);
+  }
+  $("groupedGrid").innerHTML = [...groups.keys()].sort((a,b)=>(b==="Other"?-1:Number(b))-(a==="Other"?-1:Number(a))).map(y => `
+    <section class="year-group">
+      <div class="year-head"><span>Year ${esc(y)}</span><span style="color:var(--accent2);font-size:11px">${groups.get(y).length} title(s)</span></div>
+      <div class="grid">${groups.get(y).map(m => {
+        const img = TMDB_IMG(m.poster);
+        const full = shardById.get(m.id);
+        const gb = full ? itemGb(full) : 0;
+        const vsLen = full ? linksOf(full).length : 0;
+        const isZero = full ? vsLen === 0 : false;
+        const pLbl = PACK_LABELS[m.pack] || "";
+        return `<article class="card ${isZero ? "zero-link" : ""}" onclick="openDetail('${esc(m.id)}','${esc(m.shard)}')">
+          <div class="poster-box">
+            ${img ? `<img src="${esc(img)}" loading="lazy" alt="">` : `<div class="poster-ph">${esc((m.title||"?").slice(0,2).toUpperCase())}</div>`}
+            <div class="top-tags">
+              ${pLbl ? `<span class="tag cyan">${esc(pLbl)}</span>` : ""}
+              ${(m.ott||[]).map(o=>`<span class="tag gold">${esc(o)}</span>`).join("")}
+            </div>
+            <div class="bottom-strip">
+              <span class="id-pill">${esc(m.id)}</span>
+              <span class="gb-pill ${isZero ? "zero" : ""}">${full ? (isZero ? "0 Links" : esc(fmtGb(gb))) : esc((m.lang||"").toUpperCase())}</span>
+            </div>
+          </div>
+          <div class="meta">
+            <div class="title">${esc(m.title)}</div>
+            <div class="sub">${full ? (isZero ? "No links available" : `${vsLen} link(s) • ${esc(m.shard)}`) : esc(m.shard)}</div>
+          </div>
+        </article>`;
+      }).join("")}</div>
+    </section>`).join("");
+}
+
+async function openDetail(id, shardRel){
+  const raw = await loadShard(shardRel);
+  const m = flattenShard(raw).find(x => x.id === id);
+  if(!m) return toast("Item shard mein nahi mila");
+  const vs = linksOf(m);
+  $("mTitle").textContent = `${m.title} (${m.year}) • ${vs.length ? `Total ${fmtGb(itemGb(m))}` : "0 Links"}`;
+  $("mBody").innerHTML = `
+    <p style="margin:0;font-size:13px;color:var(--muted)">${esc(m.plot || "")}</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;align-items:center">
+      <div style="font-size:12px;color:var(--accent2)">Shard: <code>${esc(shardRel)}</code> • ID: <code>${esc(m.id)}</code></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn" style="border-color:var(--gold);color:var(--gold)" onclick="toggleFixBox()">🛠 Edit / Fix TMDb</button>
+        <button class="btn gold" onclick="closeModal('modal');openAddModal('${esc(m.id)}','${esc(shardRel)}')">+ Add Missing Link</button>
+        <button class="btn danger" onclick="deleteMovie('${esc(m.id)}','${esc(shardRel)}')">Delete</button>
+      </div>
+    </div>
+    <div id="fixBox" class="fix-box" style="display:none">
+      <div style="font-weight:850;color:var(--gold);font-size:12.5px">Fix Fake / Wrong TMDb Entry (Links safe rahenge)</div>
+      <div class="form-grid">
+        <label class="f-lbl">Correct TMDb ID
+          <div style="display:flex;gap:6px">
+            <input id="fixTmdbId" class="inp" type="number" value="${esc((m.id||"").replace(/^[a-z]+-/i,""))}">
+            <button type="button" class="btn primary" onclick="fetchFixTmdb()">Fetch TMDb</button>
+          </div>
+        </label>
+        <label class="f-lbl">Title<input id="fixTitle" class="inp" value="${esc(m.title || "")}"></label>
+        <label class="f-lbl">Year<input id="fixYear" class="inp" type="number" value="${esc(m.year || 2026)}"></label>
+        <label class="f-lbl">Language
+          <select id="fixLang" class="inp">
+            <option value="ta">Tamil</option><option value="hi">Hindi</option><option value="te">Telugu</option>
+            <option value="ml">Malayalam</option><option value="kn">Kannada</option><option value="en">English</option>
+            <option value="ja">Japanese</option><option value="ko">Korean</option>
+          </select>
+        </label>
+        <label class="f-lbl">IMDb ID<input id="fixImdb" class="inp" value="${esc(m.imdb_id || "")}"></label>
+        <label class="f-lbl">Poster Filename<input id="fixPoster" class="inp" value="${esc((m.art && m.art.poster) || "")}"></label>
+      </div>
+      <label class="f-lbl">Plot<textarea id="fixPlot" class="inp" rows="3">${esc(m.plot || "")}</textarea></label>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn" onclick="toggleFixBox()">Cancel</button>
+        <button class="btn primary" onclick="saveFixTmdb('${esc(m.id)}','${esc(shardRel)}')">Save Fix to GitHub</button>
+      </div>
+    </div>
+    ${vs.length ? vs.map((v,i)=>{
+      const u = gdLink(v);
+      const lbl = v.season ? `S${String(v.season).padStart(2,"0")}E${String(v.episode||1).padStart(2,"0")} ${v.title||""}` : (v.slot || v.id);
+      return `<div class="ver-card">
+        <div>
+          <strong>${i+1}. [${esc(lbl)}] • ${esc(fmtGb(parseSizeGb(v.format || v.size)))}</strong>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px">${esc(v.format || "")}</div>
+        </div>
+        ${u ? `<a class="btn green" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Download</a>` : ""}
+      </div>`;
+    }).join("") : `<div style="padding:16px;text-align:center;color:#fca5a5;border:1px solid var(--red);border-radius:10px;background:var(--red-bg)">0 Links Available.</div>`}
+  `;
+  if($("fixLang")) $("fixLang").value = m.language || "ta";
+  $("modal").classList.add("open");
+}
+
+function toggleFixBox(){ const el=$("fixBox"); if(el) el.style.display=el.style.display==="none"?"grid":"none"; }
+
+async function fetchFixTmdb(){
+  const tid=($("fixTmdbId").value||"").trim();
+  if(!tid) return toast("Correct TMDb ID daalo");
+  const d=await fetchJson(`https://api.themoviedb.org/3/${TMDB_TYPE}/${encodeURIComponent(tid)}?api_key=${encodeURIComponent(getTmdbKey())}`);
+  if(!d?.id) return toast("TMDb item nahi mila");
+  $("fixTitle").value=d.title||d.name||$("fixTitle").value;
+  const rd = d.release_date || d.first_air_date || "";
+  if(rd) $("fixYear").value=Number(rd.slice(0,4))||$("fixYear").value;
+  if(d.original_language && ["ta","hi","te","ml","kn","en","ja","ko"].includes(d.original_language)) $("fixLang").value=d.original_language;
+  if(d.imdb_id) $("fixImdb").value=d.imdb_id;
+  if(d.poster_path) $("fixPoster").value=d.poster_path.replace(/^\/+/,"");
+  if(d.overview) $("fixPlot").value=d.overview;
+  toast(`Fetched: ${d.title||d.name}`);
+}
+
+async function saveFixTmdb(oldId, oldShard){
+  const raw = await loadShard(oldShard, true);
+  const cur = flattenShard(raw).find(x => x.id === oldId);
+  if(!cur) return toast("Shard mein nahi mila");
+  const tid = ($("fixTmdbId").value||"").trim();
+  const prefix = (oldId.match(/^([a-z]+-)/i)||["m-"])[1];
+  const updated = {
+    ...cur, id: tid?`${prefix}${tid}`:oldId,
+    imdb_id: $("fixImdb").value.trim(),
+    title: $("fixTitle").value.trim()||cur.title,
+    year: Number($("fixYear").value)||cur.year,
+    language: $("fixLang").value||cur.language,
+    plot: $("fixPlot").value.trim(),
+    art: {...(cur.art||{}), poster: $("fixPoster").value.trim()}
+  };
+  const nextObj = Array.isArray(raw)
+    ? raw.map(x=>x.id===oldId?updated:x)
+    : Object.fromEntries(Object.entries(raw).map(([k,v])=>[k, Array.isArray(v)?v.map(x=>x.id===oldId?updated:x):v]));
+  try{
+    await ghPutJson(`${getStore()}/${oldShard}`, nextObj, `fix(tmdb): update ${updated.id}`);
+    SHARD_CACHE[oldShard] = nextObj;
+    const oldMeta = ALL_META.find(x=>x.id===oldId) || {};
+    const metaRow = {id:updated.id, pack:oldMeta.pack||"m_pack", title:updated.title, year:updated.year, lang:updated.language, ott:updated.ott||[], poster:updated.art.poster||"", shard:oldShard};
+    ALL_META = [metaRow, ...ALL_META.filter(x=>x.id!==oldId && x.id!==updated.id)];
+    if(INDEX_META_RAW){
+      INDEX_META_RAW.items = [metaRow, ...(INDEX_META_RAW.items||[]).filter(x=>x.id!==oldId && x.id!==updated.id)];
+      INDEX_META_RAW.total_items = INDEX_META_RAW.items.length;
+      await ghPutJson(`${getStore()}/index_meta.json`, INDEX_META_RAW, `fix(meta): sync ${updated.id}`);
+    }
+    closeModal("modal"); render(); toast(`Fixed ${updated.title}`);
+  }catch(e){ toast("Save failed: " + e.message); }
+}
+
+async function deleteMovie(id, shardRel){
+  if(!confirm(`Delete ${id} from ${shardRel}?`)) return;
+  try{
+    const raw = await loadShard(shardRel, true);
+    const nextObj = Array.isArray(raw)
+      ? raw.filter(x=>x.id!==id)
+      : Object.fromEntries(Object.entries(raw).map(([k,v])=>[k, Array.isArray(v)?v.filter(x=>x.id!==id):v]));
+    await ghPutJson(`${getStore()}/${shardRel}`, nextObj, `chore: delete ${id}`);
+    SHARD_CACHE[shardRel] = nextObj;
+    ALL_META = ALL_META.filter(x=>x.id!==id);
+    if(INDEX_META_RAW){
+      INDEX_META_RAW.items = (INDEX_META_RAW.items||[]).filter(x=>x.id!==id);
+      INDEX_META_RAW.total_items = INDEX_META_RAW.items.length;
+      await ghPutJson(`${getStore()}/index_meta.json`, INDEX_META_RAW, `chore(meta): remove ${id}`);
+    }
+    closeModal("modal"); render(); toast(`Deleted ${id}`);
+  }catch(e){ toast("Delete failed: " + e.message); }
+}
+
+function setAddMode(mode){
+  ADD_MODE = mode;
+  $("tabNew").classList.toggle("active", mode==="new");
+  $("tabExisting").classList.toggle("active", mode==="existing");
+  $("existingPickerBox").style.display = mode==="existing" ? "block" : "none";
+  if(mode==="existing") populateExistingDropdown();
+}
+function populateExistingDropdown(){
+  const q = ($("existingFilter").value||"").trim().toLowerCase();
+  const rows = ALL_META.filter(m=>!q || `${m.title} ${m.id} ${m.year}`.toLowerCase().includes(q)).slice(0,100);
+  $("existingSelect").innerHTML = rows.map(m=>`<option value="${esc(m.id)}::${esc(m.shard)}">${esc(m.title)} (${m.year}) [${m.id}]</option>`).join("");
+  onSelectExisting();
+}
+function onSelectExisting(){
+  const [id] = ($("existingSelect").value||"").split("::");
+  const m = ALL_META.find(x=>x.id===id);
+  if(!m) return;
+  $("addTitle").value=m.title; $("addYear").value=m.year; $("addLang").value=m.lang||"ta"; $("addPack").value=m.pack||"m_pack"; $("addOtt").value=(m.ott||[]).join(", ");
+}
+function openAddModal(preId="", preShard=""){
+  $("pasteBox").value=""; $("parsedPreview").style.display="none"; PARSED_VERS=[];
+  if(preId){ setAddMode("existing"); $("existingFilter").value=preId; populateExistingDropdown(); $("existingSelect").value=`${preId}::${preShard}`; onSelectExisting(); }
+  else{ setAddMode("new"); $("addTitle").value=""; $("addYear").value=2026; $("addOtt").value=""; $("addTmdb").value=""; $("addAudioLangs").value="Tamil, Hindi"; }
+  $("addModal").classList.add("open");
+}
+function parsePastedPost(){
+  const lines = ($("pasteBox").value||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const vers=[]; let pending="";
+  for(const l of lines){
+    if(/\.mkv\b|\b(480p|720p|1080p|2160p|4K)\b/i.test(l) && !/https?:\/\//i.test(l)) pending=l;
+    const m = l.match(/https?:\/\/[^\s]*(?:gdlink|gdflix)[^\s]*\/file\/([A-Za-z0-9_-]+)/i);
+    if(m){
+      const src = pending || l;
+      const qm = src.match(/\b(480p|720p|1080p|2160p|4K)\b/i);
+      const ver = (qm && /2160|4K/i.test(qm[1])) ? "4K UHD" : (qm ? qm[1].toLowerCase() : "1080p");
+      const codec = /\b(HEVC|x265|H265)\b/i.test(src) ? "HEVC" : "AVC";
+      const sm = src.match(/([\d.]+)\s*(GB|MB)/i);
+      const sz = sm ? `${Math.round(parseFloat(sm[1]))} ${sm[2].toUpperCase()}` : "";
+      vers.push({id:`v${String(vers.length+1).padStart(3,"0")}`, source:"gdflix", slot:`${ver==="4K UHD"?"4k":ver}_${codec.toLowerCase()}_${vers.length+1}`, format:[ver,codec,sz,"5.1 E-AC-3",$("addAudioLangs").value].filter(Boolean).join(" | "), file_id:m[1]});
+      pending="";
+    }
+  }
+  PARSED_VERS=vers;
+  if(vers.length){ $("parsedPreview").style.display="grid"; $("parsedPreview").innerHTML=vers.map(v=>`<div class="parsed-item"><span>${esc(v.format)}</span><code>${esc(v.file_id)}</code></div>`).join(""); }
+  else $("parsedPreview").style.display="none";
+}
+async function scanTmdb(){
+  const q=$("addTitle").value.trim(), yr=$("addYear").value.trim();
+  if(!q) return toast("Title likho pehle");
+  const d=await fetchJson(`https://api.themoviedb.org/3/search/${TMDB_TYPE}?api_key=${encodeURIComponent(getTmdbKey())}&query=${encodeURIComponent(q)}${yr?`&year=${yr}`:""}`);
+  const hit=(d.results||[])[0];
+  if(!hit) return toast("TMDb match nahi mila");
+  $("addTmdb").value=hit.id;
+  if(hit.original_language && ["ta","hi","te","ml","kn","en","ja","ko"].includes(hit.original_language)) $("addLang").value=hit.original_language;
+  toast(`Matched: ${hit.title||hit.name} (${hit.id})`);
+}
+async function ghPutJson(relPath, obj, msg){
+  const tok=getTok();
+  if(!tok){ openGhModal(); throw new Error("Add GitHub Token first"); }
+  const url=`https://api.github.com/repos/${getRepo()}/contents/${relPath}`;
+  let sha=null;
+  const g=await fetch(url,{headers:{Accept:"application/vnd.github+json",Authorization:`Bearer ${tok}`}});
+  if(g.ok) sha=(await g.json()).sha||null;
+  const body={message:msg,content:btoa(unescape(encodeURIComponent(JSON.stringify(obj,null,2)))),branch:"main"};
+  if(sha) body.sha=sha;
+  const p=await fetch(url,{method:"PUT",headers:{Accept:"application/vnd.github+json",Authorization:`Bearer ${tok}`,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!p.ok) throw new Error(`GitHub HTTP ${p.status}`);
+}
+async function saveToGitHubStore(){
+  if(!PARSED_VERS.length) return toast("GDFlix links paste karo");
+  const title=$("addTitle").value.trim(), year=Number($("addYear").value)||2026, lang=$("addLang").value, pack=$("addPack").value;
+  const rel = pack==="m_pack" ? `m_pack/${lang}/${year}.json` : (pack==="s_pack" ? `s_pack/${lang}/${year}.json` : (pack==="b_pack"?"b_pack/tvshows.json":(pack==="k_pack"?"k_pack/kids_tvshows.json":(pack==="a_pack"?"a_pack/animes_tvshows.json":"d_pack/kdrama_tvshows.json"))));
+  const raw = await loadShard(rel, true);
+  if(ADD_MODE==="existing"){
+    const [id]=($("existingSelect").value||"").split("::");
+    const m = flattenShard(raw).find(x=>x.id===id);
+    if(!m) return toast("Shard mein nahi mila");
+    const target = (m.episodes && m.episodes.length) ? m.episodes : (m.versions || (m.versions=[]));
+    const seen=new Set(target.map(v=>v.file_id));
+    for(const v of PARSED_VERS) if(!seen.has(v.file_id)) target.push(v);
+    await ghPutJson(`${getStore()}/${rel}`, raw, `fix: add links for ${m.id}`);
+  }else{
+    toast("New entry ke liye GitHub Actions sync chalao ya existing select karo");
+    return;
+  }
+  closeModal("addModal"); toast(`Saved to ${getStore()}/${rel}`); await loadCatalog(true);
+}
+
+
+let SC_TAB = "spot";
+let SC_DATA = null;
+let SC_SELECTED = [];
+
+function packPrefix(pack){ return pack === "b_pack" ? "b" : pack[0]; }
+function scRelPath(pack, tab){
+  const p = packPrefix(pack);
+  return tab === "spot" ? `${pack}/${p}_spot.json` : `${pack}/${p}_cf.json`;
+}
+function openScModal(tab="spot"){
+  SC_TAB = tab;
+  const defPack = $("addPack") ? $("addPack").value : "m_pack";
+  $("scPack").value = defPack;
+  setScTab(tab);
+  $("scModal").classList.add("open");
+}
+function setScTab(tab){
+  SC_TAB = tab;
+  $("tabSpot").classList.toggle("active", tab==="spot");
+  $("tabCf").classList.toggle("active", tab==="cf");
+  $("cfMetaBox").style.display = tab==="cf" ? "block" : "none";
+  $("scTitle").textContent = tab==="spot" ? "Spotlight Manager (*_spot.json)" : "Collections Manager (*_cf.json)";
+  loadScPack();
+}
+async function loadScPack(){
+  const pack = $("scPack").value;
+  const rel = scRelPath(pack, SC_TAB);
+  const raw = await loadShard(rel, true);
+  if(SC_TAB === "spot"){
+    SC_DATA = Array.isArray(raw) ? raw : [];
+    SC_SELECTED = SC_DATA.map(x => typeof x === "string" ? {id:x, pack, title:x, poster:"", shard:rel} : {id:x.id, pack:x.pack||pack, title:x.title||x.id, poster:(x.art&&x.art.poster)||x.poster||"", shard:x.shard||rel});
+  }else{
+    const arr = Array.isArray(raw) ? raw : [];
+    const first = arr[0] || {id:`cf_${pack}`, title:"Featured", items:[]};
+    SC_DATA = arr;
+    $("cfId").value = first.id || `cf_${pack}`;
+    $("cfTitle").value = first.title || "Featured";
+    SC_SELECTED = (first.items || []).map(x => typeof x === "string" ? {id:x, pack, title:x, poster:"", shard:""} : {id:x.id, pack:x.pack||pack, title:x.title||x.id, poster:(x.art&&x.art.poster)||x.poster||"", shard:x.shard||""});
+  }
+  renderScSelected();
+  renderScPicker();
+}
+function clearScSelection(){ SC_SELECTED = []; renderScSelected(); }
+function toggleScItem(item){
+  const idx = SC_SELECTED.findIndex(x => x.id === item.id);
+  if(idx >= 0) SC_SELECTED.splice(idx, 1);
+  else SC_SELECTED.push({id:item.id, pack:item.pack, title:item.title, poster:item.poster||"", shard:item.shard||""});
+  renderScSelected();
+  renderScPicker();
+}
+function renderScSelected(){
+  $("scSelCount").textContent = SC_SELECTED.length;
+  $("scSelectedList").innerHTML = SC_SELECTED.length ? SC_SELECTED.map(x => {
+    const img = TMDB_IMG(x.poster);
+    return `<div class="pick-row" style="justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0">
+        ${img ? `<img class="mini-p" src="${esc(img)}" loading="lazy" alt="">` : `<div class="mini-p" style="display:grid;place-items:center;font-size:10px;color:var(--muted)">NO</div>`}
+        <div style="min-width:0"><strong>${esc(x.title)}</strong><br><code style="font-size:10.5px;color:var(--accent2)">${esc(x.id)}</code></div>
+      </div>
+      <button class="btn danger" style="padding:4px 8px" onclick='toggleScItem(${JSON.stringify(x)})'>✕</button>
+    </div>`;
+  }).join("") : `<div style="color:var(--muted);font-size:12px">Koi item select nahi hai.</div>`;
+}
+function renderScPicker(){
+  const q = ($("scSearch").value||"").trim().toLowerCase();
+  const pool = (INDEX_META_RAW && INDEX_META_RAW.items) ? INDEX_META_RAW.items : ALL_META;
+  const selSet = new Set(SC_SELECTED.map(x => x.id));
+  const rows = pool.filter(m => !q || `${m.title} ${m.id} ${m.year} ${m.pack}`.toLowerCase().includes(q)).slice(0, 60);
+  $("scPickerList").innerHTML = rows.map(m => {
+    const checked = selSet.has(m.id) ? "checked" : "";
+    const img = TMDB_IMG(m.poster);
+    const payload = JSON.stringify({id:m.id, pack:m.pack, title:m.title, poster:m.poster||"", shard:m.shard||""});
+    return `<label class="pick-row">
+      <input type="checkbox" ${checked} onchange='toggleScItem(${payload})'>
+      ${img ? `<img class="mini-p" src="${esc(img)}" loading="lazy" alt="">` : `<div class="mini-p" style="display:grid;place-items:center;font-size:10px;color:var(--muted)">NO</div>`}
+      <span style="flex:1"><strong>${esc(m.title)}</strong> (${esc(m.year||"")})<br><small style="color:var(--accent2)">[${esc(m.pack)} • ${esc(m.id)}]</small></span>
+    </label>`;
+  }).join("");
+}
+async function saveScToGitHub(){
+  const pack = $("scPack").value;
+  const rel = scRelPath(pack, SC_TAB);
+  let payload;
+  if(SC_TAB === "spot"){
+    payload = SC_SELECTED.map(x => ({id:x.id, pack:x.pack||pack, title:x.title, art:{poster:x.poster||"",fanart:"",logo:""}, shard:x.shard||""}));
+  }else{
+    const row = {
+      id: ($("cfId").value||`cf_${pack}`).trim(),
+      pack,
+      title: ($("cfTitle").value||"Featured").trim(),
+      art: {poster: (SC_SELECTED[0]&&SC_SELECTED[0].poster)||"", fanart:"", logo:""},
+      items: SC_SELECTED.map(x => ({id:x.id, pack:x.pack||pack, title:x.title, shard:x.shard||""}))
+    };
+    const rest = (Array.isArray(SC_DATA) ? SC_DATA : []).slice(1);
+    payload = [row, ...rest];
+  }
+  try{
+    await ghPutJson(`${getStore()}/${rel}`, payload, `feat(${pack}): update ${rel}`);
+    SHARD_CACHE[rel] = payload;
+    closeModal("scModal");
+    toast(`Saved ${rel}`);
+  }catch(e){ toast("Save failed: " + e.message); }
+}
+
+function renderRecentlyAdded(){
+  const pool = (INDEX_META_RAW && INDEX_META_RAW.items) ? INDEX_META_RAW.items : ALL_META;
+  const recent = pool.filter(isPageItem).slice(0, 10);
+  if(!recent.length){ $("recentSection").style.display="none"; return; }
+  $("recentSection").style.display="block";
+  $("recentCount").textContent = `${recent.length} latest`;
+  $("recentStrip").innerHTML = recent.map(m => {
+    const img = TMDB_IMG(m.poster);
+    const pLbl = (m.ott && m.ott[0]) ? m.ott[0] : (PACK_LABELS[m.pack] || "");
+    return `<div class="recent-card" onclick="openDetail('${esc(m.id)}','${esc(m.shard)}')">
+      <div class="recent-poster">
+        ${img ? `<img src="${esc(img)}" loading="lazy" alt="">` : `<div class="poster-ph" style="font-size:18px">${esc((m.title||"?").slice(0,2).toUpperCase())}</div>`}
+        ${pLbl ? `<span class="r-tag">${esc(pLbl)}</span>` : ""}
+      </div>
+      <div class="recent-meta">${esc(m.title)}</div>
+    </div>`;
+  }).join("");
+}
+
+const qParam = new URLSearchParams(window.location.search).get("q");
+if(qParam && $("searchBox")) $("searchBox").value = qParam;
+loadCatalog();
+</script>
+</body>
+</html>
