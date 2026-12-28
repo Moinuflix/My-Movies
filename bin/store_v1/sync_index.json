@@ -1,10 +1,108 @@
 {
   "schema_version": 2,
   "store_root": "bin/store_v1",
-  "generated_at": "2026-12-28T10:36:11.325181+00:00",
-  "total_shards": 245,
-  "total_items": 3187,
+  "generated_at": "2026-12-28T14:51:30.667804+00:00",
+  "total_shards": 249,
+  "total_items": 3195,
   "shards": {
+    "a_pack/a_cf.json": {
+      "pack": "a_pack",
+      "kind": "collection",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3,
+      "count": 0
+    },
+    "a_pack/a_spot.json": {
+      "pack": "a_pack",
+      "kind": "spotlight",
+      "sha256": "c84f4d8e52f3f1d73c10325570d8f27ccc795246de75ae89b56da3f0c340cc36",
+      "bytes": 32011,
+      "count": 2
+    },
+    "a_pack/animes.json": {
+      "pack": "a_pack",
+      "kind": "shard",
+      "sha256": "a0f7a1af9d623f29376f3d6921953baf81066f93ea280427cb192215c25274bb",
+      "bytes": 88650,
+      "count": 18
+    },
+    "a_pack/animes_series.json": {
+      "pack": "a_pack",
+      "kind": "shard",
+      "sha256": "47aef3628db38a8566121c4a919a9cd967f0d53f9672bc846664a5f0c5a5d3df",
+      "bytes": 46459,
+      "count": 4
+    },
+    "d_pack/d_cf.json": {
+      "pack": "d_pack",
+      "kind": "collection",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3,
+      "count": 0
+    },
+    "d_pack/d_spot.json": {
+      "pack": "d_pack",
+      "kind": "spotlight",
+      "sha256": "ad08c9b49cac856f39db2009385836b67ca9e89fe519f98a4c9cbc981ca31d6e",
+      "bytes": 12440,
+      "count": 1
+    },
+    "d_pack/kdrama.json": {
+      "pack": "d_pack",
+      "kind": "shard",
+      "sha256": "f8fe841bf1a6ebe5cbef7fcb58c37ad7d24debcd5ca3e4337f311bd8ace04cc8",
+      "bytes": 165662,
+      "count": 93
+    },
+    "d_pack/kdrama_series.json": {
+      "pack": "d_pack",
+      "kind": "shard",
+      "sha256": "972196ed036d04e06baed968bd3ee27c5f901970cba693d015e06b0aafc04674",
+      "bytes": 9239,
+      "count": 1
+    },
+    "s_pack/s_cf.json": {
+      "pack": "s_pack",
+      "kind": "collection",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3,
+      "count": 0
+    },
+    "s_pack/s_spot.json": {
+      "pack": "s_pack",
+      "kind": "spotlight",
+      "sha256": "c5801777a559d98df7ed2b717f69b1c04f2a5b4bc5bc7857b68a4a35cd91cf92",
+      "bytes": 42939,
+      "count": 5
+    },
+    "s_pack/ta/2026.json": {
+      "pack": "s_pack",
+      "kind": "shard",
+      "sha256": "3f3a1f9f246d815223af8188afb4be1874b46fc69a62d891912cd44f5dc4080c",
+      "bytes": 6867,
+      "count": 1
+    },
+    "s_pack/te/2026.json": {
+      "pack": "s_pack",
+      "kind": "shard",
+      "sha256": "d264257406f13d08b51829cd096d4b04e183d7986ba6ecb03ef41280f56f6b74",
+      "bytes": 10008,
+      "count": 1
+    },
+    "s_pack/en/2022.json": {
+      "pack": "s_pack",
+      "kind": "shard",
+      "sha256": "b3a5643740586bd07164677ae4cca6bc2d6acc1d8b469310405c1bcc2adb10be",
+      "bytes": 8566,
+      "count": 1
+    },
+    "s_pack/en/2026.json": {
+      "pack": "s_pack",
+      "kind": "shard",
+      "sha256": "95bcd565f48284366d6cc768e20cc1ae0f2c3432eda946cfccef7318141f9ee2",
+      "bytes": 10837,
+      "count": 3
+    },
     "m_pack/m_cf.json": {
       "pack": "m_pack",
       "kind": "collection",
@@ -15,65 +113,9 @@
     "m_pack/m_spot.json": {
       "pack": "m_pack",
       "kind": "spotlight",
-      "sha256": "d2e663e8e59d4eadf5be153141f3ffe69dbae93fe41971b4093d0f1282f65163",
-      "bytes": 10721,
+      "sha256": "9bb6f4f7aeaee3e00288aac98a575db97f0970e200662faae61cacda125c3bd6",
+      "bytes": 10421,
       "count": 5
-    },
-    "m_pack/ja/1974.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "b56b2dcf412da30d20f4a3f9d8f308f3598ddd06292fbec756805c0d2b1db0b2",
-      "bytes": 1290,
-      "count": 1
-    },
-    "m_pack/ja/1993.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "fac0209a7ba231c7711a0a0e643ad45582f67e75fc36c49a9b116027b660c7f7",
-      "bytes": 1475,
-      "count": 1
-    },
-    "m_pack/ja/1995.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "a0bc0aa37667b0e2ac7eef0d352f996bcf6ebe77056e577a84090a3a9b597f49",
-      "bytes": 1367,
-      "count": 1
-    },
-    "m_pack/ja/2004.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "9af2e33e39db1588069a6ea3609cdbc70a91904d72b384579c48f12007f21a62",
-      "bytes": 1619,
-      "count": 1
-    },
-    "m_pack/ja/2014.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "66d65a9b59f6999ca793cbf8ffda4a35ae47bba8559cbef705ccc794a5fa01dd",
-      "bytes": 3025,
-      "count": 2
-    },
-    "m_pack/ja/2017.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "49ca490efed359079ae347ed1fcd92a312581f9c84a72c204edee9fffc4f672e",
-      "bytes": 1395,
-      "count": 1
-    },
-    "m_pack/ja/2022.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "35c9f236af3319bf507d792b86ec974c8d832f510a5d7df7167c00cc07a61e2c",
-      "bytes": 1280,
-      "count": 1
-    },
-    "m_pack/ja/2023.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "23d4a3433baceea7db26066534ef4a4746897a3ca212d187ea918ed1d9361496",
-      "bytes": 2758,
-      "count": 2
     },
     "m_pack/ta/1954.json": {
       "pack": "m_pack",
@@ -414,142 +456,198 @@
     "m_pack/ta/2025.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "e522c83477789d6ce6e382c3a1c7d0f88c1cbda50430b11ef01ed8b8c4eef6c5",
-      "bytes": 28032,
+      "sha256": "d3492fe5a30a80a7cc4e221c468119ddacc7da20ee5620d4a8cfc58f795455d3",
+      "bytes": 28000,
       "count": 18
     },
     "m_pack/ta/2026.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "ffc773ada254e9201f0f25cf137ff81eb8d41289474b815627b3073c46dd4031",
-      "bytes": 96891,
+      "sha256": "a3d0fbe8a859af7791c2d797fc583322bdc8db9d0c0d7c487e6486f7d96e0cdf",
+      "bytes": 95849,
       "count": 51
     },
-    "m_pack/ml/1962.json": {
+    "m_pack/te/1955.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "a342c92877aadef9e152eba5eb81b0523e99c96789f6cc34ced87797b3aa7fe4",
-      "bytes": 1266,
+      "sha256": "e60b05739296ddd3fb07a26d30775b144886e795dfe4f43290700bbfc954e099",
+      "bytes": 1175,
       "count": 1
     },
-    "m_pack/ml/1978.json": {
+    "m_pack/te/1993.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "403c07d04f8982635b1be98f7104211fd4082a5623628803272a76dab14560c3",
-      "bytes": 1404,
+      "sha256": "3f9c05f1e671949a9a0673fb020e15882adfa4d7489803916521f0310deae063",
+      "bytes": 1356,
       "count": 1
     },
-    "m_pack/ml/2008.json": {
+    "m_pack/te/2001.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "5befbc150c1568fee3cc4ae4350e75bc749054945a8a3fcdfa45f6a369570528",
-      "bytes": 1462,
+      "sha256": "69762da138ec872b8ff1ded9e9d507e6a6ce74ad98f91b896e8382455e0c171d",
+      "bytes": 1729,
       "count": 1
     },
-    "m_pack/ml/2012.json": {
+    "m_pack/te/2004.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "ad2458f7111d41afdcf3116642175cb4f3bc0f852b6ca5947fe20024734462a3",
-      "bytes": 3213,
+      "sha256": "25e5fdc9c63dd8b6343079b0d86d0f1380be568c4924ddea417a9990ee0691a5",
+      "bytes": 2954,
       "count": 2
     },
-    "m_pack/ml/2013.json": {
+    "m_pack/te/2005.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "6c547a7382bcbfae10d314eee2bb799c882232a6e71ec92c31b067310882aacc",
-      "bytes": 6108,
+      "sha256": "b51763eaa0592861abab67904fa6eac53831baf37d1659a0c23372983fed5836",
+      "bytes": 1218,
+      "count": 1
+    },
+    "m_pack/te/2006.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "dfe0aa60b04d190f9865135b0d0d189bc0ad9733db4fdbb4d8432aa744d0f522",
+      "bytes": 3229,
+      "count": 2
+    },
+    "m_pack/te/2007.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "e897a531367bbf01a031ce8ae22876c7b263bc7732323421a2e628783e62d4e1",
+      "bytes": 3588,
+      "count": 2
+    },
+    "m_pack/te/2008.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "285dd1c8d963b8808101860efe09770745d1fece102af275a91165e4ebe6ba28",
+      "bytes": 4486,
+      "count": 2
+    },
+    "m_pack/te/2009.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "9cb72dce4caf2574fdb76477f7f898371933b4b375fb929e95b9e6c404916ed8",
+      "bytes": 5664,
+      "count": 3
+    },
+    "m_pack/te/2010.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "69c2ce2e69e8742aed3ab546fc0dc1610e5b3805b0f8f53b0bed2d7d76eb9b06",
+      "bytes": 1618,
+      "count": 1
+    },
+    "m_pack/te/2011.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "450a09261002189e6ec7c0e85c8c3de17783c3d592a301fbddcaec9ab7f959b5",
+      "bytes": 7403,
+      "count": 3
+    },
+    "m_pack/te/2012.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "f9533673d3cb09f4bb7d8745619d49f8149cc2ef8deb11e8780ed5b426aa9629",
+      "bytes": 3489,
+      "count": 2
+    },
+    "m_pack/te/2013.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "67ed5bfdc0d771c504923fd2d8c6e37098980e74c5b843e2b4846db354051e17",
+      "bytes": 4037,
+      "count": 1
+    },
+    "m_pack/te/2014.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "cd6f86b5f43419fa491f2dd723e89d992cf4e3b2413bd14b1ad740901d990c1f",
+      "bytes": 5072,
+      "count": 2
+    },
+    "m_pack/te/2015.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "7e307ca2ff41d3f155f6dea051fe4a0c704d65dbea501e0b2dda65e72aabbe70",
+      "bytes": 17152,
+      "count": 5
+    },
+    "m_pack/te/2016.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "f72a93fc4ea79e43fb40f1626833866e27a739941bfbaab48ba223b401c85130",
+      "bytes": 6637,
       "count": 4
     },
-    "m_pack/ml/2014.json": {
+    "m_pack/te/2017.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "4e3d565f39528e7379dba247cea375f02cdc6139f96e97682db659246805cecf",
-      "bytes": 2511,
-      "count": 2
+      "sha256": "a9fef680e894425179a1c438d0bc1d964ec66cee5966d6c0399ed421b2ceaeed",
+      "bytes": 16782,
+      "count": 9
     },
-    "m_pack/ml/2015.json": {
+    "m_pack/te/2018.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "d3c9693f2ba67e216f2ea252de4c9c14a013d48fd7823f6f9b1e2df473b5e44a",
-      "bytes": 2240,
-      "count": 2
+      "sha256": "9a4f907f3710e211be9dbb9ec8f6fc382eec2bd6b2f923fd49f5a75e1c44958c",
+      "bytes": 8095,
+      "count": 5
     },
-    "m_pack/ml/2016.json": {
+    "m_pack/te/2019.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "04bc7a6f5088f4d21e2f38fc0aca049cdb911aa752877fa7afdc4db8487f5d03",
-      "bytes": 2602,
-      "count": 2
+      "sha256": "03c742cf1c55ff81dd0bed391c8f547bb01a6108f3b271701811b4773ea8e307",
+      "bytes": 14243,
+      "count": 5
     },
-    "m_pack/ml/2017.json": {
+    "m_pack/te/2020.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "c9855823df20abf2e9b6dad0f92ef0b4bb36c8ae2a431b41d599609ef482b385",
-      "bytes": 1134,
-      "count": 1
+      "sha256": "75f1b716f34be63ea2f3edd9cc452e5dab6f8f5541cf3c660b3b617da8a609d8",
+      "bytes": 6174,
+      "count": 3
     },
-    "m_pack/ml/2018.json": {
+    "m_pack/te/2021.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "064cf6ba4995fedab564a36ad1b7930c85b6305e09aae9b27c8fb68c32273aff",
-      "bytes": 5479,
-      "count": 4
+      "sha256": "03710afb40f0c69972be2d8261d3d92f3af797f43e3f6d096e913375c1f56acd",
+      "bytes": 19822,
+      "count": 12
     },
-    "m_pack/ml/2019.json": {
+    "m_pack/te/2022.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "950a1b29de28526443aafb5abac23f58be890abb5781ba11c87ad124cd4bfbec",
-      "bytes": 5491,
-      "count": 4
+      "sha256": "a6821c860adb53abd081a3a5e2ef3bf0bc410ea088c5030a8a1c73d01e6c9b6f",
+      "bytes": 64349,
+      "count": 27
     },
-    "m_pack/ml/2020.json": {
+    "m_pack/te/2023.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "8a2c6f67798eb3e1c24b0b41886b8921e26f8af8188af0c76307ce971397009f",
-      "bytes": 1373,
-      "count": 1
+      "sha256": "7d09a64129d1f21160742b49b400a1cc6c48a04287aebdb9b038fba0d28b287d",
+      "bytes": 187921,
+      "count": 63
     },
-    "m_pack/ml/2021.json": {
+    "m_pack/te/2024.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "a2c7b3193a695d6fff8641b92f06d184f7fbe9ee2d033860011fc08e6d5d25b6",
-      "bytes": 14962,
-      "count": 10
+      "sha256": "72bfbb34530c6461b1db58852ca48b1590981db7ebe141284049b95a51db1162",
+      "bytes": 192493,
+      "count": 52
     },
-    "m_pack/ml/2022.json": {
+    "m_pack/te/2025.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "e40313725e01db366cc726a15cf8a54e71d3b8bfd059049e470cac7f0971cec2",
-      "bytes": 26888,
-      "count": 16
+      "sha256": "7614b33f3cf33a4e39f2a22efa9734e5d384f17597630b7f3bb42fe6d64464a7",
+      "bytes": 14936,
+      "count": 6
     },
-    "m_pack/ml/2023.json": {
+    "m_pack/te/2026.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "291d80ab994f0628d3fbd9e2cc0a246baaaa2d12372dd57a36e362b5ee17b2c6",
-      "bytes": 105299,
+      "sha256": "e02e4a0a7fbf16ee9a15ba965d13670db781d78256359e022864bbbc4aaff765",
+      "bytes": 77164,
       "count": 41
-    },
-    "m_pack/ml/2024.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "c93533b2074b2b3c185698aa55487a394c37d55ae8676b574c589920462aa348",
-      "bytes": 132422,
-      "count": 32
-    },
-    "m_pack/ml/2025.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "81068ac675bac5ed1d9274baffa45d65bd190f25d02d6c6284babc05b18fd3de",
-      "bytes": 8420,
-      "count": 4
-    },
-    "m_pack/ml/2026.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "88b7c5847ff0da48ea09efa76a909cbbc57cff9678c909872dd5093e4388ae57",
-      "bytes": 44187,
-      "count": 24
     },
     "m_pack/hi/1956.json": {
       "pack": "m_pack",
@@ -820,8 +918,8 @@
     "m_pack/hi/2011.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "a2d6524684ac156e8f6c997313e2497bde8624657560991bb6c5d7f6551d742e",
-      "bytes": 1999,
+      "sha256": "8d2201fb5b061222818c28f7d36d2c6ab8b40706381429ce96c7535c8e9019f3",
+      "bytes": 1990,
       "count": 2
     },
     "m_pack/hi/2012.json": {
@@ -925,8 +1023,8 @@
     "m_pack/hi/2026.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "ffe8e29a5a8d34f99fe029d37f82c40f453d106a59d45361c15c16ef40d87ecc",
-      "bytes": 45259,
+      "sha256": "8049e446e119d896fbfbdf51e079120b435cb62a4f849606749b142acfa4161f",
+      "bytes": 45064,
       "count": 29
     },
     "m_pack/kn/2004.json": {
@@ -1027,187 +1125,131 @@
       "bytes": 5523,
       "count": 3
     },
-    "m_pack/te/1955.json": {
+    "m_pack/ml/1962.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "e60b05739296ddd3fb07a26d30775b144886e795dfe4f43290700bbfc954e099",
-      "bytes": 1175,
+      "sha256": "a342c92877aadef9e152eba5eb81b0523e99c96789f6cc34ced87797b3aa7fe4",
+      "bytes": 1266,
       "count": 1
     },
-    "m_pack/te/1993.json": {
+    "m_pack/ml/1978.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "3f9c05f1e671949a9a0673fb020e15882adfa4d7489803916521f0310deae063",
-      "bytes": 1356,
+      "sha256": "403c07d04f8982635b1be98f7104211fd4082a5623628803272a76dab14560c3",
+      "bytes": 1404,
       "count": 1
     },
-    "m_pack/te/2001.json": {
+    "m_pack/ml/2008.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "69762da138ec872b8ff1ded9e9d507e6a6ce74ad98f91b896e8382455e0c171d",
-      "bytes": 1729,
+      "sha256": "5befbc150c1568fee3cc4ae4350e75bc749054945a8a3fcdfa45f6a369570528",
+      "bytes": 1462,
       "count": 1
     },
-    "m_pack/te/2004.json": {
+    "m_pack/ml/2012.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "0cf3338f6ab90d25f09f9a814806b3f87f47e1c87faf9027354ccf6dc8ab04cd",
-      "bytes": 3371,
+      "sha256": "ad2458f7111d41afdcf3116642175cb4f3bc0f852b6ca5947fe20024734462a3",
+      "bytes": 3213,
       "count": 2
     },
-    "m_pack/te/2005.json": {
+    "m_pack/ml/2013.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "b51763eaa0592861abab67904fa6eac53831baf37d1659a0c23372983fed5836",
-      "bytes": 1218,
-      "count": 1
-    },
-    "m_pack/te/2006.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "dfe0aa60b04d190f9865135b0d0d189bc0ad9733db4fdbb4d8432aa744d0f522",
-      "bytes": 3229,
-      "count": 2
-    },
-    "m_pack/te/2007.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "e897a531367bbf01a031ce8ae22876c7b263bc7732323421a2e628783e62d4e1",
-      "bytes": 3588,
-      "count": 2
-    },
-    "m_pack/te/2008.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "285dd1c8d963b8808101860efe09770745d1fece102af275a91165e4ebe6ba28",
-      "bytes": 4486,
-      "count": 2
-    },
-    "m_pack/te/2009.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "9cb72dce4caf2574fdb76477f7f898371933b4b375fb929e95b9e6c404916ed8",
-      "bytes": 5664,
-      "count": 3
-    },
-    "m_pack/te/2010.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "69c2ce2e69e8742aed3ab546fc0dc1610e5b3805b0f8f53b0bed2d7d76eb9b06",
-      "bytes": 1618,
-      "count": 1
-    },
-    "m_pack/te/2011.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "450a09261002189e6ec7c0e85c8c3de17783c3d592a301fbddcaec9ab7f959b5",
-      "bytes": 7403,
-      "count": 3
-    },
-    "m_pack/te/2012.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "f9533673d3cb09f4bb7d8745619d49f8149cc2ef8deb11e8780ed5b426aa9629",
-      "bytes": 3489,
-      "count": 2
-    },
-    "m_pack/te/2013.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "67ed5bfdc0d771c504923fd2d8c6e37098980e74c5b843e2b4846db354051e17",
-      "bytes": 4037,
-      "count": 1
-    },
-    "m_pack/te/2014.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "cd6f86b5f43419fa491f2dd723e89d992cf4e3b2413bd14b1ad740901d990c1f",
-      "bytes": 5072,
-      "count": 2
-    },
-    "m_pack/te/2015.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "7e307ca2ff41d3f155f6dea051fe4a0c704d65dbea501e0b2dda65e72aabbe70",
-      "bytes": 17152,
-      "count": 5
-    },
-    "m_pack/te/2016.json": {
-      "pack": "m_pack",
-      "kind": "shard",
-      "sha256": "f72a93fc4ea79e43fb40f1626833866e27a739941bfbaab48ba223b401c85130",
-      "bytes": 6637,
+      "sha256": "6c547a7382bcbfae10d314eee2bb799c882232a6e71ec92c31b067310882aacc",
+      "bytes": 6108,
       "count": 4
     },
-    "m_pack/te/2017.json": {
+    "m_pack/ml/2014.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "a9fef680e894425179a1c438d0bc1d964ec66cee5966d6c0399ed421b2ceaeed",
-      "bytes": 16782,
-      "count": 9
+      "sha256": "4e3d565f39528e7379dba247cea375f02cdc6139f96e97682db659246805cecf",
+      "bytes": 2511,
+      "count": 2
     },
-    "m_pack/te/2018.json": {
+    "m_pack/ml/2015.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "9a4f907f3710e211be9dbb9ec8f6fc382eec2bd6b2f923fd49f5a75e1c44958c",
-      "bytes": 8095,
-      "count": 5
+      "sha256": "d3c9693f2ba67e216f2ea252de4c9c14a013d48fd7823f6f9b1e2df473b5e44a",
+      "bytes": 2240,
+      "count": 2
     },
-    "m_pack/te/2019.json": {
+    "m_pack/ml/2016.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "03c742cf1c55ff81dd0bed391c8f547bb01a6108f3b271701811b4773ea8e307",
-      "bytes": 14243,
-      "count": 5
+      "sha256": "04bc7a6f5088f4d21e2f38fc0aca049cdb911aa752877fa7afdc4db8487f5d03",
+      "bytes": 2602,
+      "count": 2
     },
-    "m_pack/te/2020.json": {
+    "m_pack/ml/2017.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "75f1b716f34be63ea2f3edd9cc452e5dab6f8f5541cf3c660b3b617da8a609d8",
-      "bytes": 6174,
-      "count": 3
+      "sha256": "c9855823df20abf2e9b6dad0f92ef0b4bb36c8ae2a431b41d599609ef482b385",
+      "bytes": 1134,
+      "count": 1
     },
-    "m_pack/te/2021.json": {
+    "m_pack/ml/2018.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "03710afb40f0c69972be2d8261d3d92f3af797f43e3f6d096e913375c1f56acd",
-      "bytes": 19822,
-      "count": 12
+      "sha256": "064cf6ba4995fedab564a36ad1b7930c85b6305e09aae9b27c8fb68c32273aff",
+      "bytes": 5479,
+      "count": 4
     },
-    "m_pack/te/2022.json": {
+    "m_pack/ml/2019.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "a6821c860adb53abd081a3a5e2ef3bf0bc410ea088c5030a8a1c73d01e6c9b6f",
-      "bytes": 64349,
-      "count": 27
+      "sha256": "950a1b29de28526443aafb5abac23f58be890abb5781ba11c87ad124cd4bfbec",
+      "bytes": 5491,
+      "count": 4
     },
-    "m_pack/te/2023.json": {
+    "m_pack/ml/2020.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "7d09a64129d1f21160742b49b400a1cc6c48a04287aebdb9b038fba0d28b287d",
-      "bytes": 187921,
-      "count": 63
+      "sha256": "8a2c6f67798eb3e1c24b0b41886b8921e26f8af8188af0c76307ce971397009f",
+      "bytes": 1373,
+      "count": 1
     },
-    "m_pack/te/2024.json": {
+    "m_pack/ml/2021.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "72bfbb34530c6461b1db58852ca48b1590981db7ebe141284049b95a51db1162",
-      "bytes": 192493,
-      "count": 52
+      "sha256": "a2c7b3193a695d6fff8641b92f06d184f7fbe9ee2d033860011fc08e6d5d25b6",
+      "bytes": 14962,
+      "count": 10
     },
-    "m_pack/te/2025.json": {
+    "m_pack/ml/2022.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "7614b33f3cf33a4e39f2a22efa9734e5d384f17597630b7f3bb42fe6d64464a7",
-      "bytes": 14936,
-      "count": 6
+      "sha256": "e40313725e01db366cc726a15cf8a54e71d3b8bfd059049e470cac7f0971cec2",
+      "bytes": 26888,
+      "count": 16
     },
-    "m_pack/te/2026.json": {
+    "m_pack/ml/2023.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "253d1b141f8a0654ce2b3fa5957c229cd1b30ca689588ba04dfabaff2b9e1a75",
-      "bytes": 77961,
+      "sha256": "291d80ab994f0628d3fbd9e2cc0a246baaaa2d12372dd57a36e362b5ee17b2c6",
+      "bytes": 105299,
       "count": 41
+    },
+    "m_pack/ml/2024.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "c93533b2074b2b3c185698aa55487a394c37d55ae8676b574c589920462aa348",
+      "bytes": 132422,
+      "count": 32
+    },
+    "m_pack/ml/2025.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "81068ac675bac5ed1d9274baffa45d65bd190f25d02d6c6284babc05b18fd3de",
+      "bytes": 8420,
+      "count": 4
+    },
+    "m_pack/ml/2026.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "2830a44d3bc1cdd878adfa59f289ba2298516de7d145326d3e752b5a38640755",
+      "bytes": 43420,
+      "count": 24
     },
     "m_pack/en/1934.json": {
       "pack": "m_pack",
@@ -1499,15 +1541,15 @@
     "m_pack/en/2013.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "7711187c23587a9ff7e3512b4444c36969a81b49b691b6f73ded337696e22594",
-      "bytes": 47123,
+      "sha256": "bdc5bdab1fa6817ad8e4d103970b55d519e9e859499022353d4aaf79a3d84788",
+      "bytes": 47102,
       "count": 30
     },
     "m_pack/en/2014.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "328036eb79aeb740ce70f7a62fe99dfce750d5b37a8891f04667515a5dd532e3",
-      "bytes": 53964,
+      "sha256": "00b3e2668ada5ccca219cca328151979da68c7a6e0f656f1c380596a9e0d8bf1",
+      "bytes": 53536,
       "count": 34
     },
     "m_pack/en/2015.json": {
@@ -1534,8 +1576,8 @@
     "m_pack/en/2018.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "8979d0d015c4abd80ed4b6d8c473b80f1fefc8945c0fa5c13a44ef3ad33b59fe",
-      "bytes": 72838,
+      "sha256": "2c2b28ca50a48715118a3403c693c7e58ab8ac88d2ddb69cd53819754279a86c",
+      "bytes": 72820,
       "count": 46
     },
     "m_pack/en/2019.json": {
@@ -1562,22 +1604,22 @@
     "m_pack/en/2022.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "470af077e8fcfe77ae4c206ba7fd84eabdf6f2fa7f063919c6ce603de1dde23a",
-      "bytes": 155247,
+      "sha256": "554d9a2eb69f948d15cc335f3e7f22e78b2088a97ad1cf26d6974fb8f3bb4099",
+      "bytes": 155236,
       "count": 107
     },
     "m_pack/en/2023.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "76889b6a85599ac779294b5b93780535f2c83f0c14eca2312b41e1e3ac83d931",
-      "bytes": 295342,
-      "count": 193
+      "sha256": "0ce86267a7a5d1029f808b6a94b64f84400b5cce0ab0632f74ec8d13c749925b",
+      "bytes": 363534,
+      "count": 194
     },
     "m_pack/en/2024.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "d875d989a709e722ad67cf822efb19936fc100ef8970046b28fab6fdfd147ce1",
-      "bytes": 337541,
+      "sha256": "aa0658b50bcc48d1fb0f0a51d2aa6c571aca4a9b4753527198d342125ea3814e",
+      "bytes": 337373,
       "count": 240
     },
     "m_pack/en/2025.json": {
@@ -1590,16 +1632,72 @@
     "m_pack/en/2026.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "72e0b68943213a15c6df619a09defee0d745059a4283d24642f2ec0c7014ee77",
-      "bytes": 198319,
+      "sha256": "1933268207fa2b9c9da2a5bce5219615bc8f545b8011cbdb1322a96ef99fbfae",
+      "bytes": 197625,
       "count": 104
     },
     "m_pack/en/2027.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "45cbfe8472a69a1675563b0307704cdb5dab2982ac033aecbf8dda058e72f4e0",
-      "bytes": 1098,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2,
+      "count": 0
+    },
+    "m_pack/ja/1974.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "b56b2dcf412da30d20f4a3f9d8f308f3598ddd06292fbec756805c0d2b1db0b2",
+      "bytes": 1290,
       "count": 1
+    },
+    "m_pack/ja/1993.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "fac0209a7ba231c7711a0a0e643ad45582f67e75fc36c49a9b116027b660c7f7",
+      "bytes": 1475,
+      "count": 1
+    },
+    "m_pack/ja/1995.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "a0bc0aa37667b0e2ac7eef0d352f996bcf6ebe77056e577a84090a3a9b597f49",
+      "bytes": 1367,
+      "count": 1
+    },
+    "m_pack/ja/2004.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "9af2e33e39db1588069a6ea3609cdbc70a91904d72b384579c48f12007f21a62",
+      "bytes": 1619,
+      "count": 1
+    },
+    "m_pack/ja/2014.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "66d65a9b59f6999ca793cbf8ffda4a35ae47bba8559cbef705ccc794a5fa01dd",
+      "bytes": 3025,
+      "count": 2
+    },
+    "m_pack/ja/2017.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "49ca490efed359079ae347ed1fcd92a312581f9c84a72c204edee9fffc4f672e",
+      "bytes": 1395,
+      "count": 1
+    },
+    "m_pack/ja/2022.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "35c9f236af3319bf507d792b86ec974c8d832f510a5d7df7167c00cc07a61e2c",
+      "bytes": 1280,
+      "count": 1
+    },
+    "m_pack/ja/2023.json": {
+      "pack": "m_pack",
+      "kind": "shard",
+      "sha256": "23d4a3433baceea7db26066534ef4a4746897a3ca212d187ea918ed1d9361496",
+      "bytes": 2758,
+      "count": 2
     },
     "b_pack/b_cf.json": {
       "pack": "b_pack",
@@ -1622,27 +1720,6 @@
       "bytes": 11361,
       "count": 1
     },
-    "a_pack/a_cf.json": {
-      "pack": "a_pack",
-      "kind": "collection",
-      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
-      "bytes": 3,
-      "count": 0
-    },
-    "a_pack/a_spot.json": {
-      "pack": "a_pack",
-      "kind": "spotlight",
-      "sha256": "cde34ca2feed6b2705720d30971ec703c0ab70d24420e6ba1b6159b2581956ed",
-      "bytes": 9693,
-      "count": 5
-    },
-    "a_pack/animes.json": {
-      "pack": "a_pack",
-      "kind": "shard",
-      "sha256": "a0f7a1af9d623f29376f3d6921953baf81066f93ea280427cb192215c25274bb",
-      "bytes": 88650,
-      "count": 18
-    },
     "k_pack/k_cf.json": {
       "pack": "k_pack",
       "kind": "collection",
@@ -1653,9 +1730,9 @@
     "k_pack/k_spot.json": {
       "pack": "k_pack",
       "kind": "spotlight",
-      "sha256": "fa0b503ce1cb00da6b961d3c7d663041e8cd060fa9c8e78d7a8588525f252d00",
-      "bytes": 11441,
-      "count": 5
+      "sha256": "a6a4a156fab5447faa801bb9250cb05c0ced98265cce08825fbae800718898c9",
+      "bytes": 9865,
+      "count": 1
     },
     "k_pack/kids.json": {
       "pack": "k_pack",
@@ -1664,61 +1741,12 @@
       "bytes": 228558,
       "count": 100
     },
-    "d_pack/d_cf.json": {
-      "pack": "d_pack",
-      "kind": "collection",
-      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
-      "bytes": 3,
-      "count": 0
-    },
-    "d_pack/d_spot.json": {
-      "pack": "d_pack",
-      "kind": "spotlight",
-      "sha256": "79b4ecf7daaf1186345a198a9c5a991efbd5d2b8dff68daa636f1adb0add1b27",
-      "bytes": 10971,
-      "count": 5
-    },
-    "d_pack/kdrama.json": {
-      "pack": "d_pack",
+    "k_pack/kids_series.json": {
+      "pack": "k_pack",
       "kind": "shard",
-      "sha256": "f8fe841bf1a6ebe5cbef7fcb58c37ad7d24debcd5ca3e4337f311bd8ace04cc8",
-      "bytes": 165662,
-      "count": 93
-    },
-    "s_pack/s_cf.json": {
-      "pack": "s_pack",
-      "kind": "collection",
-      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
-      "bytes": 3,
-      "count": 0
-    },
-    "s_pack/s_spot.json": {
-      "pack": "s_pack",
-      "kind": "spotlight",
-      "sha256": "16b4d51aa9d90a574bd2340e3e8fc11d6188237bc65bf85de41dc2b46d5dff62",
-      "bytes": 31893,
-      "count": 4
-    },
-    "s_pack/ta/2026.json": {
-      "pack": "s_pack",
-      "kind": "shard",
-      "sha256": "0cef23a389a38f19e5934178e2b5cc8aa824558c4d6994d49d6afe44b71d9f99",
-      "bytes": 6942,
+      "sha256": "fc116b72677e3aed895f387db9fdf65060bd7227faad77dbc328f36cd33fc1d9",
+      "bytes": 7293,
       "count": 1
-    },
-    "s_pack/te/2026.json": {
-      "pack": "s_pack",
-      "kind": "shard",
-      "sha256": "d495c3b7d501a6ea3eaa6119c771506f418bd39a9ebd9bfa0f227c14a200e01c",
-      "bytes": 10140,
-      "count": 1
-    },
-    "s_pack/en/2026.json": {
-      "pack": "s_pack",
-      "kind": "shard",
-      "sha256": "6e5d34735108745823ad1ad6501fe03fe7147dc7c6f273b10ab1bba37ac02fc6",
-      "bytes": 7068,
-      "count": 2
     }
   }
 }
