@@ -19,10 +19,12 @@ _ctx.verify_mode = ssl.CERT_NONE
 
 SITE_BASE = os.environ.get("TVTOON_BASE", "https://v1.tamiltvtoons.sbs").rstrip("/")
 STORE_ROOT = os.environ.get("STORE_ROOT", "bin/store_v1")
+MISSING_DIR = os.path.join(STORE_ROOT, "_missing")
 TMDB_KEY = os.environ.get("TMDB_KEY", "051ccf72e026820cb53b8b8531b6a2ba")
 FANART_KEY = os.environ.get("FANART_KEY", "b207628faa5a1fc82f7dc07575c224f7")
 
 TARGET_LANGS = ("Tamil", "Hindi")
+NORMAL_KEYS = ("id", "imdb_id", "title", "year", "release_date", "runtime_min", "language")
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
@@ -143,7 +145,7 @@ def rewrite_format_rounded_size(fmt_str):
 
 
 def dedupe_versions_by_size(versions):
-    """Same resolution + rounded GB (e.g. 2.34 GB -> 2 GB, 2.55 GB -> 3 GB) 2-3 times aaye to sirf 1 rakhe."""
+    """Keep all resolutions including 480p; dedupe by file_id and rounded resolution+GB."""
     kept, seen_fids, seen_res_size = [], set(), set()
     for v in (versions or []):
         if not isinstance(v, dict):
@@ -173,7 +175,7 @@ def dedupe_versions_by_size(versions):
 
 
 def dedupe_episodes_by_size(episodes):
-    """Same season + episode + resolution + rounded GB 2-3 times aaye to sirf 1 rakhe."""
+    """Keep all resolutions including 480p; dedupe by season+episode+resolution+rounded GB."""
     kept, seen = [], set()
     for ep in (episodes or []):
         if not isinstance(ep, dict):
@@ -691,19 +693,45 @@ def dump_compact_list(items, child_key):
     for i, item in enumerate(items):
         ic = dict(item)
         children = ic.pop(child_key, [])
-        body = json.dumps(ic, ensure_ascii=False, indent=2)
-        ci = body.rfind("}")
-        prefix = body[:ci].rstrip()
-        if not prefix.endswith("{"):
-            prefix += ","
+        body_lines = ["  {"]
+        for k in NORMAL_KEYS:
+            if k in ic:
+                v = ic.pop(k)
+                body_lines.append(f'    "{k}": {json.dumps(v, ensure_ascii=False)},')
+        for k, v in ic.items():
+            body_lines.append(f'    "{k}": {json.dumps(v, ensure_ascii=False, separators=(",", ":"))},')
         c_lines = [
-            f"    {json.dumps(ch, ensure_ascii=False, separators=(',', ':'))}{',' if j < len(children) - 1 else ''}"
+            f'      {json.dumps(ch, ensure_ascii=False, separators=(",", ":"))}{"," if j < len(children) - 1 else ""}'
             for j, ch in enumerate(children)
         ]
-        block = f'{prefix}\n  "{child_key}": [\n' + "\n".join(c_lines) + "\n  ]\n}"
-        lines.append(block + ("," if i < len(items) - 1 else ""))
+        body_lines.append(f'    "{child_key}": [')
+        body_lines.extend(c_lines)
+        body_lines.append("    ]")
+        body_lines.append("  }" + ("," if i < len(items) - 1 else ""))
+        lines.append("\n".join(body_lines))
     lines.append("]")
     return "\n".join(lines) + "\n"
+
+
+def append_missing_json(kind, records, child_key):
+    if not records:
+        return
+    os.makedirs(MISSING_DIR, exist_ok=True)
+    fn = "missing_movies.json" if kind == "movies" else "missing_series.json"
+    fp = os.path.join(MISSING_DIR, fn)
+    existing = load_json_safe(fp, [])
+    if not isinstance(existing, list):
+        existing = []
+    by_id = {x["id"]: x for x in existing if isinstance(x, dict) and x.get("id")}
+    for rec in records:
+        rid = rec.get("id")
+        if not rid:
+            continue
+        by_id[rid] = merge_item_versions(by_id[rid], rec) if rid in by_id else rec
+    tmp = fp + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(dump_compact_list(list(by_id.values()), child_key))
+    os.replace(tmp, fp)
 
 
 def write_json(path, data):
@@ -766,6 +794,8 @@ def main():
     ok_cnt = 0
     skip_cnt = 0
     err_cnt = 0
+    missing_movies = []
+    missing_series = []
 
     with ThreadPoolExecutor(max_workers=6) as ex:
         futs = [(ex.submit(scrape_movie, u, i), u) for i, u in enumerate(m_urls, 1)]
@@ -800,7 +830,14 @@ def main():
                 existing = []
             by_id = {x["id"]: x for x in existing if isinstance(x, dict) and x.get("id")}
             for it in arr:
-                by_id[it["id"]] = merge_item_versions(by_id[it["id"]], it) if it["id"] in by_id else it
+                if it["id"] not in by_id:
+                    if ckey == "versions":
+                        missing_movies.append(it)
+                    else:
+                        missing_series.append(it)
+                    by_id[it["id"]] = it
+                else:
+                    by_id[it["id"]] = merge_item_versions(by_id[it["id"]], it)
             os.makedirs(os.path.dirname(fp), exist_ok=True)
             tmp = fp + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:
@@ -820,7 +857,11 @@ def main():
             existing = []
         by_id = {x["id"]: x for x in existing if isinstance(x, dict) and x.get("id")}
         for it in buckets["b_pack"]["tvshows"]:
-            by_id[it["id"]] = merge_item_versions(by_id[it["id"]], it) if it["id"] in by_id else it
+            if it["id"] not in by_id:
+                missing_series.append(it)
+                by_id[it["id"]] = it
+            else:
+                by_id[it["id"]] = merge_item_versions(by_id[it["id"]], it)
         os.makedirs(os.path.dirname(b_path), exist_ok=True)
         tmp = b_path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
@@ -847,7 +888,14 @@ def main():
                     existing = []
                 by_id = {x["id"]: x for x in existing if isinstance(x, dict) and x.get("id")}
                 for it in arr:
-                    by_id[it["id"]] = merge_item_versions(by_id[it["id"]], it) if it["id"] in by_id else it
+                    if it["id"] not in by_id:
+                        if ckey == "versions":
+                            missing_movies.append(it)
+                        else:
+                            missing_series.append(it)
+                        by_id[it["id"]] = it
+                    else:
+                        by_id[it["id"]] = merge_item_versions(by_id[it["id"]], it)
                 merged_list = list(by_id.values())
                 os.makedirs(os.path.dirname(fp), exist_ok=True)
                 tmp = fp + ".tmp"
@@ -862,6 +910,10 @@ def main():
         if not os.path.exists(cf_fp):
             write_json(cf_fp, [])
 
+    append_missing_json("movies", missing_movies, "versions")
+    append_missing_json("series", missing_series, "episodes")
+    print(f"[MISSING] movies={len(missing_movies)} series={len(missing_series)} dir={MISSING_DIR}")
+
     shards, meta = {}, []
     for root, _, files in os.walk(STORE_ROOT):
         for fn in sorted(files):
@@ -869,6 +921,8 @@ def main():
                 continue
             fp = os.path.join(root, fn)
             rel = os.path.relpath(fp, STORE_ROOT).replace("\\", "/")
+            if rel.startswith("_missing/"):
+                continue
             pack = rel.split("/")[0]
             kind = "collection" if fn.endswith("_cf.json") else ("spotlight" if fn.endswith("_spot.json") else "shard")
             data = load_json_safe(fp, None)
