@@ -159,7 +159,7 @@ main{max-width:1480px;margin:0 auto;padding:12px 14px 64px}
 
 <div class="backdrop" id="addModal" onclick="if(event.target===this)closeModal('addModal')">
   <div class="sheet">
-    <div class="sheet-head"><h2>Add Missing Movie / Paste Links (480p Skipped)</h2><button class="btn" onclick="closeModal('addModal')">✕</button></div>
+    <div class="sheet-head"><h2>Add Missing Movie / Paste Links (480p &lt;1GB Skipped)</h2><button class="btn" onclick="closeModal('addModal')">✕</button></div>
     <div class="sheet-body">
       <div class="mode-tabs">
         <button type="button" class="mode-tab active" id="tabNew" onclick="setAddMode('new')">+ Missing Movie Add</button>
@@ -198,7 +198,31 @@ main{max-width:1480px;margin:0 auto;padding:12px 14px 64px}
             <option value="ja">Japanese</option><option value="ko">Korean</option>
           </select>
         </label>
-        <label class="f-lbl">OTT Tag<input id="addOtt" class="inp" placeholder="DSNP"></label>
+        <label class="f-lbl">OTT Tag (22 Shortcuts)<input id="addOtt" class="inp" list="ottList" placeholder="NF, AMZN, HOTSTAR"></label>
+        <datalist id="ottList">
+          <option value="NF">Netflix</option>
+          <option value="AMZN">Amazon Prime Video</option>
+          <option value="HOTSTAR">JioHotstar / Disney+</option>
+          <option value="JIOHS">JioCinema</option>
+          <option value="ZEE5">ZEE5</option>
+          <option value="SONYLIV">SonyLIV</option>
+          <option value="AHA">Aha Video</option>
+          <option value="SUNNXT">Sun NXT</option>
+          <option value="ATVP">Apple TV+</option>
+          <option value="HULU">Hulu</option>
+          <option value="MAX">Max / HBO</option>
+          <option value="PCOK">Peacock</option>
+          <option value="PMTP">Paramount+</option>
+          <option value="LIONS">Lionsgate Play</option>
+          <option value="MX">MX Player</option>
+          <option value="HOICHOI">Hoichoi</option>
+          <option value="MUBI">MUBI</option>
+          <option value="CRNC">Crunchyroll</option>
+          <option value="YT">YouTube</option>
+          <option value="EROS">Eros Now</option>
+          <option value="SHEMAROO">ShemarooMe</option>
+          <option value="DOCU">Discovery+ / NatGeo</option>
+        </datalist>
         <label class="f-lbl">TMDb ID
           <div style="display:flex;gap:6px">
             <input id="addTmdb" class="inp" type="number" placeholder="Auto">
@@ -234,6 +258,30 @@ main{max-width:1480px;margin:0 auto;padding:12px 14px 64px}
 const DEFAULT_REPO="Moinuflix/My-Movies", DEFAULT_STORE="bin/store_v1", DEFAULT_TMDB="051ccf72e026820cb53b8b8531b6a2ba";
 const PAGE_SIZE=20, TMDB_TYPE="movie";
 const PACK_LABELS={m_pack:"MOVIE",s_pack:"SERIES",b_pack:"TV SHOW",k_pack:"KIDS",a_pack:"ANIME",d_pack:"K-DRAMA"};
+const OTT_MAP=[
+  {code:"NF",name:"Netflix",re:/\b(nf|netflix)\b/i},
+  {code:"AMZN",name:"Amazon Prime Video",re:/\b(amzn|prime|prime\s*video|amazon)\b/i},
+  {code:"HOTSTAR",name:"JioHotstar / Disney+",re:/\b(hotstar|jiohotstar|jio\s*hotstar|dsnp|disney\+|disneyplus)\b/i},
+  {code:"JIOHS",name:"JioCinema",re:/\b(jiohs|jiocinema|jio\s*cinema)\b/i},
+  {code:"ZEE5",name:"ZEE5",re:/\b(zee5?|zee\s*5)\b/i},
+  {code:"SONYLIV",name:"SonyLIV",re:/\b(sonyliv|sony\s*liv|sliv)\b/i},
+  {code:"AHA",name:"Aha Video",re:/\b(aha|aha\s*tamil|aha\s*telugu)\b/i},
+  {code:"SUNNXT",name:"Sun NXT",re:/\b(sunnxt|sun\s*nxt)\b/i},
+  {code:"ATVP",name:"Apple TV+",re:/\b(atvp|apple\s*tv\+?|apltv)\b/i},
+  {code:"HULU",name:"Hulu",re:/\b(hulu)\b/i},
+  {code:"MAX",name:"Max / HBO",re:/\b(max|hbo|hbo\s*max)\b/i},
+  {code:"PCOK",name:"Peacock",re:/\b(pcok|peacock)\b/i},
+  {code:"PMTP",name:"Paramount+",re:/\b(pmtp|paramount\+?|paramount)\b/i},
+  {code:"LIONS",name:"Lionsgate Play",re:/\b(lions|lionsgate|lgp)\b/i},
+  {code:"MX",name:"MX Player",re:/\b(mx|mxplayer|mx\s*player)\b/i},
+  {code:"HOICHOI",name:"Hoichoi",re:/\b(hoichoi|hch)\b/i},
+  {code:"MUBI",name:"MUBI",re:/\b(mubi)\b/i},
+  {code:"CRNC",name:"Crunchyroll",re:/\b(crnc|crunchyroll|cr)\b/i},
+  {code:"YT",name:"YouTube",re:/\b(yt|youtube)\b/i},
+  {code:"EROS",name:"Eros Now",re:/\b(eros|erosnow)\b/i},
+  {code:"SHEMAROO",name:"ShemarooMe",re:/\b(shemaroo|shemaroome)\b/i},
+  {code:"DOCU",name:"Discovery+ / NatGeo",re:/\b(docu|dsnp\s*doc|discovery\+?|natgeo)\b/i}
+];
 
 let ALL_META=[], INDEX_META_RAW=null, SHARD_CACHE={}, ACTIVE_ITEMS=[], CUR_CAT="ALL", PAGE=1, TOTAL_PAGES=1, ADD_MODE="new", PARSED_VERS=[], SCANNED_TMDB=null;
 
@@ -400,29 +448,33 @@ async function fetchFixTmdb(){
 }
 
 async function saveFixTmdb(oldId,oldShard){
-  const raw=await loadShard(oldShard,true), cur=flattenShard(raw).find(x=>x.id===oldId);
-  if(!cur)return toast("Shard mein nahi mila");
-  const tid=($("fixTmdbId").value||"").trim(), prefix=(oldId.match(/^([a-z]+-)/i)||["m-"])[1];
-  const updated={...cur,id:tid?`${prefix}${tid}`:oldId,imdb_id:$("fixImdb").value.trim(),title:$("fixTitle").value.trim()||cur.title,year:Number($("fixYear").value)||cur.year,language:$("fixLang").value||cur.language,plot:$("fixPlot").value.trim(),art:{...(cur.art||{}),poster:$("fixPoster").value.trim()}};
-  const nextObj=Array.isArray(raw)?raw.map(x=>x.id===oldId?updated:x):Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,Array.isArray(v)?v.map(x=>x.id===oldId?updated:x):v]));
-  await ghPutJson(`${getStore()}/${oldShard}`,nextObj,`fix(tmdb): update ${updated.id}`);
-  SHARD_CACHE[oldShard]=nextObj;
-  const oldMeta=ALL_META.find(x=>x.id===oldId)||{};
-  const metaRow={id:updated.id,pack:oldMeta.pack||"m_pack",title:updated.title,year:updated.year,lang:updated.language,ott:updated.ott||[],poster:updated.art.poster||"",shard:oldShard};
-  ALL_META=[metaRow,...ALL_META.filter(x=>x.id!==oldId&&x.id!==updated.id)];
-  if(INDEX_META_RAW){INDEX_META_RAW.items=[metaRow,...(INDEX_META_RAW.items||[]).filter(x=>x.id!==oldId&&x.id!==updated.id)];INDEX_META_RAW.total_items=INDEX_META_RAW.items.length;await ghPutJson(`${getStore()}/index_meta.json`,INDEX_META_RAW,`fix(meta): sync ${updated.id}`)}
-  closeModal("modal");render();toast(`Fixed ${updated.title}`);
+  try{
+    const raw=await loadShard(oldShard,true), cur=flattenShard(raw).find(x=>x.id===oldId);
+    if(!cur)return toast("Shard mein nahi mila");
+    const tid=($("fixTmdbId").value||"").trim(), prefix=(oldId.match(/^([a-z]+-)/i)||["m-"])[1];
+    const updated={...cur,id:tid?`${prefix}${tid}`:oldId,imdb_id:$("fixImdb").value.trim(),title:$("fixTitle").value.trim()||cur.title,year:Number($("fixYear").value)||cur.year,language:$("fixLang").value||cur.language,plot:$("fixPlot").value.trim(),art:{...(cur.art||{}),poster:$("fixPoster").value.trim()}};
+    const nextObj=Array.isArray(raw)?raw.map(x=>x.id===oldId?updated:x):Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,Array.isArray(v)?v.map(x=>x.id===oldId?updated:x):v]));
+    await ghPutJson(`${getStore()}/${oldShard}`,nextObj,`fix(tmdb): update ${updated.id}`);
+    SHARD_CACHE[oldShard]=nextObj;
+    const oldMeta=ALL_META.find(x=>x.id===oldId)||{};
+    const metaRow={id:updated.id,pack:oldMeta.pack||"m_pack",title:updated.title,year:updated.year,lang:updated.language,ott:updated.ott||[],poster:updated.art.poster||"",shard:oldShard};
+    ALL_META=[metaRow,...ALL_META.filter(x=>x.id!==oldId&&x.id!==updated.id)];
+    if(INDEX_META_RAW){INDEX_META_RAW.items=[metaRow,...(INDEX_META_RAW.items||[]).filter(x=>x.id!==oldId&&x.id!==updated.id)];INDEX_META_RAW.total_items=INDEX_META_RAW.items.length;await ghPutJson(`${getStore()}/index_meta.json`,INDEX_META_RAW,`fix(meta): sync ${updated.id}`)}
+    closeModal("modal");render();toast(`Fixed ${updated.title}`);
+  }catch(e){toast("Fix failed: "+e.message)}
 }
 
 async function deleteMovie(id,shardRel){
   if(!confirm(`Delete ${id} from ${shardRel}?`))return;
-  const raw=await loadShard(shardRel,true);
-  const nextObj=Array.isArray(raw)?raw.filter(x=>x.id!==id):Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,Array.isArray(v)?v.filter(x=>x.id!==id):v]));
-  await ghPutJson(`${getStore()}/${shardRel}`,nextObj,`chore: delete ${id}`);
-  SHARD_CACHE[shardRel]=nextObj;
-  ALL_META=ALL_META.filter(x=>x.id!==id);
-  if(INDEX_META_RAW){INDEX_META_RAW.items=(INDEX_META_RAW.items||[]).filter(x=>x.id!==id);INDEX_META_RAW.total_items=INDEX_META_RAW.items.length;await ghPutJson(`${getStore()}/index_meta.json`,INDEX_META_RAW,`chore(meta): remove ${id}`)}
-  closeModal("modal");render();toast(`Deleted ${id}`);
+  try{
+    const raw=await loadShard(shardRel,true);
+    const nextObj=Array.isArray(raw)?raw.filter(x=>x.id!==id):Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,Array.isArray(v)?v.filter(x=>x.id!==id):v]));
+    await ghPutJson(`${getStore()}/${shardRel}`,nextObj,`chore: delete ${id}`);
+    SHARD_CACHE[shardRel]=nextObj;
+    ALL_META=ALL_META.filter(x=>x.id!==id);
+    if(INDEX_META_RAW){INDEX_META_RAW.items=(INDEX_META_RAW.items||[]).filter(x=>x.id!==id);INDEX_META_RAW.total_items=INDEX_META_RAW.items.length;await ghPutJson(`${getStore()}/index_meta.json`,INDEX_META_RAW,`chore(meta): remove ${id}`)}
+    closeModal("modal");render();toast(`Deleted ${id}`);
+  }catch(e){toast("Delete failed: "+e.message)}
 }
 
 function setAddMode(mode){ADD_MODE=mode;$("tabNew").classList.toggle("active",mode==="new");$("tabExisting").classList.toggle("active",mode==="existing");$("existingPickerBox").style.display=mode==="existing"?"block":"none";if(mode==="existing")populateExistingDropdown()}
@@ -442,26 +494,44 @@ function updatePreviewMeta(){
   if(poster){$("addPosterImg").src=TMDB_IMG(poster);$("addPosterImg").style.display="block"}else{$("addPosterImg").style.display="none"}
 }
 
+function detectOttList(rawText){
+  const found=[];
+  for(const o of OTT_MAP){if(o.re.test(rawText)&&!found.includes(o.code))found.push(o.code)}
+  return found;
+}
+
 function parsePastedPost(){
-  const rawText=($("pasteBox").value||"").replace(/[\u{1D400}-\u{1D7FF}]/gu,""); // normalize math bold like [IMAX Enhanced]
+  const rawText=($("pasteBox").value||"").replace(/[\u{1D400}-\u{1D7FF}]/gu,"");
   const lines=rawText.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   const isImax=/imax\s*enhanced/i.test(rawText);
-  const audioLine=lines.find(l=>/multi\s*audio/i.test(l))?"Multi Audio":"";
+  const hasMulti=/multi\s*audio/i.test(rawText);
+
+  const ottFound=detectOttList(rawText);
+  if(ottFound.length){
+    const cur=($("addOtt").value||"").split(",").map(s=>s.trim()).filter(Boolean);
+    $("addOtt").value=[...new Set([...cur,...ottFound])].join(", ");
+  }
+
   const vers=[];let pending="";
   for(const l of lines){
     if(/\.mkv\b|\b(480p|720p|1080p|1440p|2160p|4K)\b/i.test(l)&&!/https?:\/\//i.test(l)){pending=l;continue}
     const m=l.match(/https?:\/\/[^\s]*(?:gdlink|gdflix)[^\s]*\/file\/([A-Za-z0-9_-]+)/i);
     if(m){
       const src=pending||l;
-      if(/\b480p\b/i.test(src)){pending="";continue} // skip 480p on new imports
+      if(/\b480p\b/i.test(src)){pending="";continue}
+      const sm=src.match(/\[?\s*([\d.]+)\s*(GB|MB)\s*\]?/i);
+      const val=sm?parseFloat(sm[1]):0;
+      const unit=sm?sm[2].toUpperCase():"GB";
+      const gb=unit==="MB"?val/1024:val;
+      if(gb>0&&gb<1){pending="";continue}
       const qm=src.match(/\b(720p|1080p|1440p|2160p|4K)\b/i);
       const ver=(qm&&/2160|4K/i.test(qm[1]))?"4K UHD":(qm?qm[1].toLowerCase():"1080p");
       const codec=/\b(HEVC|x265|H\.?265)\b/i.test(src)?"HEVC":"AVC";
       const hdr=/\b(DV|Dolby\s*Vision)\b/i.test(src)?"DV":(/\bHDR10?\b/i.test(src)?"HDR":"");
-      const sm=src.match(/\[?\s*([\d.]+)\s*(GB|MB)\s*\]?/i);
-      const sz=sm?`${parseFloat(sm[1])} ${sm[2].toUpperCase()}`:"";
-      const audio=$("addAudioLangs").value.trim()||audioLine;
+      const sz=sm?`${val} ${unit}`:"";
+      const audio=hasMulti?"Multi Audio":($("addAudioLangs").value.trim()||"Tamil, Hindi");
       vers.push({
+        _gb:gb,
         id:`v${String(vers.length+1).padStart(3,"0")}`,
         source:"gdflix",
         slot:`${ver==="4K UHD"?"4k":ver}_${codec.toLowerCase()}_${vers.length+1}`,
@@ -472,12 +542,13 @@ function parsePastedPost(){
       pending="";
     }
   }
+  vers.sort((a,b)=>b._gb-a._gb);
+  PARSED_VERS=vers.map(({_gb,...rest})=>rest);
   if(!($("addTitle").value||"").trim()){
     const tm=rawText.match(/^([A-Za-z0-9 .:'-]+?)[.( ](19\d{2}|20\d{2})/m);
     if(tm){$("addTitle").value=tm[1].replace(/\./g," ").trim();$("addYear").value=tm[2]}
   }
-  PARSED_VERS=vers;
-  if(vers.length){$("parsedPreview").style.display="grid";$("parsedPreview").innerHTML=vers.map(v=>`<div class="parsed-item"><span>${esc(v.format)}</span><code>${esc(v.file_id)}</code></div>`).join("")}
+  if(PARSED_VERS.length){$("parsedPreview").style.display="grid";$("parsedPreview").innerHTML=PARSED_VERS.map(v=>`<div class="parsed-item"><span>${esc(v.format)}</span><code>${esc(v.file_id)}</code></div>`).join("")}
   else $("parsedPreview").style.display="none";
   updatePreviewMeta();
 }
@@ -514,53 +585,55 @@ async function ghPutJson(relPath,obj,msg){
 
 async function saveToGitHubStore(){
   if(!PARSED_VERS.length)return toast("GDLink / GDFlix links paste karo");
-  const title=($("addTitle").value||"").trim(), year=Number($("addYear").value)||2026, lang=$("addLang").value, pack=$("addPack").value;
-  const rel=pack==="m_pack"?`m_pack/${lang}/${year}.json`:(pack==="k_pack"?"k_pack/kids_movies.json":(pack==="a_pack"?"a_pack/animes_movies.json":"d_pack/kdrama_movies.json"));
-  let raw=await loadShard(rel,true);
-  if(!Array.isArray(raw))raw=[];
+  try{
+    const title=($("addTitle").value||"").trim(), year=Number($("addYear").value)||2026, lang=$("addLang").value, pack=$("addPack").value;
+    const rel=pack==="m_pack"?`m_pack/${lang}/${year}.json`:(pack==="k_pack"?"k_pack/kids_movies.json":(pack==="a_pack"?"a_pack/animes_movies.json":"d_pack/kdrama_movies.json"));
+    let raw=await loadShard(rel,true);
+    if(!Array.isArray(raw))raw=[];
 
-  if(ADD_MODE==="existing"){
-    const [id]=($("existingSelect").value||"").split("::");
-    const m=raw.find(x=>x.id===id);
-    if(!m)return toast("Shard mein nahi mila");
-    const target=m.versions||(m.versions=[]);
-    const seen=new Set(target.map(v=>String(v.file_id||"").toLowerCase()));
-    for(const v of PARSED_VERS){const k=String(v.file_id||"").toLowerCase();if(k&&!seen.has(k)){seen.add(k);target.push(v)}}
-    await ghPutJson(`${getStore()}/${rel}`,raw,`fix: append links for ${m.id}`);
-  }else{
-    if(!SCANNED_TMDB?.id)await scanTmdb();
-    const tid=Number($("addTmdb").value)||SCANNED_TMDB?.id;
-    if(!tid)return toast("Real TMDb ID required");
-    const prefix=pack==="k_pack"?"km-":(pack==="a_pack"?"am-":(pack==="d_pack"?"dm-":"m-"));
-    const id=`${prefix}${tid}`;
-    const poster=SCANNED_TMDB?.poster_path?SCANNED_TMDB.poster_path.replace(/^\/+/,""):"";
-    const fanart=SCANNED_TMDB?.backdrop_path?SCANNED_TMDB.backdrop_path.replace(/^\/+/,""):"";
-    const ott=($("addOtt").value||"").split(",").map(s=>s.trim()).filter(Boolean);
-    const newItem={
-      id, imdb_id:SCANNED_TMDB?.imdb_id||"", title:SCANNED_TMDB?.title||title,
-      year:Number((SCANNED_TMDB?.release_date||"").slice(0,4))||year,
-      language:lang, ott, plot:SCANNED_TMDB?.overview||"",
-      art:{poster,fanart,logo:""}, versions:PARSED_VERS
-    };
-    const existingIdx=raw.findIndex(x=>x.id===id);
-    if(existingIdx>=0){
-      const cur=raw[existingIdx];
-      const seen=new Set((cur.versions||[]).map(v=>String(v.file_id||"").toLowerCase()));
-      cur.versions=[...(cur.versions||[]),...PARSED_VERS.filter(v=>!seen.has(String(v.file_id||"").toLowerCase()))];
-      if(!cur.art?.poster&&poster)cur.art={...(cur.art||{}),poster,fanart};
-    }else raw.unshift(newItem);
-    await ghPutJson(`${getStore()}/${rel}`,raw,`feat: add ${id} (${newItem.title})`);
+    if(ADD_MODE==="existing"){
+      const [id]=($("existingSelect").value||"").split("::");
+      const m=raw.find(x=>x.id===id);
+      if(!m)return toast("Shard mein nahi mila");
+      const target=m.versions||(m.versions=[]);
+      const seen=new Set(target.map(v=>String(v.file_id||"").toLowerCase()));
+      for(const v of PARSED_VERS){const k=String(v.file_id||"").toLowerCase();if(k&&!seen.has(k)){seen.add(k);target.push(v)}}
+      await ghPutJson(`${getStore()}/${rel}`,raw,`fix: append links for ${m.id}`);
+    }else{
+      if(!SCANNED_TMDB?.id)await scanTmdb();
+      const tid=Number($("addTmdb").value)||SCANNED_TMDB?.id;
+      if(!tid)return toast("Real TMDb ID required");
+      const prefix=pack==="k_pack"?"km-":(pack==="a_pack"?"am-":(pack==="d_pack"?"dm-":"m-"));
+      const id=`${prefix}${tid}`;
+      const poster=SCANNED_TMDB?.poster_path?SCANNED_TMDB.poster_path.replace(/^\/+/,""):"";
+      const fanart=SCANNED_TMDB?.backdrop_path?SCANNED_TMDB.backdrop_path.replace(/^\/+/,""):"";
+      const ott=($("addOtt").value||"").split(",").map(s=>s.trim()).filter(Boolean);
+      const newItem={
+        id, imdb_id:SCANNED_TMDB?.imdb_id||"", title:SCANNED_TMDB?.title||title,
+        year:Number((SCANNED_TMDB?.release_date||"").slice(0,4))||year,
+        language:lang, ott, plot:SCANNED_TMDB?.overview||"",
+        art:{poster,fanart,logo:""}, versions:PARSED_VERS
+      };
+      const existingIdx=raw.findIndex(x=>x.id===id);
+      if(existingIdx>=0){
+        const cur=raw[existingIdx];
+        const seen=new Set((cur.versions||[]).map(v=>String(v.file_id||"").toLowerCase()));
+        cur.versions=[...(cur.versions||[]),...PARSED_VERS.filter(v=>!seen.has(String(v.file_id||"").toLowerCase()))];
+        if(!cur.art?.poster&&poster)cur.art={...(cur.art||{}),poster,fanart};
+      }else raw.unshift(newItem);
+      await ghPutJson(`${getStore()}/${rel}`,raw,`feat: add ${id} (${newItem.title})`);
 
-    const metaRow={id,pack,title:newItem.title,year:newItem.year,lang,ott,poster,shard:rel};
-    ALL_META=[metaRow,...ALL_META.filter(x=>x.id!==id)];
-    if(INDEX_META_RAW){
-      INDEX_META_RAW.items=[metaRow,...(INDEX_META_RAW.items||[]).filter(x=>x.id!==id)];
-      INDEX_META_RAW.total_items=INDEX_META_RAW.items.length;
-      await ghPutJson(`${getStore()}/index_meta.json`,INDEX_META_RAW,`feat(meta): add ${id}`);
+      const metaRow={id,pack,title:newItem.title,year:newItem.year,lang,ott,poster,shard:rel};
+      ALL_META=[metaRow,...ALL_META.filter(x=>x.id!==id)];
+      if(INDEX_META_RAW){
+        INDEX_META_RAW.items=[metaRow,...(INDEX_META_RAW.items||[]).filter(x=>x.id!==id)];
+        INDEX_META_RAW.total_items=INDEX_META_RAW.items.length;
+        await ghPutJson(`${getStore()}/index_meta.json`,INDEX_META_RAW,`feat(meta): add ${id}`);
+      }
     }
-  }
-  SHARD_CACHE[rel]=raw;
-  closeModal("addModal");toast(`Saved to ${getStore()}/${rel}`);render();
+    SHARD_CACHE[rel]=raw;
+    closeModal("addModal");toast(`Saved to ${getStore()}/${rel}`);render();
+  }catch(e){toast("Save failed: "+e.message)}
 }
 
 function renderRecentlyAdded(){
