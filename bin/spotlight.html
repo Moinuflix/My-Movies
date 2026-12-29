@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070b14">
-<title>MoinuFlix — Spotlight Studio (V7)</title>
+<title>MoinuFlix — Spotlight Studio (V8)</title>
 <style>
 :root{--bg:#070b14;--surface:#0e1524;--surface2:#152036;--line:#22304d;--text:#f1f5ff;--muted:#90a0c0;--accent:#2563eb;--accent2:#06b6d4;--gold:#f59e0b;--green:#10b981;--red:#ef4444}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 12% 0%,#12203f 0%,var(--bg) 52%);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif}
@@ -14,36 +14,30 @@ button,input,select{font:inherit}button{cursor:pointer}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .nav-link,.btn{background:var(--surface);border:1px solid var(--line);color:var(--text);text-decoration:none;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:750;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .nav-link.active,.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.gold{background:rgba(245,158,11,.18);border-color:rgba(245,158,11,.5);color:#fcd34d}
-.btn.green{background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.5);color:#6ee7b7}
 .inp{background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:8px 11px;color:var(--text);font-size:12.5px;outline:none}
-.inp:focus{border-color:var(--accent2)}
 main{max-width:1420px;margin:0 auto;padding:16px;display:grid;gap:16px}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:14px}
 .panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .panel-head h2{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}
 .pill{background:var(--surface2);border:1px solid var(--line);color:var(--accent2);font-size:11px;font-weight:850;padding:3px 9px;border-radius:999px}
-.spot-full-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media(min-width:640px){.spot-full-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
-@media(min-width:1080px){.spot-full-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}}
-.spot-full{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;border:1.5px solid rgba(245,158,11,.45);background:#0c1322;box-shadow:0 14px 30px rgba(0,0,0,.5)}
-.spot-full img{width:100%;height:100%;object-fit:cover;display:block}
+.lang-block{display:grid;gap:8px}
+.lang-title{font-size:13px;font-weight:900;color:var(--gold);display:flex;justify-content:space-between}
+.spot-full-grid,.picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:640px){.spot-full-grid,.picker-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}}
+.spot-full{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;border:1.5px solid rgba(245,158,11,.45);background:#0c1322}
+.spot-full img,.pick-img img{width:100%;height:100%;object-fit:cover;display:block}
 .spot-rank{position:absolute;top:8px;left:8px;background:var(--gold);color:#111;font-weight:900;font-size:11px;padding:3px 9px;border-radius:999px;z-index:2}
-.spot-bar{position:absolute;left:0;right:0;bottom:0;padding:30px 9px 9px;background:linear-gradient(to top,rgba(5,8,16,.97) 0%,rgba(5,8,16,.75) 55%,transparent 100%);display:grid;gap:6px}
-.spot-bar strong{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.spot-bar small{font-size:10px;color:#93c5fd}
+.spot-bar{position:absolute;left:0;right:0;bottom:0;padding:28px 8px 8px;background:linear-gradient(to top,rgba(5,8,16,.97) 0%,rgba(5,8,16,.75) 60%,transparent 100%);display:grid;gap:6px}
+.spot-bar strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spot-btns{display:flex;gap:5px}
 .spot-btns button{flex:1;padding:5px 0;font-size:11px;border-radius:7px;border:1px solid rgba(255,255,255,.2);background:rgba(15,23,42,.9);color:#fff;font-weight:850}
-.spot-btns button.del{background:rgba(239,68,68,.88);border-color:var(--red)}
-.picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media(min-width:640px){.picker-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(min-width:1080px){.picker-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.spot-btns button.del{background:rgba(239,68,68,.9);border-color:var(--red)}
 .pick-card{background:var(--surface2);border:1px solid var(--line);border-radius:11px;overflow:hidden;display:flex;flex-direction:column}
-.pick-img{position:relative;aspect-ratio:2/3;background:#0a101d;overflow:hidden}
-.pick-img img{width:100%;height:100%;object-fit:cover;display:block}
+.pick-img{aspect-ratio:2/3;background:#0a101d;overflow:hidden}
 .pick-pm{padding:8px;display:grid;gap:6px}
 .pick-pm strong{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pick-pm button{width:100%;padding:6px 0;font-size:11px;border-radius:7px;border:none;background:var(--accent);color:#fff;font-weight:850}
+.pick-pm button.added{background:rgba(239,68,68,.85)}
 .no-p{width:100%;height:100%;display:grid;place-items:center;font-weight:900;color:rgba(255,255,255,.22);font-size:20px}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--gold);color:#111;font-weight:850;font-size:12px;padding:9px 16px;border-radius:999px;display:none;z-index:120}
 </style>
@@ -66,39 +60,30 @@ main{max-width:1420px;margin:0 auto;padding:16px;display:grid;gap:16px}
     <div class="row" style="justify-content:space-between">
       <div class="row">
         <select id="packSel" class="inp" onchange="loadAll()">
-          <option value="m_pack">Movies (m_pack)</option>
-          <option value="s_pack">Series (s_pack)</option>
-          <option value="b_pack">TV Shows (b_pack)</option>
-          <option value="k_pack">Kids (k_pack)</option>
-          <option value="a_pack">Anime (a_pack)</option>
-          <option value="d_pack">K-Drama (d_pack)</option>
+          <option value="m_pack">Movies (m_pack)</option><option value="s_pack">Series (s_pack)</option>
+          <option value="b_pack">TV Shows (b_pack)</option><option value="k_pack">Kids (k_pack)</option>
+          <option value="a_pack">Anime (a_pack)</option><option value="d_pack">K-Drama (d_pack)</option>
         </select>
-        <input id="qBox" class="inp" placeholder="Search title, ID, year..." oninput="renderPicker()" style="min-width:220px">
+        <input id="qBox" class="inp" placeholder="Search title or ID..." oninput="renderCategories()" style="min-width:210px">
       </div>
-      <div class="row">
-        <button class="btn green" onclick="autoPickLatest()">+ Auto Latest 5</button>
-        <button class="btn primary" onclick="saveSpot()">Save *_spot.json</button>
-      </div>
+      <button class="btn primary" onclick="saveSpot()">Save *_spot.json</button>
     </div>
   </section>
+
   <section class="panel">
-    <div class="panel-head">
-      <h2>⭐ Spotlight — Full Poster View <span class="pill" id="spotCount">0</span></h2>
-      <small style="color:var(--muted)">◀ / ▶ se order adjust karo • Save *_spot.json dabao</small>
-    </div>
+    <div class="panel-head"><h2>⭐ Active Spotlight <span class="pill" id="spotCount">0</span></h2></div>
     <div id="spotGrid" class="spot-full-grid"></div>
   </section>
+
   <section class="panel">
-    <div class="panel-head">
-      <h2>🎬 Quick Add from Catalog <span class="pill" id="pickCount">0</span></h2>
-      <small style="color:var(--muted)">Full poster dekh kar Spotlight mein add karo</small>
-    </div>
-    <div id="pickerGrid" class="picker-grid"></div>
+    <div class="panel-head"><h2>🎬 Categories (5 Each — Add / Remove Only)</h2></div>
+    <div id="catSections" style="display:grid;gap:16px"></div>
   </section>
 </main>
 <div class="toast" id="toast"></div>
 <script>
 const DEFAULT_REPO="Moinuflix/My-Movies", DEFAULT_STORE="bin/store_v1";
+const LANG_GROUPS=[["ta","Tamil"],["hi","Hindi"],["te","Telugu"],["ml","Malayalam"],["en","English"]];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const getRepo=()=>(localStorage.getItem("MF_REPO")||DEFAULT_REPO).trim();
@@ -106,26 +91,23 @@ const getStore=()=>(localStorage.getItem("MF_STORE")||DEFAULT_STORE).trim().repl
 const getTok=()=>(sessionStorage.getItem("MF_GH")||localStorage.getItem("MF_GH_PERSIST")||"").trim();
 const rawBase=()=>`https://raw.githubusercontent.com/${getRepo()}/main/${getStore()}`;
 const imgUrl=p=>!p?"":(/^https?:\/\//i.test(p)?p:`https://image.tmdb.org/t/p/w500/${String(p).replace(/^\/+/,"")}`);
-const toast=m=>{$("toast").textContent=m;$("toast").style.display="block";clearTimeout(window.__t);window.__t=setTimeout(()=>$("toast").style.display="none",2800)};
+const toast=m=>{$("toast").textContent=m;$("toast").style.display="block";clearTimeout(window.__t);window.__t=setTimeout(()=>$("toast").style.display="none",2600)};
 const prefixOf=pack=>pack==="b_pack"?"b":pack[0];
 
 let META=[], SPOT=[];
 async function fJson(u){const r=await fetch(u);if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json()}
-function posterOf(x){
-  const direct = (x.art && x.art.poster) || x.poster || "";
-  if(direct) return direct;
-  const hit = META.find(m => m.id === x.id);
-  return hit ? (hit.poster || "") : "";
-}
+function posterOf(x){return (x.art&&x.art.poster)||x.poster||(META.find(m=>m.id===x.id)?.poster)||""}
+
 async function loadAll(){
   const pack=$("packSel").value, p=prefixOf(pack), t=`?t=${Date.now()}`;
   const raw=(await fJson(`${rawBase()}/index_meta.json${t}`).catch(()=>({items:[]}))).items||[];
   const seen=new Set();
-  META=raw.filter(x=>{if(!x||!x.id||seen.has(x.id))return false;seen.add(x.id);return true;});
+  META=raw.filter(x=>{if(!x||!x.id||seen.has(x.id))return false;seen.add(x.id);return true});
   SPOT=await fJson(`${rawBase()}/${pack}/${p}_spot.json${t}`).catch(()=>[]);
-  if(!Array.isArray(SPOT)) SPOT=[];
-  renderSpot(); renderPicker();
+  if(!Array.isArray(SPOT))SPOT=[];
+  renderSpot(); renderCategories();
 }
+
 function renderSpot(){
   $("spotCount").textContent=SPOT.length;
   $("spotGrid").innerHTML=SPOT.map((x,i)=>{
@@ -134,35 +116,49 @@ function renderSpot(){
       <span class="spot-rank">#${i+1}</span>
       ${p?`<img src="${esc(imgUrl(p))}" loading="lazy" alt="">`:`<div class="no-p">${esc((x.title||"?").slice(0,2).toUpperCase())}</div>`}
       <div class="spot-bar">
-        <div><strong>${esc(x.title||x.id)}</strong><small>${esc(x.id)}</small></div>
+        <strong>${esc(x.title||x.id)}</strong>
         <div class="spot-btns">
           <button onclick="moveSpot(${i},-1)">◀</button>
           <button onclick="moveSpot(${i},1)">▶</button>
-          <button class="del" onclick="SPOT.splice(${i},1);renderSpot()">✕</button>
+          <button class="del" onclick="removeSpot('${esc(x.id)}')">Remove</button>
         </div>
       </div>
     </div>`;
-  }).join("")||`<div style="color:var(--muted);padding:12px">Spotlight khali hai — neeche se poster add karo.</div>`;
+  }).join("")||`<div style="color:var(--muted)">Spotlight khali hai.</div>`;
 }
-function moveSpot(idx,dir){const n=idx+dir;if(n<0||n>=SPOT.length)return;const t=SPOT[idx];SPOT[idx]=SPOT[n];SPOT[n]=t;renderSpot();}
-function renderPicker(){
+
+function moveSpot(idx,dir){const n=idx+dir;if(n<0||n>=SPOT.length)return;[SPOT[idx],SPOT[n]]=[SPOT[n],SPOT[idx]];renderSpot()}
+function removeSpot(id){SPOT=SPOT.filter(x=>x.id!==id);renderSpot();renderCategories();toast("Removed from Spotlight")}
+function toggleSpot(m){
+  if(SPOT.some(x=>x.id===m.id))return removeSpot(m.id);
+  SPOT.unshift({id:m.id,pack:m.pack,title:m.title,art:{poster:m.poster||"",fanart:"",logo:""},shard:m.shard||""});
+  renderSpot();renderCategories();toast(`Added: ${m.title}`);
+}
+
+function renderCategories(){
   const pack=$("packSel").value, q=($("qBox").value||"").trim().toLowerCase();
-  const rows=META.filter(m=>q?`${m.title} ${m.id} ${m.year} ${m.pack}`.toLowerCase().includes(q):m.pack===pack).slice(0,60);
-  $("pickCount").textContent=rows.length;
-  $("pickerGrid").innerHTML=rows.map(m=>{
-    const p=m.poster||"";
-    const payload=esc(JSON.stringify({id:m.id,pack:m.pack,title:m.title,poster:p,shard:m.shard||""}));
-    return `<div class="pick-card">
-      <div class="pick-img">${p?`<img src="${esc(imgUrl(p))}" loading="lazy" alt="">`:`<div class="no-p">${esc((m.title||"?").slice(0,2).toUpperCase())}</div>`}</div>
-      <div class="pick-pm">
-        <strong title="${esc(m.title)}">${esc(m.title)}</strong>
-        <button onclick='addSpot(JSON.parse(this.dataset.m))' data-m="${payload}">+ Add to Spotlight</button>
-      </div>
+  const inSpot=new Set(SPOT.map(x=>x.id));
+  const pool=META.filter(m=>m.pack===pack&&(!q||`${m.title} ${m.id} ${m.year}`.toLowerCase().includes(q)));
+
+  $("catSections").innerHTML=LANG_GROUPS.map(([code,label])=>{
+    const rows=pool.filter(m=>(m.lang||"en")===code).slice(0,5);
+    return `<div class="lang-block">
+      <div class="lang-title"><span>${label} (Top 5)</span><span style="color:var(--muted);font-size:11px">${rows.length} shown</span></div>
+      <div class="picker-grid">${rows.map(m=>{
+        const p=m.poster||"", active=inSpot.has(m.id);
+        const payload=esc(JSON.stringify({id:m.id,pack:m.pack,title:m.title,poster:p,shard:m.shard||""}));
+        return `<div class="pick-card">
+          <div class="pick-img">${p?`<img src="${esc(imgUrl(p))}" loading="lazy" alt="">`:`<div class="no-p">${esc((m.title||"?").slice(0,2).toUpperCase())}</div>`}</div>
+          <div class="pick-pm">
+            <strong title="${esc(m.title)}">${esc(m.title)}</strong>
+            <button class="${active?"added":""}" onclick='toggleSpot(JSON.parse(this.dataset.m))' data-m="${payload}">${active?"Remove":"Add"}</button>
+          </div>
+        </div>`;
+      }).join("")||`<div style="color:var(--muted);font-size:12px">No items</div>`}</div>
     </div>`;
   }).join("");
 }
-function addSpot(m){if(SPOT.some(x=>x.id===m.id))return toast("Already in Spotlight");SPOT.unshift({id:m.id,pack:m.pack,title:m.title,art:{poster:m.poster||"",fanart:"",logo:""},shard:m.shard||""});renderSpot();toast(`Added: ${m.title}`);}
-function autoPickLatest(){const pack=$("packSel").value;for(const m of META.filter(m=>m.pack===pack&&m.poster).slice(0,5))if(!SPOT.some(x=>x.id===m.id))SPOT.push({id:m.id,pack:m.pack,title:m.title,art:{poster:m.poster||"",fanart:"",logo:""},shard:m.shard||""});renderSpot();toast("Latest 5 added!");}
+
 async function saveSpot(){
   let tok=getTok();if(!tok){tok=prompt("GitHub Token (contents:write):")||"";if(!tok)return;sessionStorage.setItem("MF_GH",tok);localStorage.setItem("MF_GH_PERSIST",tok)}
   const pack=$("packSel").value, rel=`${pack}/${prefixOf(pack)}_spot.json`;
