@@ -156,6 +156,8 @@ def dedupe_versions_by_size(versions):
         fmt = rewrite_format_rounded_size(str(v.get("format") or ""))
         qm = re.search(r"\b(4K UHD|2160p|1080p|720p|480p)\b", fmt, re.I)
         res = qm.group(1).upper() if qm else "UNK"
+        if res == "480P":
+            continue
         gb = parse_size_gb(fmt)
         r_gb = round_size_gb(gb)
         size_key = f"{res}:{r_gb}" if r_gb > 0 else f"{res}:fid:{fid}"
@@ -186,6 +188,8 @@ def dedupe_episodes_by_size(episodes):
         fmt = rewrite_format_rounded_size(str(ep.get("format") or ""))
         qm = re.search(r"\b(4K UHD|2160p|1080p|720p|480p)\b", fmt, re.I)
         res = qm.group(1).upper() if qm else "UNK"
+        if res == "480P":
+            continue
         r_gb = round_size_gb(parse_size_gb(fmt))
         key = (sn, en, res, r_gb) if r_gb > 0 else (sn, en, res, fid)
         if key in seen:
@@ -502,6 +506,8 @@ def scrape_movie(url, idx):
         chunk = clean_str(lh[max(0, m.start() - 600):min(len(lh), m.end() + 200)])
         qm = re.search(r"\b(480p|720p|1080p|2160p|4K)\b", chunk, re.I)
         ver = "4K UHD" if (qm and qm.group(1).upper() in ("2160P", "4K")) else (qm.group(1).lower() if qm else "1080p")
+        if ver == "480p":
+            continue
         if ver not in quals:
             quals.append(ver)
         sm = re.search(r"([\d.]+)\s*(GB|MB)", chunk, re.I)
@@ -614,6 +620,8 @@ def scrape_show(url, idx):
         sn, en = (int(se.group(1)), int(se.group(2))) if se else (1, len(episodes) + 1)
         qm = re.search(r"\b(480p|720p|1080p|2160p|4K)\b", chunk, re.I)
         ver = "4K UHD" if (qm and qm.group(1).upper() in ("2160P", "4K")) else (qm.group(1).lower() if qm else "1080p")
+        if ver == "480p":
+            continue
         if ver not in quals:
             quals.append(ver)
         sm = re.search(r"([\d.]+)\s*(GB|MB)", chunk, re.I)
