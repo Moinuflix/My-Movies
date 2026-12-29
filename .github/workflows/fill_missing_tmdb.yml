@@ -11,11 +11,19 @@ on:
         description: "Max items to fix per run (0 = all)"
         required: true
         default: "0"
+      dedupe_only:
+        description: "1 = dedupe only, 0 = dedupe + TMDb fill"
+        required: true
+        default: "0"
   schedule:
     - cron: "30 2 * * *"
 
 permissions:
   contents: write
+
+concurrency:
+  group: moinuflix-missing-tmdb
+  cancel-in-progress: false
 
 jobs:
   fill-missing:
@@ -38,17 +46,21 @@ jobs:
         env:
           STORE_ROOT: "${{ inputs.store_root || 'bin/store_v1' }}"
           TMDB_KEY: "${{ secrets.TMDB_KEY }}"
+          FANART_KEY: "${{ secrets.FANART_KEY }}"
           LIMIT: "${{ inputs.limit || '0' }}"
+          DEDUPE_ONLY: "${{ inputs.dedupe_only || '0' }}"
         run: |
           set -euo pipefail
           python3 scraper/fill_missing_tmdb.py
 
       - name: Commit & push if changed
+        env:
+          STORE_ROOT: "${{ inputs.store_root || 'bin/store_v1' }}"
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.gov"
-          git add bin/store_v1
+          git add "$STORE_ROOT"
           if git diff --staged --quiet; then
             echo "No missing TMDb updates to commit."
             exit 0
