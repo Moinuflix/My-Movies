@@ -81,6 +81,15 @@ OTT_PATTERNS = (
     (r"\bTUBI\b", "TUBI"),
     (r"\bSHAHID\b", "SHAHID"),
 )
+BLURAY_RE = re.compile(r"\b(?:BluRay|Blu-Ray|BDRip|BRRip|REMUX)\b", re.I)
+
+def _is_ott_or_bluray(text):
+    return bool(parse_ott(text) or BLURAY_RE.search(str(text or "")))
+
+OTT_CODE_RE = re.compile(
+    r"\b(?:NF|AMZN|HOTSTAR|ZEE5|SUNXT|SONYLIV|AHA|JC|JIOHS|YT|APPLE|LIONSGATE|MX|HOICHOI|EROS|VOOT|ALT|MUBI|CRUNCHYROLL|DISCOVERY|TUBI|SHAHID)\b",
+    re.I,
+)
 
 _TMDB_CACHE = {}
 _LOGO_CACHE = {}
@@ -109,6 +118,106 @@ def extract_res_tag(text):
     if tok in ("4K UHD", "2160P", "4K"):
         return "4K UHD"
     return tok.lower()
+
+
+def extract_rip_tag(text, fallback_otts=()):
+    """Prefer explicit OTT tag (e.g. NF, AMZN, HOTSTAR) over generic WEB when available."""
+    s = str(text or "")
+    ott_hits = parse_ott(s)
+    if ott_hits:
+        return ott_hits[0]
+    if fallback_otts:
+        return str(fallback_otts[0]).upper()
+    if re.search(r"\b(?:BluRay|Blu-Ray|BDRip|BRRip|REMUX)\b", s, re.I):
+        return "BluRay"
+    if re.search(r"\b(?:WEB-DL|WEBRip|WEB)\b", s, re.I):
+        return "WEB"
+    if re.search(r"\b(?:HDRip|HDTV)\b", s, re.I):
+        return "HD"
+    return "WEB"
+
+
+def resolve_art_badge(qualities, raw_blob="", ott_list=()):
+    q_set = {str(q).upper() for q in (qualities or [])}
+    if any("4K" in q or "2160" in q for q in q_set) or re.search(r"\b(?:4K|2160p)\b", str(raw_blob), re.I):
+        return "4K"
+    if "1080P" in q_set or re.search(r"\b1080p\b", str(raw_blob), re.I):
+        return "HD"
+    if re.search(r"\b(?:BluRay|Blu-Ray|BDRip|BRRip|REMUX)\b", str(raw_blob), re.I):
+        return "BluRay"
+    if "720P" in q_set:
+        return "HD"
+    if ott_list:
+        return str(ott_list[0]).upper()
+    return "WEB"
+
+
+def format_runtime_hr(mins):
+    try:
+        m = int(mins or 0)
+    except Exception:
+        m = 0
+    if m <= 0:
+        return ""
+    h, rem = divmod(m, 60)
+    if h and rem:
+        return f"{h} hr {rem} mins"
+    if h:
+        return f"{h} hr"
+    return f"{rem} mins"
+
+
+def format_us_date(iso_date):
+    s = clean_str(iso_date)
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
+        y, mo, d = s.split("-")
+        return f"{mo}/{d}/{y}"
+    return s
+
+
+def extract_tmdb_mpaa(doc, kind):
+    if not isinstance(doc, dict):
+        return ""
+    if kind == "movie":
+        rel_dates = ((doc.get("release_dates") or {}).get("results")) or []
+        for pref_cc in ("IN", "US", "GB"):
+            for row in rel_dates:
+                if str(row.get("iso_3166_1") or "").upper() == pref_cc:
+                    for item in (row.get("release_dates") or []):
+                        cert = clean_str(item.get("certification") or "")
+                        if cert:
+                            return f"Rated {cert}" if pref_cc == "US" and len(cert) <= 2 else cert
+    else:
+        ratings = ((doc.get("content_ratings") or {}).get("results")) or []
+        for pref_cc in ("IN", "US", "GB"):
+            for row in ratings:
+                if str(row.get("iso_3166_1") or "").upper() == pref_cc:
+                    cert = clean_str(row.get("rating") or "")
+                    if cert:
+                        return cert
+    return ""
+
+
+def build_hero_bars(doc, kind, year, rel_date, runtime_min, genres_str, ott_list, badge):
+    mpaa = extract_tmdb_mpaa(doc, kind)
+    primary_genre = clean_str((genres_str or "").split(",")[0])
+    rt_txt = format_runtime_hr(runtime_min)
+    date_lbl = format_us_date(rel_date) or (str(year) if year else "")
+    ott_lbl = ott_list[0] if ott_list else ""
+
+    meta_parts = [x for x in (badge, date_lbl, mpaa, primary_genre, rt_txt, ott_lbl) if x]
+    meta_bar = " | ".join(meta_parts)
+
+    vote_avg = doc.get("vote_average") if isinstance(doc, dict) else None
+    tmdb_score = round(float(vote_avg), 1) if vote_avg else 0.0
+    rel_us = format_us_date(rel_date)
+    rating_parts = []
+    if tmdb_score > 0:
+        rating_parts.append(f"TMDB {tmdb_score}")
+    if rel_us:
+        rating_parts.append(f"Released {rel_us}")
+    ratings_bar = " | ".join(rating_parts)
+    return mpaa, tmdb_score, meta_bar, ratings_bar
 
 
 def detect_part_num(title, raw_title=""):
@@ -167,8 +276,20 @@ def rewrite_format_rounded_size(fmt_str):
     return re.sub(r"\b\d+(?:[.,]\d+)?\s*(?:TB|GB|MB)\b", _rep, s, flags=re.I)
 
 
+def _source_priority_rank(fmt):
+    """OTT rip (NF, AMZN, HOTSTAR, etc.) > BluRay > generic WEB / HD."""
+    s = str(fmt or "")
+    if parse_ott(s):
+        return 3
+    if BLURAY_RE.search(s):
+        return 2
+    if re.search(r"\b(?:WEB-DL|WEBRip|WEB|HD)\b", s, re.I):
+        return 1
+    return 0
+
+
 def _movie_version_score(v):
-    """v2 priority: Tamil > Hindi -> 4K UHD > 1080p > 720p -> Atmos/TrueHD/DTS-HD MA > E-AC-3 > AC-3 > 2.0 -> HEVC > AVC."""
+    """v2 priority: Tamil > Hindi -> 4K UHD > 1080p > 720p -> OTT > BluRay > WEB -> Atmos/TrueHD/DTS-HD MA > E-AC-3 > AC-3 > 2.0 -> HEVC > AVC."""
     fmt = str((v or {}).get("format") or "")
     langs = [str(x).lower() for x in ((v or {}).get("languages") or [])]
 
@@ -181,6 +302,7 @@ def _movie_version_score(v):
 
     res = extract_res_tag(fmt)
     res_rank = {"4K UHD": 3, "1080p": 2, "720p": 1}.get(res, 0)
+    src_rank = _source_priority_rank(fmt)
 
     if re.search(r"\b(?:Atmos|TrueHD|DTS-HD\s*MA)\b", fmt, re.I):
         aud_rank = 4
@@ -194,11 +316,19 @@ def _movie_version_score(v):
         aud_rank = 0
 
     codec_rank = 2 if re.search(r"\b(?:HEVC|x265|H265)\b", fmt, re.I) else (1 if re.search(r"\b(?:AVC|x264|H264)\b", fmt, re.I) else 0)
-    return (lang_rank, res_rank, aud_rank, codec_rank)
+    return (lang_rank, res_rank, src_rank, aud_rank, codec_rank)
+
+
+def _episode_version_score(ep):
+    fmt = str((ep or {}).get("format") or "")
+    res = extract_res_tag(fmt)
+    res_rank = {"4K UHD": 2, "1080p": 1}.get(res, 0)
+    src_rank = _source_priority_rank(fmt)
+    return (res_rank, src_rank)
 
 
 def dedupe_versions_by_size(versions):
-    """v2 Movies: allow 720p/1080p/4K UHD (skip 480p); on same rounded GB keep 1 best link by v2 priority."""
+    """v2 Movies: allow 720p/1080p/4K UHD (skip 480p); on same rounded GB keep 1 best link (OTT preferred over WEB)."""
     by_fid = {}
     no_fid = []
     for v in (versions or []):
@@ -240,8 +370,8 @@ def dedupe_versions_by_size(versions):
 
 
 def dedupe_episodes_by_size(episodes):
-    """v2 Series & TV Shows: allow ONLY 1080p and 4K UHD; keep all valid links (no GB-based drop)."""
-    kept, seen_fid, seen_slot = [], set(), set()
+    """v2 Series & TV Shows: allow ONLY 1080p and 4K UHD; if same episode+res has OTT and WEB, prefer OTT."""
+    kept, seen_fid, best_ep_res = [], set(), {}
     for ep in (episodes or []):
         if not isinstance(ep, dict):
             continue
@@ -257,15 +387,22 @@ def dedupe_episodes_by_size(episodes):
             if fkey in seen_fid:
                 continue
             seen_fid.add(fkey)
-        else:
-            skey = (sn, en, res, fmt)
-            if skey in seen_slot:
-                continue
-            seen_slot.add(skey)
         ec = dict(ep)
         ec["format"] = fmt
-        kept.append(ec)
-    kept.sort(key=lambda x: (int(x.get("season") or 1), int(x.get("episode") or 1), 0 if extract_res_tag(x.get("format")) == "4K UHD" else 1))
+        r_gb = round_size_gb(parse_size_gb(fmt))
+        ekey = (sn, en, res, r_gb)
+        if ekey not in best_ep_res or _episode_version_score(ec) > _episode_version_score(best_ep_res[ekey]):
+            best_ep_res[ekey] = ec
+
+    kept = list(best_ep_res.values())
+    kept.sort(
+        key=lambda x: (
+            int(x.get("season") or 1),
+            int(x.get("episode") or 1),
+            0 if extract_res_tag(x.get("format")) == "4K UHD" else 1,
+            -_source_priority_rank(x.get("format")),
+        )
+    )
     return kept
 
 
@@ -398,14 +535,15 @@ def fetch_tmdb_meta(kind, tmdb_id, imdb_id, title, year):
     doc, ep_map, real_imdb = {}, {}, clean_str(imdb_id)
     if TMDB_KEY:
         ep_type = "tv" if kind == "show" else "movie"
+        append_q = "release_dates" if kind == "movie" else "content_ratings"
         if tid:
-            doc = fetch_json(f"https://api.themoviedb.org/3/{ep_type}/{tid}?api_key={TMDB_KEY}")
+            doc = fetch_json(f"https://api.themoviedb.org/3/{ep_type}/{tid}?api_key={TMDB_KEY}&append_to_response={append_q}")
         elif real_imdb:
             fnd = fetch_json(f"https://api.themoviedb.org/3/find/{real_imdb}?api_key={TMDB_KEY}&external_source=imdb_id")
             arr = (fnd.get(f"{ep_type}_results") or []) if isinstance(fnd, dict) else []
             if arr and arr[0].get("id"):
                 tid = int(arr[0]["id"])
-                doc = fetch_json(f"https://api.themoviedb.org/3/{ep_type}/{tid}?api_key={TMDB_KEY}")
+                doc = fetch_json(f"https://api.themoviedb.org/3/{ep_type}/{tid}?api_key={TMDB_KEY}&append_to_response={append_q}")
         elif title:
             q = urllib.parse.quote(title)
             yr_q = (f"&first_air_date_year={year}" if kind == "show" else f"&year={year}") if year > 1900 else ""
@@ -413,7 +551,7 @@ def fetch_tmdb_meta(kind, tmdb_id, imdb_id, title, year):
             arr = (srch.get("results") or []) if isinstance(srch, dict) else []
             if arr and arr[0].get("id"):
                 tid = int(arr[0]["id"])
-                doc = fetch_json(f"https://api.themoviedb.org/3/{ep_type}/{tid}?api_key={TMDB_KEY}")
+                doc = fetch_json(f"https://api.themoviedb.org/3/{ep_type}/{tid}?api_key={TMDB_KEY}&append_to_response={append_q}")
 
         if isinstance(doc, dict) and doc.get("id"):
             tid = int(doc["id"])
@@ -446,25 +584,67 @@ def fetch_tmdb_meta(kind, tmdb_id, imdb_id, title, year):
 
 def fetch_logo_id(kind, tmdb_id, imdb_id):
     lookup = clean_str(imdb_id) or (str(int(tmdb_id)) if int(tmdb_id or 0) > 0 else "")
-    if not lookup or not FANART_KEY:
-        return ""
-    ck = f"{kind}:{lookup}"
+    ck = f"{kind}:{lookup}:{tmdb_id}"
     if ck in _LOGO_CACHE:
         return _LOGO_CACHE[ck]
-    ep = "tv" if kind == "show" else "movies"
-    fd = fetch_json(f"https://webservice.fanart.tv/v3/{ep}/{lookup}?api_key={FANART_KEY}")
+
     logo = ""
-    if isinstance(fd, dict):
-        keys = ("hdtvlogo", "clearlogo") if kind == "show" else ("hdmovielogo", "movielogo")
-        for k in keys:
-            arr = fd.get(k) or []
-            if arr:
-                best = sorted(arr, key=lambda x: int(x.get("likes") or 0), reverse=True)[0]
-                logo = img_id(best.get("url") or "")
-                if logo:
-                    break
+    if lookup and FANART_KEY:
+        ep = "tv" if kind == "show" else "movies"
+        fd = fetch_json(f"https://webservice.fanart.tv/v3/{ep}/{lookup}?api_key={FANART_KEY}")
+        if isinstance(fd, dict):
+            keys = ("hdtvlogo", "clearlogo") if kind == "show" else ("hdmovielogo", "movielogo")
+            for k in keys:
+                arr = fd.get(k) or []
+                if arr:
+                    best = sorted(arr, key=lambda x: int(x.get("likes") or 0), reverse=True)[0]
+                    logo = img_id(best.get("url") or "")
+                    if logo:
+                        break
+
+    if not logo and int(tmdb_id or 0) > 0 and TMDB_KEY:
+        ep_type = "tv" if kind == "show" else "movie"
+        imgs = fetch_json(f"https://api.themoviedb.org/3/{ep_type}/{int(tmdb_id)}/images?api_key={TMDB_KEY}&include_image_language=en,ta,hi,null")
+        logos = (imgs.get("logos") or []) if isinstance(imgs, dict) else []
+        if logos:
+            best = sorted(logos, key=lambda x: (1 if x.get("iso_639_1") in ("en", "ta", "hi") else 0, int(x.get("width") or 0)), reverse=True)[0]
+            logo = img_id(best.get("file_path") or "")
+
     _LOGO_CACHE[ck] = logo
     return logo
+
+
+def fetch_4k_landscape_id(kind, tmdb_id, fallback_fanart=""):
+    """Pick highest-resolution (4K / 3840x2160) backdrop/landscape image ID from TMDB."""
+    tid = int(tmdb_id or 0)
+    if not tid or not TMDB_KEY:
+        return fallback_fanart
+    ep_type = "tv" if kind == "show" else "movie"
+    imgs = fetch_json(f"https://api.themoviedb.org/3/{ep_type}/{tid}/images?api_key={TMDB_KEY}&include_image_language=null,en,ta,hi")
+    bds = (imgs.get("backdrops") or []) if isinstance(imgs, dict) else []
+    if not bds:
+        return fallback_fanart
+    best = sorted(
+        bds,
+        key=lambda x: (
+            1 if int(x.get("width") or 0) >= 3840 else (1 if int(x.get("width") or 0) >= 1920 else 0),
+            1 if not x.get("iso_639_1") else 0,
+            int(x.get("width") or 0),
+            float(x.get("vote_average") or 0.0),
+        ),
+        reverse=True,
+    )[0]
+    return img_id(best.get("file_path") or "") or fallback_fanart
+
+
+def extract_studio_info(doc):
+    if not isinstance(doc, dict):
+        return "", ""
+    companies = doc.get("production_companies") or []
+    for c in companies:
+        if isinstance(c, dict) and c.get("name"):
+            return clean_str(c["name"]), img_id(c.get("logo_path") or "")
+    return "", ""
 
 
 def detect_pack_and_subtype(kind, title, rel_name, orig_lang, genres):
@@ -576,6 +756,11 @@ def scrape_movie(url, idx):
         ver = extract_res_tag(chunk) or "1080p"
         if ver not in MOVIE_ALLOWED_RES:
             continue
+        chunk_otts = parse_ott(chunk)
+        for ot in chunk_otts:
+            if ot not in ott_list:
+                ott_list.append(ot)
+        rip = chunk_otts[0] if chunk_otts else ("BluRay" if BLURAY_RE.search(chunk) else "WEB")
         sm = re.search(r"([\d.]+)\s*(GB|MB)", chunk, re.I)
         sz = format_size_rounded(f"{sm.group(1)} {sm.group(2).upper()}") if sm else ""
         codec = "HEVC" if re.search(r"\b(?:HEVC|x265|H265)\b", chunk, re.I) else "AVC"
@@ -596,7 +781,7 @@ def scrape_movie(url, idx):
             "id": f"v{len(versions)+1:03d}",
             "source": "gdflix",
             "slot": f"{slot_base}_{len(versions)+1}",
-            "format": " | ".join([x for x in (ver, codec, sz, audio_txt, lang_txt) if x]),
+            "format": " | ".join([x for x in (ver, rip, codec, sz, audio_txt, lang_txt) if x]),
             "file_id": fid,
         })
 
@@ -631,6 +816,15 @@ def scrape_movie(url, idx):
         if part_num is not None:
             col_obj["part"] = part_num
 
+    genres_str = ", ".join(genres)
+    badge = resolve_art_badge(quals, header_blob, ott_list=ott_list)
+    mpaa, tmdb_score, meta_bar, ratings_bar = build_hero_bars(
+        doc, "movie", year, rel_date, doc.get("runtime"), genres_str, ott_list, badge
+    )
+    base_fanart = img_id(doc.get("backdrop_path") or "")
+    hq_fanart = fetch_4k_landscape_id("movie", tid, fallback_fanart=base_fanart)
+    studio_name, studio_logo = extract_studio_info(doc)
+
     rec = {
         "id": item_id,
         "imdb_id": imdb_id,
@@ -640,19 +834,29 @@ def scrape_movie(url, idx):
         "runtime_min": doc.get("runtime") or None,
         "language": orig_lang,
         "ott": ott_list,
-        "genres": ", ".join(genres),
+        "studio": studio_name,
+        "genres": genres_str,
         "qualities": quals,
         "languages": root_langs,
         "audio": root_audio,
+        "meta_bar": meta_bar,
+        "ratings_bar": ratings_bar,
         "plot": clean_str(doc.get("overview") or raw_t),
         "art": {
+            "badge": badge,
             "poster": img_id(doc.get("poster_path") or ""),
-            "fanart": img_id(doc.get("backdrop_path") or ""),
+            "fanart": hq_fanart,
+            "landscape": hq_fanart,
             "logo": fetch_logo_id("movie", tid, imdb_id),
+            "studio_logo": studio_logo,
         },
         "collection": col_obj,
         "versions": final_versions,
     }
+    if mpaa:
+        rec["mpaa"] = mpaa
+    if tmdb_score > 0:
+        rec["rating"] = tmdb_score
     if part_num is not None:
         rec["part"] = part_num
     return pack, subtype, rec
@@ -684,7 +888,8 @@ def scrape_show(url, idx):
     item_id = f"{make_prefix(pack, subtype)}-{tid}"
 
     poster = img_id(doc.get("poster_path") or "")
-    fanart = img_id(doc.get("backdrop_path") or "")
+    base_fanart = img_id(doc.get("backdrop_path") or "")
+    fanart = fetch_4k_landscape_id("show", tid, fallback_fanart=base_fanart)
 
     header_blob = f"{raw_t} {clean_str(lh[:2000])}"
     ott_list = parse_ott(header_blob)
@@ -705,6 +910,11 @@ def scrape_show(url, idx):
             continue
         if ver not in quals:
             quals.append(ver)
+        chunk_otts = parse_ott(chunk)
+        for ot in chunk_otts:
+            if ot not in ott_list:
+                ott_list.append(ot)
+        rip = chunk_otts[0] if chunk_otts else ("BluRay" if BLURAY_RE.search(chunk) else "WEB")
         sm = re.search(r"([\d.]+)\s*(GB|MB)", chunk, re.I)
         sz = format_size_rounded(f"{sm.group(1)} {sm.group(2).upper()}") if sm else ""
         codec = "HEVC" if re.search(r"\b(?:HEVC|x265|H265)\b", chunk, re.I) else "AVC"
@@ -717,7 +927,7 @@ def scrape_show(url, idx):
             "season": sn,
             "episode": en,
             "title": ep_info.get("title") or f"Episode {en:02d}",
-            "format": " | ".join([x for x in (ver, codec, sz, " ".join(ep_audio), " + ".join(ep_langs)) if x]),
+            "format": " | ".join([x for x in (ver, rip, codec, sz, " ".join(ep_audio), " + ".join(ep_langs)) if x]),
             "fanart": ep_info.get("fanart") or fanart,
             "file_id": fid,
         })
@@ -733,28 +943,46 @@ def scrape_show(url, idx):
         s_counts[sn] = s_counts.get(sn, 0) + 1
 
     run_times = doc.get("episode_run_time") or []
+    rt_val = run_times[0] if run_times else None
+    genres_str = ", ".join(genres)
+    badge = resolve_art_badge(quals, header_blob, ott_list=ott_list)
+    mpaa, tmdb_score, meta_bar, ratings_bar = build_hero_bars(
+        doc, "show", year, rel_date, rt_val, genres_str, ott_list, badge
+    )
+    studio_name, studio_logo = extract_studio_info(doc)
+
     rec = {
         "id": item_id,
         "imdb_id": imdb_id,
         "title": title,
         "year": year,
         "release_date": rel_date,
-        "runtime_min": run_times[0] if run_times else None,
+        "runtime_min": rt_val,
         "language": orig_lang,
         "ott": ott_list,
-        "genres": ", ".join(genres),
+        "studio": studio_name,
+        "genres": genres_str,
         "qualities": quals,
         "languages": root_langs,
         "audio": root_audio,
+        "meta_bar": meta_bar,
+        "ratings_bar": ratings_bar,
         "plot": clean_str(doc.get("overview") or raw_t),
         "art": {
+            "badge": badge,
             "poster": poster,
             "fanart": fanart,
+            "landscape": fanart,
             "logo": fetch_logo_id("show", tid, imdb_id),
+            "studio_logo": studio_logo,
         },
         "seasons": [{"season": s, "title": f"Season {s}", "episodes_count": c, "poster": poster} for s, c in sorted(s_counts.items())],
         "episodes": episodes,
     }
+    if mpaa:
+        rec["mpaa"] = mpaa
+    if tmdb_score > 0:
+        rec["rating"] = tmdb_score
     return pack, subtype, rec
 
 
@@ -787,6 +1015,8 @@ def merge_item_versions(prev, curr):
                 quals.append(r)
         if quals:
             merged["qualities"] = quals
+            if isinstance(merged.get("art"), dict):
+                merged["art"]["badge"] = resolve_art_badge(quals, ott_list=merged.get("ott") or ())
 
     if "episodes" in prev or "episodes" in curr:
         by_ep = {}
@@ -807,6 +1037,8 @@ def merge_item_versions(prev, curr):
             s_counts[sn] = s_counts.get(sn, 0) + 1
         if quals:
             merged["qualities"] = quals
+            if isinstance(merged.get("art"), dict):
+                merged["art"]["badge"] = resolve_art_badge(quals, ott_list=merged.get("ott") or ())
         if s_counts:
             poster = ((merged.get("art") or {}).get("poster")) or ""
             merged["seasons"] = [{"season": s, "title": f"Season {s}", "episodes_count": c, "poster": poster} for s, c in sorted(s_counts.items())]
@@ -1015,7 +1247,7 @@ def main():
         for lg, lg_items in by_lang_all.items():
             lang_dir = os.path.join(STORE_ROOT, pack, lg)
             spot_fp = os.path.join(lang_dir, "spotlight.json")
-            write_json(spot_fp, lg_items[:5])
+            write_json(spot_fp, lg_items[:10])
             if pack == "m_pack":
                 all_lang_records = []
                 if os.path.isdir(lang_dir):
@@ -1048,7 +1280,7 @@ def main():
         with open(tmp, "w", encoding="utf-8") as f:
             f.write(dump_compact_list(list(by_id.values()), "episodes"))
         os.replace(tmp, b_path)
-        write_json(os.path.join(STORE_ROOT, "b_pack", "b_spot.json"), buckets["b_pack"]["tvshows"][:5])
+        write_json(os.path.join(STORE_ROOT, "b_pack", "b_spot.json"), buckets["b_pack"]["tvshows"][:10])
     elif not os.path.exists(b_path):
         write_json(b_path, [])
     if not os.path.exists(os.path.join(STORE_ROOT, "b_pack", "b_spot.json")):
@@ -1087,12 +1319,12 @@ def main():
                 with open(tmp, "w", encoding="utf-8") as f:
                     f.write(dump_compact_list(merged_list, ckey))
                 os.replace(tmp, fp)
-                spot_pool.extend(merged_list[:2])
+                spot_pool.extend(merged_list[:4])
             elif not os.path.exists(fp):
                 write_json(fp, [])
         spot_fp = os.path.join(STORE_ROOT, pack, f"{pack[0]}_spot.json")
         if spot_pool or not os.path.exists(spot_fp):
-            write_json(spot_fp, spot_pool[:5])
+            write_json(spot_fp, spot_pool[:10])
         cf_fp = os.path.join(STORE_ROOT, pack, f"{pack[0]}_cf.json")
         if not os.path.exists(cf_fp):
             write_json(cf_fp, [])
