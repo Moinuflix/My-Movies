@@ -283,13 +283,27 @@ function renderCategories(){
   }).join("");
 }
 
+async function ghGetSha(rel,tok){
+  const url=`https://api.github.com/repos/${getRepo()}/contents/${getStore()}/${rel}?ref=main&t=${Date.now()}`;
+  const g=await fetch(url,{cache:"no-store",headers:{Accept:"application/vnd.github+json",Authorization:`Bearer ${tok}`}});
+  if(!g.ok)return null;
+  const j=await g.json().catch(()=>null);
+  return (j&&j.sha)||null;
+}
+
 async function ghPutRel(rel,obj,msg){
   let tok=getTok();if(!tok){tok=prompt("GitHub Token (contents:write):")||"";if(!tok)throw new Error("Token required");sessionStorage.setItem("MF_GH",tok);localStorage.setItem("MF_GH_PERSIST",tok)}
   const url=`https://api.github.com/repos/${getRepo()}/contents/${getStore()}/${rel}`;
-  let sha=null;const g=await fetch(url,{headers:{Accept:"application/vnd.github+json",Authorization:`Bearer ${tok}`}});if(g.ok)sha=(await g.json()).sha||null;
-  const body={message:msg,content:btoa(unescape(encodeURIComponent(JSON.stringify(obj,null,2)))),branch:"main"};if(sha)body.sha=sha;
-  const p=await fetch(url,{method:"PUT",headers:{Accept:"application/vnd.github+json",Authorization:`Bearer ${tok}`,"Content-Type":"application/json"},body:JSON.stringify(body)});
-  if(!p.ok)throw new Error(`HTTP ${p.status}`);
+  const payloadStr=btoa(unescape(encodeURIComponent(JSON.stringify(obj,null,2))));
+  for(let attempt=0;attempt<3;attempt++){
+    const sha=await ghGetSha(rel,tok);
+    const body={message:msg,content:payloadStr,branch:"main"};
+    if(sha)body.sha=sha;
+    const p=await fetch(url,{method:"PUT",headers:{Accept:"application/vnd.github+json",Authorization:`Bearer ${tok}`,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if(p.ok)return;
+    if(p.status===409&&attempt<2){await new Promise(r=>setTimeout(r,500*(attempt+1)));continue}
+    throw new Error(`HTTP ${p.status}`);
+  }
 }
 
 async function saveSpot(){
@@ -305,18 +319,23 @@ async function saveSpot(){
 async function autoFillAllLangSpotlights(){
   const langs=[...new Set(META.filter(m=>m.pack==="m_pack").map(m=>m.lang||"en"))];
   if(!langs.length)return toast("m_pack items nahi mile");
-  let updated=0;
+  let updated=0, skipped=0;
   try{
     for(const lg of langs){
       const top10=META.filter(m=>m.pack==="m_pack"&&(m.lang||"en")===lg).slice(0,MAX_SPOT)
         .map(m=>({id:m.id,pack:"m_pack",title:m.title,year:m.year||0,lang:lg,art:{poster:m.poster||"",fanart:"",logo:""},shard:m.shard||""}));
       const rel=`m_pack/${lg}/spotlight.json`;
+      const existing=await fJson(`${rawBase()}/${rel}?t=${Date.now()}`).catch(()=>null);
+      if(Array.isArray(existing)&&JSON.stringify(existing.map(x=>x.id))===JSON.stringify(top10.map(x=>x.id))){
+        skipped++;
+        continue;
+      }
       await ghPutRel(rel,top10,`feat(m_pack): auto-fill ${rel} (top ${top10.length})`);
       updated++;
     }
     if($("packSel").value==="m_pack")await loadAll();
-    toast(`Auto-filled ${updated} m_pack/<lang>/spotlight.json files`);
-  }catch(e){toast("Auto-fill failed: "+e.message)}
+    toast(`Auto-fill done: ${updated} updated, ${skipped} skipped`);
+  }catch(e){toast(`Auto-fill failed (${updated} ok): ${e.message}`)}
 }
 
 function setTok(){const t=prompt("GitHub Token:",getTok());if(t!==null){sessionStorage.setItem("MF_GH",t);localStorage.setItem("MF_GH_PERSIST",t)}}

@@ -14,18 +14,13 @@ button,input,select{font:inherit}button{cursor:pointer}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .nav-link,.btn{background:var(--surface);border:1px solid var(--line);color:var(--text);text-decoration:none;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:750;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .nav-link.active,.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.gold{background:rgba(245,158,11,.18);border-color:rgba(245,158,11,.5);color:#fcd34d}
-.btn.purple{background:rgba(192,132,252,.16);border-color:rgba(192,132,252,.45);color:#e9d5ff}
 .inp{background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:8px 11px;color:var(--text);font-size:12.5px;outline:none}
 .inp:focus{border-color:var(--accent2)}
 main{max-width:1420px;margin:0 auto;padding:16px;display:grid;gap:16px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}
 .panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .panel-head h2{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}
-.pill{background:var(--surface2);border:1px solid var(--line);color:var(--accent2);font-size:11px;font-weight:850;padding:3px 9px;border-radius:999px}
-.pill.purple{color:#e9d5ff;border-color:rgba(192,132,252,.45)}
-
-/* Arctic Fuse 3 style CD / Collection Shelf Cards */
+.pill{background:var(--surface2);border:1px solid var(--line);color:#e9d5ff;font-size:11px;font-weight:850;padding:3px 9px;border-radius:999px}
 .fuse-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media(min-width:640px){.fuse-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}
 @media(min-width:1080px){.fuse-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}}
@@ -33,12 +28,9 @@ main{max-width:1420px;margin:0 auto;padding:16px;display:grid;gap:16px}
 .fuse-stack{position:relative;aspect-ratio:2/3;border-radius:14px;background:var(--surface2);border:1px solid var(--line);overflow:visible;box-shadow:0 14px 28px rgba(0,0,0,.45)}
 .fuse-back{position:absolute;inset:0;border-radius:14px;background:#111c33;border:1px solid rgba(255,255,255,.12);transform:translate(8px,-8px);z-index:0}
 .fuse-mid{position:absolute;inset:0;border-radius:14px;background:#172644;border:1px solid rgba(255,255,255,.16);transform:translate(4px,-4px);z-index:1}
-.fuse-front{position:relative;z-index:2;width:100%;height:100%;border-radius:14px;overflow:hidden;border:1.5px solid rgba(6,182,212,.45);background:#0b1220;cursor:pointer}
-.fuse-card.lang-col .fuse-front{border-color:rgba(192,132,252,.55)}
+.fuse-front{position:relative;z-index:2;width:100%;height:100%;border-radius:14px;overflow:hidden;border:1.5px solid rgba(192,132,252,.55);background:#0b1220;cursor:pointer}
 .fuse-front img{width:100%;height:100%;object-fit:cover;display:block}
-.fuse-badge{position:absolute;top:8px;left:8px;background:rgba(7,11,20,.9);border:1px solid rgba(6,182,212,.55);color:#67e8f9;font-size:10px;font-weight:900;padding:3px 7px;border-radius:6px;z-index:3}
-.fuse-card.lang-col .fuse-badge{color:#e9d5ff;border-color:rgba(192,132,252,.6)}
-.fuse-del{position:absolute;top:8px;right:8px;background:rgba(239,68,68,.92);border:none;color:#fff;border-radius:6px;padding:3px 7px;font-size:10px;font-weight:900;z-index:3}
+.fuse-badge{position:absolute;top:8px;left:8px;background:rgba(7,11,20,.9);border:1px solid rgba(192,132,252,.6);color:#e9d5ff;font-size:10px;font-weight:900;padding:3px 7px;border-radius:6px;z-index:3}
 .fuse-grad{position:absolute;left:0;right:0;bottom:0;padding:24px 9px 8px;background:linear-gradient(to top,rgba(5,9,18,.96) 0%,rgba(5,9,18,.7) 60%,transparent 100%);z-index:3}
 .fuse-grad strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fuse-grad small{display:block;font-size:10px;color:#93c5fd;margin-top:2px}
@@ -71,60 +63,34 @@ main{max-width:1420px;margin:0 auto;padding:16px;display:grid;gap:16px}
 </header>
 <main>
   <section class="panel" style="padding:12px 16px">
-    <div class="row" style="justify-content:space-between">
-      <div class="row">
-        <select id="packSel" class="inp" onchange="onPackChange()">
-          <option value="m_pack">Movies (m_pack)</option>
-          <option value="s_pack">Series (s_pack)</option>
-          <option value="b_pack">TV Shows (b_pack)</option>
-          <option value="k_pack">Kids (k_pack)</option>
-          <option value="a_pack">Anime (a_pack)</option>
-          <option value="d_pack">K-Drama (d_pack)</option>
-        </select>
-        <select id="langSel" class="inp" onchange="loadAll()">
-          <option value="ta">Tamil (ta)</option>
-          <option value="hi">Hindi (hi)</option>
-          <option value="te">Telugu (te)</option>
-          <option value="ml">Malayalam (ml)</option>
-          <option value="kn">Kannada (kn)</option>
-          <option value="en">English (en)</option>
-          <option value="ja">Japanese (ja)</option>
-          <option value="ko">Korean (ko)</option>
-        </select>
-        <input id="cfId" class="inp" placeholder="Collection ID" value="cf_featured" style="width:140px">
-        <input id="cfTitle" class="inp" placeholder="Collection Title" value="Featured Picks" style="width:190px">
-      </div>
-      <div class="row">
-        <button class="btn primary" onclick="addCurrentToSpotlight()">+ Add to Spotlight</button>
-        <button class="btn gold" onclick="saveCf()">Save *_cf.json</button>
-      </div>
+    <div class="row">
+      <select id="langSel" class="inp" onchange="loadAll()">
+        <option value="ta">Tamil (ta)</option>
+        <option value="hi">Hindi (hi)</option>
+        <option value="te">Telugu (te)</option>
+        <option value="ml">Malayalam (ml)</option>
+        <option value="kn">Kannada (kn)</option>
+        <option value="en">English (en)</option>
+        <option value="ja">Japanese (ja)</option>
+        <option value="ko">Korean (ko)</option>
+      </select>
+      <input id="qBox" class="inp" placeholder="Search collection or movie..." oninput="renderLangCols()" style="min-width:220px">
     </div>
   </section>
-
-  <section class="panel" id="langColPanel" style="display:none">
+  <section class="panel">
     <div class="panel-head">
-      <h2>Per-Language Collections (<code id="langColPath">m_pack/ta/collection.json</code>) <span class="pill purple" id="langColCount">0</span></h2>
+      <h2>Per-Language Collections (<code id="langColPath">m_pack/ta/collection.json</code>) <span class="pill" id="langColCount">0</span></h2>
       <small style="color:var(--muted)">Franchise / Part 1 groups • Click to inspect parts</small>
     </div>
     <div id="langColGrid" class="fuse-grid"></div>
   </section>
-
-  <section class="panel">
-    <div class="panel-head">
-      <h2>Collection JSON Items (*_cf.json) <span class="pill" id="cfCount">0</span></h2>
-      <small style="color:var(--muted)">Card click -> Movies/Series/TV Shows page • Arctic Fuse 3 stack look</small>
-    </div>
-    <div id="cfGrid" class="fuse-grid"></div>
-  </section>
 </main>
-
 <div class="backdrop" id="colModal" onclick="if(event.target===this)closeColModal()">
   <div class="sheet">
     <div class="sheet-head"><h2 id="colModalTitle">Collection</h2><button class="btn" onclick="closeColModal()">✕</button></div>
     <div class="sheet-body" id="colModalBody"></div>
   </div>
 </div>
-
 <div class="toast" id="toast"></div>
 <script>
 const DEFAULT_REPO="Moinuflix/My-Movies", DEFAULT_STORE="bin/store_v1";
@@ -136,178 +102,42 @@ const getTok=()=>(sessionStorage.getItem("MF_GH")||localStorage.getItem("MF_GH_P
 const rawBase=()=>`https://raw.githubusercontent.com/${getRepo()}/main/${getStore()}`;
 const imgUrl=p=>!p?"":(/^https?:\/\//i.test(p)?p:`https://image.tmdb.org/t/p/w500/${String(p).replace(/^\/+/,"")}`);
 const toast=m=>{$("toast").textContent=m;$("toast").style.display="block";clearTimeout(window.__t);window.__t=setTimeout(()=>$("toast").style.display="none",2800)};
-const prefixOf=pack=>pack==="b_pack"?"b":pack[0];
 const closeColModal=()=>$("colModal").classList.remove("open");
-
-let CF=[], LANG_COLS=[];
-let META_MAP=new Map();
+let LANG_COLS=[], META_MAP=new Map();
 async function fJson(u){const r=await fetch(u);if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json()}
-
-function posterOf(x){
-  const direct = (x && x.art && x.art.poster) || (x && x.poster) || "";
-  if(direct) return direct;
-  const hit = x && x.id ? META_MAP.get(x.id) : null;
-  return hit ? (hit.poster || "") : "";
-}
-
-function targetPageForItem(x, pack){
-  const id = String((x && x.id) || "").toLowerCase();
-  const shard = String((x && x.shard) || "").toLowerCase();
-  if(pack === "b_pack" || id.startsWith("kb-") || id.startsWith("ab-") || id.startsWith("db-") || shard.includes("tvshows")) return "tvshows.html";
-  if(pack === "s_pack" || id.startsWith("ks-") || id.startsWith("as-") || id.startsWith("ds-") || shard.includes("series")) return "series.html";
-  return "movies.html";
-}
-
-function openItemPage(idx){
-  const items=(CF[0]&&Array.isArray(CF[0].items))?CF[0].items:[];
-  const x=items[idx];
-  if(!x) return;
-  const pack=$("packSel").value;
-  const page=targetPageForItem(x, pack);
-  const url=`${page}?q=${encodeURIComponent(x.id||x.title||"")}`;
-  window.location.href=url;
-}
-
-function onPackChange(){
-  const pack=$("packSel").value;
-  $("langSel").style.display=(pack==="m_pack"||pack==="s_pack")?"":"none";
-  loadAll();
-}
-
 function openLangColModal(idx){
-  const col=LANG_COLS[idx];
-  if(!col)return;
-  const lang=$("langSel").value;
-  const items=Array.isArray(col.items)?col.items:[];
-  const title=col.name||items[0]?.title||col.id;
-  $("colModalTitle").textContent=`${title} (${items.length} part(s))`;
-  $("colModalBody").innerHTML=`
-    <div style="font-size:12px;color:#e9d5ff">Shard: <code>m_pack/${esc(lang)}/collection.json</code> • ID: <code>${esc(col.id)}</code></div>
-    ${items.map((it,i)=>{
-      const meta=META_MAP.get(it.id);
-      const q=encodeURIComponent(it.id||it.title||"");
-      const pLbl=it.part?` • Part ${it.part}`:"";
-      return `<div class="part-row">
-        <div><strong>${i+1}. ${esc(it.title||it.id)} (${esc(it.year||"")})${esc(pLbl)}</strong><div style="font-size:11px;color:var(--muted)"><code>${esc(it.id)}</code>${meta?.shard?` • <code>${esc(meta.shard)}</code>`:""}</div></div>
-        <a class="btn primary" href="movies.html?q=${q}">Open in Movies</a>
-      </div>`;
-    }).join("")||`<div style="color:var(--muted)">No items in collection.</div>`}
-  `;
+  const col=LANG_COLS[idx];if(!col)return;
+  const lang=$("langSel").value, items=Array.isArray(col.items)?col.items:[];
+  $("colModalTitle").textContent=`${col.name||items[0]?.title||col.id} (${items.length} part(s))`;
+  $("colModalBody").innerHTML=`<div style="font-size:12px;color:#e9d5ff">Shard: <code>m_pack/${esc(lang)}/collection.json</code> • ID: <code>${esc(col.id)}</code></div>`+items.map((it,i)=>{
+    const meta=META_MAP.get(it.id), q=encodeURIComponent(it.id||it.title||""), pLbl=it.part?` • Part ${it.part}`:"";
+    return `<div class="part-row"><div><strong>${i+1}. ${esc(it.title||it.id)} (${esc(it.year||"")})${esc(pLbl)}</strong><div style="font-size:11px;color:var(--muted)"><code>${esc(it.id)}</code>${meta?.shard?` • <code>${esc(meta.shard)}</code>`:""}</div></div><a class="btn primary" href="movies.html?q=${q}">Open in Movies</a></div>`;
+  }).join("");
   $("colModal").classList.add("open");
 }
-
 async function loadAll(){
-  const pack=$("packSel").value, lang=$("langSel").value, p=prefixOf(pack), t=`?t=${Date.now()}`;
+  const lang=$("langSel").value, t=`?t=${Date.now()}`;
   const meta=await fJson(`${rawBase()}/index_meta.json${t}`).catch(()=>({items:[]}));
   META_MAP=new Map((meta.items||[]).filter(m=>m&&m.id).map(m=>[m.id,m]));
-  const raw=await fJson(`${rawBase()}/${pack}/${p}_cf.json${t}`).catch(()=>[]);
-  CF=Array.isArray(raw)?raw:[];
-  if(!CF[0]) CF=[{id:`cf_${pack}`,pack,title:"Featured Picks",art:{poster:"",fanart:"",logo:""},items:[]}];
-  $("cfId").value=CF[0].id||`cf_${pack}`;
-  $("cfTitle").value=CF[0].title||"Featured Picks";
-
-  if(pack==="m_pack"){
-    const colRel=`m_pack/${lang}/collection.json`;
-    $("langColPath").textContent=colRel;
-    const cols=await fJson(`${rawBase()}/${colRel}${t}`).catch(()=>[]);
-    LANG_COLS=Array.isArray(cols)?cols:[];
-    $("langColPanel").style.display="grid";
-  }else{
-    LANG_COLS=[];
-    $("langColPanel").style.display="none";
-  }
-
+  const colRel=`m_pack/${lang}/collection.json`;
+  $("langColPath").textContent=colRel;
+  const cols=await fJson(`${rawBase()}/${colRel}${t}`).catch(()=>[]);
+  LANG_COLS=Array.isArray(cols)?cols:[];
   renderLangCols();
-  renderCf();
 }
-
 function renderLangCols(){
-  const lang=$("langSel").value;
-  $("langColCount").textContent=LANG_COLS.length;
-  $("langColGrid").innerHTML=LANG_COLS.map((c,i)=>{
-    const items=Array.isArray(c.items)?c.items:[];
+  const lang=$("langSel").value, q=($("qBox").value||"").trim().toLowerCase();
+  const filtered=LANG_COLS.filter(c=>!q||`${c.name||""} ${c.id||""} ${(c.items||[]).map(x=>x.title).join(" ")}`.toLowerCase().includes(q));
+  $("langColCount").textContent=filtered.length;
+  $("langColGrid").innerHTML=filtered.map((c)=>{
+    const idx=LANG_COLS.indexOf(c), items=Array.isArray(c.items)?c.items:[];
     const poster=c.poster||items[0]?.poster||(items[0]?.id?META_MAP.get(items[0].id)?.poster:"")||"";
     const title=c.name||items[0]?.title||c.id;
-    return `<div class="fuse-card lang-col">
-      <div class="fuse-stack">
-        <div class="fuse-back"></div>
-        <div class="fuse-mid"></div>
-        <div class="fuse-front" onclick="openLangColModal(${i})">
-          <span class="fuse-badge">${items.length} PART(S)</span>
-          ${poster?`<img src="${esc(imgUrl(poster))}" loading="lazy" alt="">`:`<div class="no-p">COL</div>`}
-          <div class="fuse-grad">
-            <strong>${esc(title)}</strong>
-            <small>${esc(c.id)}</small>
-          </div>
-        </div>
-      </div>
-      <div class="fuse-meta"><span>m_pack/${esc(lang)}/collection.json</span></div>
-    </div>`;
+    return `<div class="fuse-card"><div class="fuse-stack"><div class="fuse-back"></div><div class="fuse-mid"></div><div class="fuse-front" onclick="openLangColModal(${idx})"><span class="fuse-badge">${items.length} PART(S)</span>${poster?`<img src="${esc(imgUrl(poster))}" loading="lazy" alt="">`:`<div class="no-p">COL</div>`}<div class="fuse-grad"><strong>${esc(title)}</strong><small>${esc(c.id)}</small></div></div></div><div class="fuse-meta"><span>m_pack/${esc(lang)}/collection.json</span></div></div>`;
   }).join("")||`<div style="color:var(--muted);padding:12px">Is language (<code>${esc(lang)}</code>) ke liye <code>collection.json</code> mein koi collection nahi hai.</div>`;
 }
-
-function renderCf(){
-  const items=(CF[0]&&Array.isArray(CF[0].items))?CF[0].items:[];
-  $("cfCount").textContent=items.length;
-  $("cfGrid").innerHTML=items.map((x,i)=>{
-    const p=posterOf(x);
-    return `<div class="fuse-card">
-      <div class="fuse-stack">
-        <div class="fuse-back"></div>
-        <div class="fuse-mid"></div>
-        <div class="fuse-front" onclick="openItemPage(${i})">
-          <span class="fuse-badge">#${i+1}</span>
-          <button class="fuse-del" onclick="event.stopPropagation();CF[0].items.splice(${i},1);renderCf()">✕</button>
-          ${p?`<img src="${esc(imgUrl(p))}" loading="lazy" alt="">`:`<div class="no-p">${esc((x.title||"?").slice(0,2).toUpperCase())}</div>`}
-          <div class="fuse-grad">
-            <strong>${esc(x.title||x.id)}</strong>
-            <small>${esc(x.id)}</small>
-          </div>
-        </div>
-      </div>
-      <div class="fuse-meta"><span>${esc(x.shard||"cf_item")}</span></div>
-    </div>`;
-  }).join("")||`<div style="color:var(--muted);padding:12px">*_cf.json mein koi collection item nahi hai.</div>`;
-}
-
-async function ghPut(rel,obj,msg){
-  let tok=getTok();if(!tok){tok=prompt("GitHub Token (contents:write):")||"";if(!tok)return;sessionStorage.setItem("MF_GH",tok);localStorage.setItem("MF_GH_PERSIST",tok)}
-  const url=`https://api.github.com/repos/${getRepo()}/contents/${getStore()}/${rel}`;
-  let sha=null;const g=await fetch(url,{headers:{Accept:"application/vnd.github+json",Authorization:`Bearer ${tok}`}});if(g.ok)sha=(await g.json()).sha||null;
-  const body={message:msg,content:btoa(unescape(encodeURIComponent(JSON.stringify(obj,null,2)))),branch:"main"};if(sha)body.sha=sha;
-  const p=await fetch(url,{method:"PUT",headers:{Accept:"application/vnd.github+json",Authorization:`Bearer ${tok}`,"Content-Type":"application/json"},body:JSON.stringify(body)});
-  if(!p.ok)throw new Error(`HTTP ${p.status}`);
-}
-
-async function addCurrentToSpotlight(){
-  const items=(CF[0]&&Array.isArray(CF[0].items))?CF[0].items:[];
-  if(!items.length) return toast("Collection khali hai");
-  const pack=$("packSel").value, p=prefixOf(pack), rel=`${pack}/${p}_spot.json`, t=`?t=${Date.now()}`;
-  let spot=await fJson(`${rawBase()}/${rel}${t}`).catch(()=>[]);
-  if(!Array.isArray(spot)) spot=[];
-  let added=0;
-  for(const x of items){
-    if(!spot.some(s=>s.id===x.id)){
-      spot.unshift({id:x.id,pack:x.pack||pack,title:x.title||x.id,art:{poster:posterOf(x),fanart:"",logo:""},shard:x.shard||""});
-      added++;
-    }
-  }
-  if(!added) return toast("Sab items pehle se Spotlight mein hain");
-  await ghPut(rel,spot,`feat(${pack}): add collection items to ${rel}`);
-  toast(`Added ${added} item(s) to ${rel}`);
-}
-
-async function saveCf(){
-  const pack=$("packSel").value, rel=`${pack}/${prefixOf(pack)}_cf.json`;
-  if(!CF[0]) CF=[{id:`cf_${pack}`,pack,title:"Featured Picks",art:{poster:"",fanart:"",logo:""},items:[]}];
-  CF[0].id=($("cfId").value||`cf_${pack}`).trim();
-  CF[0].title=($("cfTitle").value||"Featured Picks").trim();
-  CF[0].art={poster:(CF[0].items[0]&&posterOf(CF[0].items[0]))||"",fanart:"",logo:""};
-  await ghPut(rel,CF,`feat(${pack}): update ${rel}`);
-  toast(`Saved ${rel}`);
-}
 function setTok(){const t=prompt("GitHub Token:",getTok());if(t!==null){sessionStorage.setItem("MF_GH",t);localStorage.setItem("MF_GH_PERSIST",t)}}
-onPackChange();
+loadAll();
 </script>
 </body>
 </html>
