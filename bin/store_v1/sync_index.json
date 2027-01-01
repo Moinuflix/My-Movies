@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "store_root": "bin/store_v1",
-  "generated_at": "2027-01-01T07:58:33.031870+00:00",
-  "total_shards": 254,
+  "generated_at": "2027-01-01T12:29:17.893941+00:00",
+  "total_shards": 268,
   "total_items": 3400,
   "shards": {
     "s_pack/s_cf.json": {
@@ -22,8 +22,15 @@
     "s_pack/te/2026.json": {
       "pack": "s_pack",
       "kind": "shard",
-      "sha256": "3120d1346a30c7be7a2b0bdd6fb1276615686e70a5e946c8e6f74db83cce7c82",
-      "bytes": 9980,
+      "sha256": "35c1df55d7dc0ec3cb2933ab3a2dcf78398f3c0964399f04577ce1b9ea8e77ec",
+      "bytes": 9702,
+      "count": 1
+    },
+    "s_pack/te/spotlight.json": {
+      "pack": "s_pack",
+      "kind": "spotlight",
+      "sha256": "7b6ec0881a5dee5da75a3dac29b28518f1a95ce60252aee01c3cb25ee14f8125",
+      "bytes": 9179,
       "count": 1
     },
     "s_pack/en/2022.json": {
@@ -36,15 +43,29 @@
     "s_pack/en/2026.json": {
       "pack": "s_pack",
       "kind": "shard",
-      "sha256": "68b001289048a6000e7b8cd3549325d49df1bd3b34cddab4d20dc76d63c8aa8f",
-      "bytes": 8937,
+      "sha256": "d94d8c13bb9f9ed06afc9741feb763e98757050e93db0192b459d5f71212eed3",
+      "bytes": 7723,
       "count": 3
+    },
+    "s_pack/en/spotlight.json": {
+      "pack": "s_pack",
+      "kind": "spotlight",
+      "sha256": "a9b782baa844136c761892b402ddd9d3107b5da674b0c7bd156cd038f7e62f43",
+      "bytes": 4038,
+      "count": 2
     },
     "s_pack/ta/2026.json": {
       "pack": "s_pack",
       "kind": "shard",
-      "sha256": "972bf045a9b0422bb18c00b329c48fe7e84f8968edf8429798b5e125a6e388a2",
-      "bytes": 6827,
+      "sha256": "bebb7bcf25d926eb7176ef8a3f78f32980fac3b64eb886493bd0e594d50f68fb",
+      "bytes": 5153,
+      "count": 1
+    },
+    "s_pack/ta/spotlight.json": {
+      "pack": "s_pack",
+      "kind": "spotlight",
+      "sha256": "d6563eb2fb2e2f93a81c1e35a3b0322cfa8a6f132d3aaa2ff9a27bf699f4fcbb",
+      "bytes": 5914,
       "count": 1
     },
     "m_pack/m_cf.json": {
@@ -295,9 +316,23 @@
     "m_pack/te/2026.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "5773947c2543fee7342657c91ec7b6e03967850950eea039859acf74cc131416",
-      "bytes": 70276,
+      "sha256": "a4755c088bb4272028ae244839d245dbb34100bd3ceed2c758cc7926c0b6f8d0",
+      "bytes": 69955,
       "count": 42
+    },
+    "m_pack/te/collection.json": {
+      "pack": "m_pack",
+      "kind": "collection",
+      "sha256": "8a4c421c7e32b5c6540097e67f61f924806cdf7a4871d2661c2f31e52b4fdc72",
+      "bytes": 4682,
+      "count": 14
+    },
+    "m_pack/te/spotlight.json": {
+      "pack": "m_pack",
+      "kind": "spotlight",
+      "sha256": "d45fde0b33fd10dcb24ff98a1ef71d96b7d9ae2c34528325a4c11f0f57457627",
+      "bytes": 5531,
+      "count": 3
     },
     "m_pack/hi/1956.json": {
       "pack": "m_pack",
@@ -897,9 +932,23 @@
     "m_pack/ml/2026.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "01af09ec583102adc0fb0b931b92db49589285fbc80f4a0535b2fcb9cb062cf6",
-      "bytes": 37764,
+      "sha256": "93776ca63e13afea08a48b73509c44d27ab52d4cbdc55497b3bd130c703f01cb",
+      "bytes": 37608,
       "count": 24
+    },
+    "m_pack/ml/collection.json": {
+      "pack": "m_pack",
+      "kind": "collection",
+      "sha256": "176870af68a19ca84099b4dba8e4a7b24ea34a42ec0259d744e4d4a0622ac2b9",
+      "bytes": 2444,
+      "count": 9
+    },
+    "m_pack/ml/spotlight.json": {
+      "pack": "m_pack",
+      "kind": "spotlight",
+      "sha256": "b078722cb69aeaac381209cca91ae18e73d540590531e68acc860082bdea7da5",
+      "bytes": 3937,
+      "count": 2
     },
     "m_pack/en/1934.json": {
       "pack": "m_pack",
@@ -1282,8 +1331,8 @@
     "m_pack/en/2026.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "1f6abf3b285c2ede8e85adeb0010e38a543a32865c30ff93617c9eca514d8c1e",
-      "bytes": 173610,
+      "sha256": "ce04f03b5f8b5942dae9ec7b00e0039da6dcecd937c7f04a1bfc9374336838ff",
+      "bytes": 173502,
       "count": 103
     },
     "m_pack/en/2027.json": {
@@ -1292,6 +1341,20 @@
       "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "bytes": 2,
       "count": 0
+    },
+    "m_pack/en/collection.json": {
+      "pack": "m_pack",
+      "kind": "collection",
+      "sha256": "5903d24c57bb6ad267348f75ef014a536c1577b2f84f497beebeb995fb0da6a6",
+      "bytes": 97869,
+      "count": 234
+    },
+    "m_pack/en/spotlight.json": {
+      "pack": "m_pack",
+      "kind": "spotlight",
+      "sha256": "4ed58a85909b0fc6400dfe8c17a9786865e74f5fa598c6682e016b85fcad26cd",
+      "bytes": 4603,
+      "count": 3
     },
     "m_pack/ta/1954.json": {
       "pack": "m_pack",
@@ -1639,7 +1702,7 @@
     "m_pack/ta/2026.json": {
       "pack": "m_pack",
       "kind": "shard",
-      "sha256": "8c16877519737e4aa2aab99b74774765d53647586805be890ff4beefc0b08f4e",
+      "sha256": "4325aca603d57a3bf8ee6fbff9f003dcc5119792217c2efe41c6d485aeceac3e",
       "bytes": 83721,
       "count": 52
     },
@@ -1657,6 +1720,20 @@
       "bytes": 3,
       "count": 0
     },
+    "m_pack/ta/collection.json": {
+      "pack": "m_pack",
+      "kind": "collection",
+      "sha256": "846b2025040d60fdd76674a2a76786e66bb4f3608431f688373c805662839b57",
+      "bytes": 12719,
+      "count": 35
+    },
+    "m_pack/ta/spotlight.json": {
+      "pack": "m_pack",
+      "kind": "spotlight",
+      "sha256": "a8d3a1a284a8a0cb85d3c77f2ff87e7e8e98f33c4a1c2b09f705977d39e607f2",
+      "bytes": 3306,
+      "count": 2
+    },
     "b_pack/b_cf.json": {
       "pack": "b_pack",
       "kind": "collection",
@@ -1667,15 +1744,15 @@
     "b_pack/b_spot.json": {
       "pack": "b_pack",
       "kind": "spotlight",
-      "sha256": "4e1c4a2471d4a2a76673ee30f75af97537c3a1e600d6ded7d2afef84e2f89c6e",
-      "bytes": 15064,
+      "sha256": "4f061260b5aa8ea3638d754be735ddc8ab4889aa9be05fc033a266c8521a6127",
+      "bytes": 10052,
       "count": 1
     },
     "b_pack/tvshows.json": {
       "pack": "b_pack",
       "kind": "shard",
-      "sha256": "a08c94b945162bc12e7a7631dafae1a0457472c256b3e9e365f76bb6051778cc",
-      "bytes": 11225,
+      "sha256": "f1cdb926516951bd1e6f8b701105844c4985b15c0cf34419525a2ce017161a31",
+      "bytes": 8019,
       "count": 1
     },
     "k_pack/k_cf.json": {
@@ -1713,6 +1790,13 @@
       "bytes": 7279,
       "count": 1
     },
+    "k_pack/kids_tvshows.json": {
+      "pack": "k_pack",
+      "kind": "shard",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3,
+      "count": 0
+    },
     "a_pack/a_cf.json": {
       "pack": "a_pack",
       "kind": "collection",
@@ -1723,8 +1807,8 @@
     "a_pack/a_spot.json": {
       "pack": "a_pack",
       "kind": "spotlight",
-      "sha256": "5ec2029e86d8e3a241adbe13a933b136f45162a423bb19cd548ffcddfaa8ce83",
-      "bytes": 7189,
+      "sha256": "80a1e865fd25065b200df2b3c4a86328f1cede9bfc1c96cad8885c150e9d19f6",
+      "bytes": 13615,
       "count": 2
     },
     "a_pack/animes.json": {
@@ -1744,9 +1828,16 @@
     "a_pack/animes_series.json": {
       "pack": "a_pack",
       "kind": "shard",
-      "sha256": "44b81a6b85f4be10579a8819984df1692866fefc71e60d7f15a5473295237fee",
-      "bytes": 19941,
+      "sha256": "7316d180d6e30979935b29d8ce63440b773ba573de79d9642a60a1b37df57628",
+      "bytes": 26946,
       "count": 4
+    },
+    "a_pack/animes_tvshows.json": {
+      "pack": "a_pack",
+      "kind": "shard",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3,
+      "count": 0
     },
     "d_pack/d_cf.json": {
       "pack": "d_pack",
@@ -1782,6 +1873,13 @@
       "sha256": "972196ed036d04e06baed968bd3ee27c5f901970cba693d015e06b0aafc04674",
       "bytes": 9239,
       "count": 1
+    },
+    "d_pack/kdrama_tvshows.json": {
+      "pack": "d_pack",
+      "kind": "shard",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3,
+      "count": 0
     }
   }
 }
