@@ -62,8 +62,9 @@ jobs:
 
       - name: Verify scraper syntax
         run: |
-          SCRIPT="scraper/tvtoon_to_store_v1.py"
-          test -f "$SCRIPT" || SCRIPT="tvtoon_to_store_v1_v3[kya naya update carai].py"
+          SCRIPT="scraper/tvtoon_to_store_v2.py"
+          test -f "$SCRIPT" || SCRIPT="tvtoon_to_store_v2.py"
+          test -f "$SCRIPT" || SCRIPT="scraper/tvtoon_to_store_v1.py"
           echo "Using script: $SCRIPT"
           python3 -m py_compile "$SCRIPT"
           test -f scraper/patch_version_rules_2.py && python3 -m py_compile scraper/patch_version_rules_2.py || true
@@ -92,8 +93,9 @@ jobs:
             MODE="${{ inputs.mode }}"
           fi
 
-          SCRIPT="scraper/tvtoon_to_store_v1.py"
-          test -f "$SCRIPT" || SCRIPT="tvtoon_to_store_v1_v3[kya naya update carai].py"
+          SCRIPT="scraper/tvtoon_to_store_v2.py"
+          test -f "$SCRIPT" || SCRIPT="tvtoon_to_store_v2.py"
+          test -f "$SCRIPT" || SCRIPT="scraper/tvtoon_to_store_v1.py"
 
           echo "[SYNC] script=${SCRIPT} start=${START_PG} end=${END_PG} mode=${MODE}"
           python3 "$SCRIPT" \
