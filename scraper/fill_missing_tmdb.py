@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import difflib
 import html
 import json
 import os
@@ -6,6 +7,7 @@ import re
 import ssl
 import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -22,6 +24,7 @@ _ctx.verify_mode = ssl.CERT_NONE
 _TMDB_CACHE = {}
 _LOGO_CACHE = {}
 _4K_BD_CACHE = {}
+_API_DIAG = {"ok": 0, "err_401": 0, "err_429": 0, "err_other": 0, "samples": []}
 
 NOISE_RE = re.compile(
     r"\b(?:hq|uncut|extended|director'?s?\s*cut|theatrical|unrated|remastered|"
@@ -31,6 +34,9 @@ NOISE_RE = re.compile(
 )
 PART_STRIP_RE = re.compile(r"\b(?:part|vol(?:ume)?|chapter)\s*[-:.]?\s*(\d+|i{1,3}|iv|v)\b", re.I)
 
+ROMAN_TO_NUM = {"i": "1", "ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6"}
+NUM_TO_ROMAN = {v: k for k, v in ROMAN_TO_NUM.items()}
+
 
 def clean_str(val):
     s = html.unescape(re.sub(r"<[^>]+>", "", str(val or "")))
@@ -39,8 +45,17 @@ def clean_str(val):
 
 def fold_ascii(val):
     s = clean_str(val)
-    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode("ascii")
-    return s
+    return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode("ascii")
+
+
+def _normalize_numerals_and_roman(tokens):
+    out = []
+    for t in tokens:
+        if t in ROMAN_TO_NUM:
+            out.append(ROMAN_TO_NUM[t])
+        else:
+            out.append(t)
+    return out
 
 
 def norm_title(val):
@@ -48,7 +63,8 @@ def norm_title(val):
     s = re.sub(r"\(\d{4}\)", " ", s)
     s = NOISE_RE.sub(" ", s)
     s = re.sub(r"[^a-z0-9]+", " ", s)
-    return re.sub(r"\s+", " ", s).strip()
+    toks = _normalize_numerals_and_roman(s.split())
+    return " ".join(toks).strip()
 
 
 def base_title_no_part(val):
@@ -57,45 +73,111 @@ def base_title_no_part(val):
     return re.sub(r"\s+", " ", s).strip()
 
 
-def token_similarity(a, b):
-    ta = set(norm_title(a).split())
-    tb = set(norm_title(b).split())
+def _seq_ratio(a, b):
+    if not a or not b:
+        return 0.0
+    return difflib.SequenceMatcher(None, a, b).ratio()
+
+
+def _token_jaccard(a, b):
+    ta = set(a.split())
+    tb = set(b.split())
     if not ta or not tb:
         return 0.0
-    inter = len(ta & tb)
-    union = len(ta | tb)
-    return inter / float(union)
+    return len(ta & tb) / float(len(ta | tb))
 
 
-def titles_match(req_title, cand_titles, strict=True):
-    if isinstance(cand_titles, str):
-        cand_titles = [cand_titles]
-    a = norm_title(req_title)
-    a_base = base_title_no_part(req_title)
-    if not a:
+def _has_conflicting_part_number(req_title, cand_title):
+    """Prevent attaching Part 1 to Part 2 or vice versa (strict anti-fake guard)."""
+    rm = re.search(r"\b(?:part|vol(?:ume)?|chapter|s)\s*[-:.]?\s*(\d+|i{1,3}|iv|v)\b", str(req_title or ""), re.I)
+    cm = re.search(r"\b(?:part|vol(?:ume)?|chapter|s)\s*[-:.]?\s*(\d+|i{1,3}|iv|v)\b", str(cand_title or ""), re.I)
+    if not rm or not cm:
         return False
-    for ct in (cand_titles or []):
-        b = norm_title(ct)
-        if not b:
+    r_num = ROMAN_TO_NUM.get(rm.group(1).lower(), rm.group(1).lower())
+    c_num = ROMAN_TO_NUM.get(cm.group(1).lower(), cm.group(1).lower())
+    return r_num != c_num
+
+
+def verify_candidate_match(req_title, req_year, doc, allow_fuzzy=True):
+    """Strict anti-fake verifier. Returns (matched: bool, reason: str)."""
+    if not isinstance(doc, dict) or not doc.get("id"):
+        return False, "no_doc"
+
+    cand_titles = []
+    for k in ("title", "name", "original_title", "original_name"):
+        if doc.get(k):
+            cand_titles.append(str(doc[k]))
+    alt = doc.get("alternative_titles") or {}
+    for arr_key in ("titles", "results"):
+        for r in (alt.get(arr_key) or []):
+            if isinstance(r, dict) and r.get("title"):
+                cand_titles.append(str(r["title"]))
+
+    req_norm = norm_title(req_title)
+    req_base = base_title_no_part(req_title)
+    if not req_norm:
+        return False, "empty_req_title"
+
+    dt = str(doc.get("release_date") or doc.get("first_air_date") or "")
+    cand_yr = int(dt[:4]) if len(dt) >= 4 and dt[:4].isdigit() else 0
+    req_yr = int(req_year) if str(req_year or "").isdigit() and int(req_year) > 1900 else 0
+
+    # Hard year guard: never match across > 1 year difference
+    if req_yr and cand_yr and abs(req_yr - cand_yr) > 1:
+        return False, f"year_mismatch({req_yr}!={cand_yr})"
+
+    for ct in cand_titles:
+        if _has_conflicting_part_number(req_title, ct):
             continue
-        if a == b or (len(a) >= 4 and (a in b or b in a)):
-            return True
-        if not strict:
-            b_base = base_title_no_part(ct)
-            if a_base and b_base and (a_base == b_base or token_similarity(a_base, b_base) >= 0.55):
-                return True
-            if token_similarity(a, b) >= 0.55:
-                return True
-    return False
+        cn = norm_title(ct)
+        cb = base_title_no_part(ct)
+        if not cn:
+            continue
+        # Exact / substring check for non-trivial titles
+        if req_norm == cn or (len(req_norm) >= 5 and (req_norm in cn or cn in req_norm)):
+            return True, "exact_or_sub"
+        if allow_fuzzy:
+            seq = max(_seq_ratio(req_norm, cn), _seq_ratio(req_base, cb))
+            jac = max(_token_jaccard(req_norm, cn), _token_jaccard(req_base, cb))
+            # Require high similarity + year check (exact year for 0.72+, +/-1 for 0.82+)
+            yr_ok = (not req_yr or not cand_yr) or (
+                (abs(req_yr - cand_yr) == 0 and (seq >= 0.72 or jac >= 0.65))
+                or (abs(req_yr - cand_yr) <= 1 and seq >= 0.82)
+            )
+            if yr_ok:
+                return True, f"fuzzy(seq={seq:.2f},jac={jac:.2f})"
+
+    return False, "title_mismatch"
 
 
-def fetch_json(url, timeout=12):
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, context=_ctx, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8", "ignore"))
-    except Exception:
-        return {}
+def fetch_json(url, timeout=12, retries=2):
+    for attempt in range(retries + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, context=_ctx, timeout=timeout) as resp:
+                _API_DIAG["ok"] += 1
+                return json.loads(resp.read().decode("utf-8", "ignore"))
+        except urllib.error.HTTPError as e:
+            if e.code == 401:
+                _API_DIAG["err_401"] += 1
+            elif e.code == 429:
+                _API_DIAG["err_429"] += 1
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            else:
+                _API_DIAG["err_other"] += 1
+            if len(_API_DIAG["samples"]) < 5:
+                _API_DIAG["samples"].append(f"HTTP {e.code}: {url.split('?')[0]}")
+            return {}
+        except Exception as e:
+            _API_DIAG["err_other"] += 1
+            if len(_API_DIAG["samples"]) < 5:
+                _API_DIAG["samples"].append(f"{type(e).__name__}: {str(e)[:80]}")
+            if attempt < retries:
+                time.sleep(0.8 * (attempt + 1))
+                continue
+            return {}
+    return {}
 
 
 def img_id(val):
@@ -171,19 +253,6 @@ def dedupe_shard_data(raw):
                 out[k] = v
         return out, removed
     return raw, 0
-
-
-def _collect_doc_titles(doc):
-    out = []
-    for k in ("title", "name", "original_title", "original_name"):
-        if doc.get(k):
-            out.append(str(doc[k]))
-    alt = doc.get("alternative_titles") or {}
-    for arr_key in ("titles", "results"):
-        for r in (alt.get(arr_key) or []):
-            if isinstance(r, dict) and r.get("title"):
-                out.append(str(r["title"]))
-    return out
 
 
 def fetch_4k_backdrop(ep, tid, fallback=""):
@@ -263,9 +332,9 @@ def _search_candidates(ep, query, year=0):
     return arr
 
 
-def fetch_tmdb_strict(rid, title, year, imdb_id, is_tv):
+def fetch_tmdb_verified(rid, title, year, imdb_id, is_tv):
     if not TMDB_KEY:
-        return {}
+        return {"doc": {}, "reason": "missing_tmdb_key"}
     ck = f"{'tv' if is_tv else 'movie'}:{rid}:{imdb_id}:{norm_title(title)}:{year}"
     if ck in _TMDB_CACHE:
         return _TMDB_CACHE[ck]
@@ -274,76 +343,82 @@ def fetch_tmdb_strict(rid, title, year, imdb_id, is_tv):
     alt_q = "alternative_titles"
     num_id = extract_num_id(rid)
     doc = {}
+    match_reason = "no_match"
     yr_int = int(year) if str(year or "").isdigit() else 0
 
-    # Tier 1: Direct TMDb numeric ID (if >= 10000 and title/year plausible, or titles_match passes)
-    if num_id > 0:
-        cand = fetch_json(f"https://api.themoviedb.org/3/{ep}/{num_id}?api_key={TMDB_KEY}&append_to_response={alt_q}")
-        if isinstance(cand, dict) and cand.get("id"):
-            c_titles = _collect_doc_titles(cand)
-            c_dt = str(cand.get("release_date") or cand.get("first_air_date") or "")
-            c_yr = int(c_dt[:4]) if len(c_dt) >= 4 and c_dt[:4].isdigit() else 0
-            if titles_match(title, c_titles, strict=False) or (
-                num_id >= 50000 and yr_int > 1900 and c_yr and abs(c_yr - yr_int) <= 1 and cand.get("poster_path")
-            ):
-                doc = cand
-
-    # Tier 2: Exact IMDb ID lookup
-    if not doc and imdb_id:
+    # 1. Exact IMDb ID lookup (highest trust)
+    if imdb_id:
         fnd = fetch_json(
             f"https://api.themoviedb.org/3/find/{urllib.parse.quote(imdb_id)}"
             f"?api_key={TMDB_KEY}&external_source=imdb_id"
         )
         arr = (fnd.get(f"{ep}_results") or []) if isinstance(fnd, dict) else []
         if arr and arr[0].get("id"):
-            doc = fetch_json(
+            cand = fetch_json(
                 f"https://api.themoviedb.org/3/{ep}/{int(arr[0]['id'])}?api_key={TMDB_KEY}&append_to_response={alt_q}"
             )
+            ok, reason = verify_candidate_match(title, yr_int, cand, allow_fuzzy=True)
+            if ok:
+                doc = cand
+                match_reason = f"imdb:{reason}"
 
-    # Tier 3: Multi-query search (cleaned title, base title without Part/HQ, year ±1 tolerance)
+    # 2. Direct TMDb numeric ID (only if verified against title & year)
+    if not doc and num_id > 0:
+        cand = fetch_json(f"https://api.themoviedb.org/3/{ep}/{num_id}?api_key={TMDB_KEY}&append_to_response={alt_q}")
+        ok, reason = verify_candidate_match(title, yr_int, cand, allow_fuzzy=False)
+        if ok:
+            doc = cand
+            match_reason = f"id:{reason}"
+
+    # 3. Verified multi-query search (no single-hit blind guess)
     if not doc and title:
         queries = []
         for q_cand in (clean_str(title), norm_title(title), base_title_no_part(title)):
             if q_cand and q_cand.lower() not in {x.lower() for x in queries}:
                 queries.append(q_cand)
 
+        best_cand = None
+        best_score = (-1.0, "no_match")
         for q_str in queries:
             arr = _search_candidates(ep, q_str, yr_int)
-            if not arr:
-                continue
-
-            def _cand_score(x):
+            for x in arr:
+                if _has_conflicting_part_number(title, x.get("title") or x.get("name") or ""):
+                    continue
                 c_names = [x.get("title") or "", x.get("name") or "", x.get("original_title") or "", x.get("original_name") or ""]
                 dt = str(x.get("release_date") or x.get("first_air_date") or "")
                 cy = int(dt[:4]) if len(dt) >= 4 and dt[:4].isdigit() else 0
-                yr_diff = abs(cy - yr_int) if (yr_int > 1900 and cy > 1900) else 99
-                has_poster = 1 if x.get("poster_path") else 0
-                strict_ok = 2 if titles_match(title, c_names, strict=True) else (1 if titles_match(title, c_names, strict=False) else 0)
-                yr_bonus = 2 if yr_diff == 0 else (1 if yr_diff == 1 else 0)
-                return (strict_ok, yr_bonus, has_poster, float(x.get("popularity") or 0.0))
-
-            ranked = sorted(arr, key=_cand_score, reverse=True)
-            top = ranked[0]
-            top_names = [top.get("title") or "", top.get("name") or "", top.get("original_title") or "", top.get("original_name") or ""]
-            dt = str(top.get("release_date") or top.get("first_air_date") or "")
-            cy = int(dt[:4]) if len(dt) >= 4 and dt[:4].isdigit() else 0
-            yr_ok = (yr_int <= 1900 or cy <= 1900 or abs(cy - yr_int) <= 1)
-
-            if titles_match(title, top_names, strict=False) and yr_ok:
-                doc = fetch_json(
-                    f"https://api.themoviedb.org/3/{ep}/{int(top['id'])}?api_key={TMDB_KEY}&append_to_response={alt_q}"
+                if yr_int > 1900 and cy > 1900 and abs(cy - yr_int) > 1:
+                    continue
+                req_n = norm_title(title)
+                req_b = base_title_no_part(title)
+                seq = max(
+                    max((_seq_ratio(req_n, norm_title(n)) for n in c_names if n), default=0.0),
+                    max((_seq_ratio(req_b, base_title_no_part(n)) for n in c_names if n), default=0.0),
                 )
-                break
-            elif len(arr) == 1 and yr_int > 1900 and cy == yr_int and top.get("poster_path"):
-                # Single exact-year hit on TMDb (e.g. regional/dubbed alternate title)
-                doc = fetch_json(
-                    f"https://api.themoviedb.org/3/{ep}/{int(top['id'])}?api_key={TMDB_KEY}&append_to_response={alt_q}"
+                jac = max(
+                    max((_token_jaccard(req_n, norm_title(n)) for n in c_names if n), default=0.0),
+                    max((_token_jaccard(req_b, base_title_no_part(n)) for n in c_names if n), default=0.0),
                 )
-                break
+                yr_bonus = 0.12 if (yr_int and cy == yr_int) else (0.04 if (yr_int and cy and abs(cy - yr_int) == 1) else 0.0)
+                poster_bonus = 0.05 if x.get("poster_path") else 0.0
+                score = max(seq, jac) + yr_bonus + poster_bonus
+                if score > best_score[0]:
+                    best_score = (score, f"search(seq={seq:.2f},jac={jac:.2f})")
+                    best_cand = x
+
+        if best_cand and best_cand.get("id"):
+            cand = fetch_json(
+                f"https://api.themoviedb.org/3/{ep}/{int(best_cand['id'])}?api_key={TMDB_KEY}&append_to_response={alt_q}"
+            )
+            ok, reason = verify_candidate_match(title, yr_int, cand, allow_fuzzy=True)
+            if ok:
+                doc = cand
+                match_reason = best_score[1]
 
     if not isinstance(doc, dict) or not doc.get("id"):
-        _TMDB_CACHE[ck] = {}
-        return {}
+        out = {"doc": {}, "reason": match_reason}
+        _TMDB_CACHE[ck] = out
+        return out
 
     tid = int(doc["id"])
     real_imdb = clean_str(doc.get("imdb_id") or imdb_id or "")
@@ -369,7 +444,15 @@ def fetch_tmdb_strict(rid, title, year, imdb_id, is_tv):
     logo = fetch_logo_multi(ep, tid, real_imdb)
     hq_bd = fetch_4k_backdrop(ep, tid, fallback=img_id(doc.get("backdrop_path") or ""))
 
-    out = {"doc": doc, "tmdb_id": tid, "imdb_id": real_imdb, "ep_map": ep_map, "logo": logo, "hq_fanart": hq_bd}
+    out = {
+        "doc": doc,
+        "tmdb_id": tid,
+        "imdb_id": real_imdb,
+        "ep_map": ep_map,
+        "logo": logo,
+        "hq_fanart": hq_bd,
+        "reason": match_reason,
+    }
     _TMDB_CACHE[ck] = out
     return out
 
@@ -466,6 +549,10 @@ def fill_item_fields(row, item, pack_info, is_tv):
 
 
 def main():
+    if not TMDB_KEY:
+        print("[ERR] TMDB_KEY secret/env is empty! Aborting without fake matches.")
+        return
+
     meta_fp = os.path.join(STORE_ROOT, "index_meta.json")
     if not os.path.exists(meta_fp):
         print(f"[ERR] index_meta.json not found: {meta_fp}")
@@ -514,6 +601,9 @@ def main():
     )
 
     filled = 0
+    skipped = 0
+    review_queue = []
+
     if not DEDUPE_ONLY:
         targets = []
         for row in deduped_items:
@@ -542,16 +632,19 @@ def main():
                 continue
 
             tv = is_tv_id(rid)
-            info = fetch_tmdb_strict(rid, title, year, imdb_id, tv)
+            info = fetch_tmdb_verified(rid, title, year, imdb_id, tv)
             if not info.get("doc"):
-                print(f"[{idx}/{len(targets)}] SKIP (no match): {rid} | {title} ({year})")
+                skipped += 1
+                reason = info.get("reason") or "no_match"
+                print(f"[{idx}/{len(targets)}] SKIP ({reason}): {rid} | {title} ({year})")
+                review_queue.append({"id": rid, "title": title, "year": year, "shard": shard_rel, "reason": reason})
                 continue
 
             if fill_item_fields(row, item_ref, info, tv):
                 filled += 1
                 if shard_rel:
                     dirty_shards.add(shard_rel)
-                print(f"[{idx}/{len(targets)}] FILLED: {rid} | tmdb={info.get('tmdb_id')} | {row.get('title') or title}")
+                print(f"[{idx}/{len(targets)}] FILLED ({info.get('reason')}): {rid} | tmdb={info.get('tmdb_id')} | {row.get('title') or title}")
             time.sleep(0.15)
 
     for rel in sorted(dirty_shards):
@@ -567,9 +660,19 @@ def main():
             json.dump(meta, f, ensure_ascii=False, indent=2)
             f.write("\n")
 
+    # Write non-fake review queue inside STORE_ROOT/_missing for inspection
+    os.makedirs(os.path.join(STORE_ROOT, "_missing"), exist_ok=True)
+    rq_path = os.path.join(STORE_ROOT, "_missing", "needs_tmdb_review.json")
+    with open(rq_path, "w", encoding="utf-8") as f:
+        json.dump(review_queue, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+    print(f"[API_DIAG] ok={_API_DIAG['ok']} 401={_API_DIAG['err_401']} 429={_API_DIAG['err_429']} other={_API_DIAG['err_other']}")
+    if _API_DIAG["samples"]:
+        print("[API_SAMPLES]", " | ".join(_API_DIAG["samples"]))
     print(
         f"[DONE] meta_dupes_removed={meta_dupes_removed} shard_dupes_removed={shard_dupes_removed} "
-        f"filled={filled} updated_shards={len(dirty_shards)}"
+        f"filled={filled} skipped={skipped} updated_shards={len(dirty_shards)}"
     )
 
 
